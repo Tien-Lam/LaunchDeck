@@ -312,6 +312,16 @@ public partial class EditorWindow
 
     private void OnPageButtonClick(object sender, RoutedEventArgs e) => FocusSelectedPage();
 
+    /// <summary>A button that turns itself off, such as "Move up" at the top, would drop the focus.</summary>
+    private void OnButtonEnabledChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (!((UIElement)sender).IsKeyboardFocused) return;
+        if (ViewModel.HasSelection)
+            FocusSelectedTile();
+        else
+            FocusSelectedPage();
+    }
+
     private void OnDeleteClick(object sender, RoutedEventArgs e) => FocusSelectedTile();
 
     private void FocusSelectedTile() => FocusSelected(TileList, () => ViewModel.SelectedTile);

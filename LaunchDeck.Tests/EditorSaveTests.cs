@@ -1,3 +1,4 @@
+using LaunchDeck.Companion;
 using LaunchDeck.Companion.Editor;
 using LaunchDeck.Shared;
 
@@ -67,6 +68,18 @@ public sealed class EditorSaveTests : IDisposable
         Assert.True(vm.IsDirty);
         Assert.False(notified);
         Assert.Contains("config.json", shown);
+    }
+
+    [Fact]
+    public void ErrorsInTheLog_LeaveOutPaths()
+    {
+        var error = new ConfigSaveException(@"C:\Users\Someone\config.json", new UnauthorizedAccessException("Someone"));
+
+        var text = Log.Describe(error);
+
+        Assert.StartsWith("ConfigSaveException (0x", text);
+        Assert.Contains("UnauthorizedAccessException (0x80070005)", text);
+        Assert.DoesNotContain("Someone", text);
     }
 
     [Fact]

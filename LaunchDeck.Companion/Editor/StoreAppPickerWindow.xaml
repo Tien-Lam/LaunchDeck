@@ -16,25 +16,28 @@
     </Window.Resources>
 
     <Grid Background="{StaticResource PageBackground}">
-        <DockPanel Margin="24,20">
+        <!-- Tab goes from the search box to the list and then to the buttons, which are docked before it. -->
+        <DockPanel Margin="24,20" KeyboardNavigation.TabNavigation="Local">
             <!-- Page header -->
             <TextBlock Text="{localization:Loc SelectStoreApp}" Style="{StaticResource PageTitle}"
                        DockPanel.Dock="Top" Margin="0,0,0,12"/>
 
             <!-- Search box -->
             <TextBox x:Name="SearchBox"
-                     DockPanel.Dock="Top"
+                     DockPanel.Dock="Top" TabIndex="1"
                      Margin="0,0,0,12"
+                     AutomationProperties.Name="{localization:Loc SearchApps}"
                      TextChanged="OnSearchTextChanged"/>
 
             <!-- Bottom buttons -->
-            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal"
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" KeyboardNavigation.TabIndex="3"
+                       
                         HorizontalAlignment="Right" Margin="0,12,0,0">
                 <Button Content="{localization:Loc Ok}" Width="80" Margin="0,0,8,0"
                         Style="{DynamicResource AccentButtonStyle}"
-                        Click="OnOkClick" x:Name="OkButton" IsEnabled="False"/>
+                        Click="OnOkClick" IsDefault="True" x:Name="OkButton" IsEnabled="False"/>
                 <Button Content="{localization:Loc Cancel}" Width="80"
-                        Click="OnCancelClick"/>
+                        IsCancel="True" Click="OnCancelClick"/>
             </StackPanel>
 
             <!-- Loading indicator -->
@@ -45,7 +48,8 @@
                        Foreground="{StaticResource TextSecondary}"/>
 
             <!-- App list -->
-            <ListView x:Name="AppList"
+            <ListView x:Name="AppList" TabIndex="2"
+                      AutomationProperties.Name="{localization:Loc SelectStoreApp}"
                       BorderThickness="0"
                       Background="Transparent"
                       SelectionChanged="OnSelectionChanged"
@@ -62,6 +66,7 @@
                         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                         <Setter Property="Padding" Value="8,6"/>
                         <Setter Property="Focusable" Value="True"/>
+                        <Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
                     </Style>
                 </ListView.ItemContainerStyle>
                 <ListView.ItemTemplate>

@@ -87,6 +87,9 @@ public class EditorViewModel : ObservableObject
     /// <summary>Raised when the selected tile was added or moved and may be out of view.</summary>
     internal event Action? SelectionMoved;
 
+    /// <summary>Raised when the current page was deleted and another one is shown.</summary>
+    internal event Action? PageDeleted;
+
     public ICommand SaveCommand { get; }
     public ICommand AddExeCommand { get; }
     public ICommand AddUrlCommand { get; }
@@ -465,7 +468,9 @@ public class EditorViewModel : ObservableObject
                 message += "\n\n" + Strings.Format("DeletePageNewDefault", replacement.Name);
             if (ConfirmAction?.Invoke(message, Strings.Get("DeletePageTitle")) != true) return;
         }
-        RefreshIf(_model.RemovePage(page.Id));
+        _model.RemovePage(page.Id);
+        Refresh();
+        PageDeleted?.Invoke();
     }
 
     private void MovePage(int direction) => RefreshIf(_model.MovePage(_model.CurrentPage.Id, direction));

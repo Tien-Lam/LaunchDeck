@@ -96,4 +96,8 @@
   <data name="MaxColumnsLabel" xml:space="preserve"><value>最大列数</value></data>
   <data name="CellSizeLabel" xml:space="preserve"><value>磁贴大小</value></data>
   <data name="GapLabel" xml:space="preserve"><value>磁贴间距</value></data>
+  <data name="KeyCtrl" xml:space="preserve"><value>Ctrl</value></data>
+  <data name="KeyDelete" xml:space="preserve"><value>Del</value></data>
+  <data name="SizeHelp" xml:space="preserve"><value>列 × 行。按住 Shift 并按方向键，可将所选磁贴的大小更改一个单元格。</value></data>
+  <data name="SearchApps" xml:space="preserve"><value>搜索应用</value></data>
 </root>

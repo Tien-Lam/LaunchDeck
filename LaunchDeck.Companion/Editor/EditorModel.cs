@@ -449,14 +449,14 @@ public class EditorModel
 
     public void Save(string configPath, Action? onSaved = null)
     {
-        Log.Write($"EditorModel.Save: path={configPath} pages={_config.Pages.Count}");
+        Log.Write($"EditorModel.Save: pages={_config.Pages.Count}");
         try
         {
             ConfigLoader.Save(configPath, _config);
         }
         catch (Exception ex)
         {
-            Log.Write($"EditorModel.Save: FAILED — {ex.Message}");
+            Log.Write($"EditorModel.Save: FAILED — {Log.Describe(ex)}");
             throw;
         }
         // Later typing becomes its own step, so that undoing it returns to what was saved.

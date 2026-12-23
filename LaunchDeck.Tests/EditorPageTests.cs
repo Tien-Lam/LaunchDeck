@@ -404,6 +404,7 @@ public sealed class EditorPageTests : IDisposable
         vm.EndTyping();
         vm.CellSize = 100;
         vm.Gap = 10;
+        vm.Gap = 12;
 
         vm.UndoCommand.Execute(null);
         Assert.Equal((100, 8), (vm.CellSize, vm.Gap));
@@ -412,6 +413,50 @@ public sealed class EditorPageTests : IDisposable
         vm.UndoCommand.Execute(null);
         Assert.Equal(80, vm.CellSize);
         Assert.False(vm.IsDirty);
+    }
+
+    /// <summary>Compares every property before and after, so that a new one can't be forgotten.</summary>
+    [Fact]
+    public void EveryPropertyThatChanges_IsReported()
+    {
+        var vm = OpenEditor();
+        vm.ConfirmAction = (_, _) => true;
+        var properties = typeof(EditorViewModel).GetProperties()
+            .Where(p => p.GetMethod!.IsStatic == false && !typeof(ICommand).IsAssignableFrom(p.PropertyType)).ToList();
+        var actions = new Action[]
+        {
+            () => vm.SelectedTile = vm.Tiles[0],
+            () => vm.ResizeCommand.Execute(new TileSize(6, 4)),
+            () => vm.MoveToPageCommand.Execute(vm.Pages[1]),
+            () => vm.SelectedPage = vm.Pages[1],
+            () => vm.SelectedPage = vm.Pages[2],
+            () => vm.IsDefaultPage = true,
+            () => vm.MaxColumns = 3,
+            () => vm.CellSize = 120,
+            () => vm.Gap = 24,
+            () => vm.ShowLabels = false,
+            () => vm.WindowWidth = 600,
+            () => vm.FocusLaunchedApps = false,
+            () => vm.AddUrlCommand.Execute(null),
+            () => vm.DeletePageCommand.Execute(null),
+            () => vm.TrySave(),
+            () => vm.UndoCommand.Execute(null)
+        };
+        var reported = new HashSet<string?>();
+        vm.PropertyChanged += (_, e) => reported.Add(e.PropertyName);
+        var changedAtAll = new HashSet<string>();
+
+        foreach (var action in actions)
+        {
+            var before = properties.Select(p => p.GetValue(vm)).ToList();
+            reported.Clear();
+            action();
+            var changed = properties.Where((p, i) => !Equals(p.GetValue(vm), before[i])).Select(p => p.Name).ToList();
+            Assert.Empty(changed.Except(reported));
+            changedAtAll.UnionWith(changed);
+        }
+        Assert.Superset(
+            new HashSet<string> { "CanSetDefaultPage", "ColumnsShown", "OtherPages", "IsPageEmpty", "PreviewHeight" }, changedAtAll);
     }
 
     private string ConfigPath => Path.Combine(_dir, "config.json");

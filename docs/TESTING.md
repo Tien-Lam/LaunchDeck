@@ -218,6 +218,8 @@ Tests companion editor resource lookup and culture fallback.
 | `Strings_Get_ReturnsAudienceCountryLocalizations` (Theory, 3 cases) | Brazilian Portuguese, Russian, and Ukrainian satellite resources are selected by `CurrentUICulture` |
 | `Strings_Format_UsesLocalizedTemplate` | Formatted localized templates use the active UI culture |
 | `EveryLanguage_TranslatesEveryStringWithTheSamePlaceholders` (Theory, 9 cases) | No language is missing a string, has an unused one, or drops a `{0}` placeholder |
+| `EveryStringTheXamlNames_Exists` | Every key used in the editor's XAML is defined |
+| `Shortcuts_AreNamedAsOnTheKeyboard` (Theory, 4 cases) | Shortcut hints use the language's key names |
 
 Source under test: `LaunchDeck.Companion/Localization/Strings.cs`
 
@@ -267,9 +269,15 @@ Tests adding, renaming, duplicating, reordering and deleting pages, the page tha
 
 Source under test: `LaunchDeck.Companion/Editor/EditorModel.cs`, `EditorViewModel.cs`, `PageViewModel.cs`
 
+### EditorPerformanceTests
+
+Tests that editing a config of 20 pages with 100 items each stays within 50 ms per action, using the best of six runs, and that a deleted tile and its icon are freed while undo can still bring the item back. `EditorWindowTests` has the budget for drawing a page of 100 tiles.
+
+Source under test: `LaunchDeck.Companion/Editor/EditorViewModel.cs`, `EditorHistory.cs`, `TileIconLoader.cs`
+
 ### EditorWindowTests
 
-Opens the real editor window off-screen and checks tile positions, selection and the minimum window size. Any WPF binding error fails the test, because a mistyped binding compiles and only shows up at run time. Window tests share one WPF thread (`WpfThread`), since a process can only have one WPF `Application`.
+Opens the real editor window off-screen and checks tile positions, selection and the minimum window size. It also checks that every control has a name for screen readers, the Tab order, and that the focus follows moved tiles. Any WPF binding error fails the test, because a mistyped binding compiles and only shows up at run time. Window tests share one WPF thread (`WpfThread`), since a process can only have one WPF `Application`.
 
 Source under test: `LaunchDeck.Companion/Editor/EditorWindow.xaml`, `EditorTheme.xaml`
 
@@ -507,6 +515,10 @@ environment, checklist results, and linked defects on that GitHub issue.
 - **Add EXE via editor:** Open the editor (gear button), click "+ Add item" > "EXE Application". Verify a new tile is added and selected. Set a name and browse for an EXE, then click "Save and Refresh". Verify the item appears in the widget grid.
 - **Add Store App via editor:** Click "+ Add item" > "Store App". Verify a new tile is added and selected. Click Browse in the inspector to open the Store App Picker. Select an app and verify Name and Path are populated. Save and verify the item appears.
 - **Drag and resize:** Drag a tile to another place and drag its corner handle. Verify the preview shows the result before you release, Escape cancels, and the preview scrolls near its edges.
+- **Manage pages:** Add, rename, reorder, duplicate and delete pages in the editor. Drag a tile onto another page. Choose which page opens first, save, and verify the widget follows.
+- **Layout settings:** Change the columns, tile size, spacing and names on tiles, and preview at 300, 400 and 600 pixels. Save and verify the widget looks like the preview at the same width.
+- **Editor with a keyboard and Narrator:** Add, name, move, resize and delete a tile without the mouse. Verify that Narrator reads the tile, its size, its problems and the dialogs.
+- **Editor with touch:** Select tiles, scroll the preview, and move and resize with the buttons. Dragging a tile by touch scrolls instead.
 - **Unsaved changes prompt:** Make a change (add, edit, delete, or reorder), then close the window. Verify a themed dialog appears with Save / Don't Save / Cancel options.
 - **Store App Picker scrolling:** Open the Store App Picker and verify smooth scrolling with touch, keyboard arrows, and mouse wheel.
 - **Icon display:** Verify EXE items show extracted icons and URL items show favicons.
@@ -516,7 +528,7 @@ environment, checklist results, and linked defects on that GitHub issue.
 
 ### Debugging
 
-The companion process writes diagnostic logs to `%LOCALAPPDATA%\LaunchDeck\companion.log`. Check this file when troubleshooting IPC failures, icon extraction issues, or launch errors.
+The companion process writes diagnostic logs to `%LOCALAPPDATA%\LaunchDeck\companion.log`. Check this file when troubleshooting IPC failures, icon extraction issues, or launch errors. For editor errors it records only the type and code, because messages often contain file paths with the user's name. The editor shows the full message.
 
 ## Code Coverage
 

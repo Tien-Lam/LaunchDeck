@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using LaunchDeck.Companion.Localization;
 
@@ -20,6 +21,9 @@ public partial class MessageDialog : Window
         MessageBoxButton buttons)
     {
         var dialog = new MessageDialog { Owner = owner };
+        // Not visible, but read by screen readers when the dialog opens.
+        dialog.Title = title;
+        AutomationProperties.SetHelpText(dialog, message);
         dialog.TitleText.Text = title;
         dialog.MessageText.Text = message;
         dialog.BuildButtons(buttons);
@@ -60,7 +64,11 @@ public partial class MessageDialog : Window
         };
 
         if (accent)
+        {
             button.Style = (Style)FindResource("AccentButtonStyle");
+            button.IsDefault = true;
+            button.Loaded += (_, _) => button.Focus();
+        }
 
         button.Click += (_, _) =>
         {

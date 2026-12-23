@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Windows.Markup;
 
 namespace LaunchDeck.Companion.Localization;
@@ -12,8 +13,33 @@ public sealed class LocExtension : MarkupExtension
 
     public string Key { get; }
 
-    public override object ProvideValue(IServiceProvider serviceProvider)
+    /// <summary>A keyboard shortcut to show after the text, such as "Ctrl+Left". For tooltips.</summary>
+    public string? Shortcut { get; set; }
+
+    public override object ProvideValue(IServiceProvider serviceProvider) =>
+        Shortcut == null ? Strings.Get(Key) : $"{Strings.Get(Key)} ({ShortcutExtension.GetText(Shortcut)})";
+}
+
+/// <summary>A keyboard shortcut as the user's keyboard labels it, for example "Strg+←" for "Ctrl+Left" in German.</summary>
+public sealed class ShortcutExtension : MarkupExtension
+{
+    public ShortcutExtension(string keys)
     {
-        return Strings.Get(Key);
+        Keys = keys;
     }
+
+    public string Keys { get; }
+
+    public override object ProvideValue(IServiceProvider serviceProvider) => GetText(Keys);
+
+    internal static string GetText(string keys) => string.Join("+", keys.Split('+').Select(key => key switch
+    {
+        "Ctrl" => Strings.Get("KeyCtrl"),
+        "Delete" => Strings.Get("KeyDelete"),
+        "Left" => "←",
+        "Right" => "→",
+        "Up" => "↑",
+        "Down" => "↓",
+        _ => key
+    }));
 }

@@ -96,4 +96,8 @@
   <data name="MaxColumnsLabel" xml:space="preserve"><value>Максимум стовпців</value></data>
   <data name="CellSizeLabel" xml:space="preserve"><value>Розмір плитки</value></data>
   <data name="GapLabel" xml:space="preserve"><value>Відстань між плитками</value></data>
+  <data name="KeyCtrl" xml:space="preserve"><value>Ctrl</value></data>
+  <data name="KeyDelete" xml:space="preserve"><value>Del</value></data>
+  <data name="SizeHelp" xml:space="preserve"><value>Стовпці × рядки. Shift і клавіші зі стрілками змінюють розмір вибраної плитки на одну клітинку.</value></data>
+  <data name="SearchApps" xml:space="preserve"><value>Пошук програм</value></data>
 </root>

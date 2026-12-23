@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
@@ -201,6 +203,116 @@ public sealed class EditorWindowTests : IDisposable
 
         Assert.True(Container(window, "PageList", vm.SelectedPage!).IsSelected);
         Assert.Equal(add ? 1 : 0, FindAll<TextBox>((ListBox)window.FindName("PageList")).Count(b => b.IsVisible));
+    });
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void EveryControl_HasANameForScreenReaders(bool tileSelected) => WithWindow((window, vm) =>
+    {
+        if (tileSelected) vm.SelectedTile = vm.Tiles[0];
+        vm.RenameCommand.Execute(null);
+        if (tileSelected) vm.SetExePath(vm.Tiles[0], "Suggested.exe");
+        Pump();
+
+        AssertNamed(window, c => c.IsVisible, tileSelected ? 22 : 20);
+    });
+
+    [Fact]
+    public void TheAppPicker_HasNamesForScreenReaders() => WpfThread.Run(() =>
+    {
+        // Not shown, because it would list the apps on this computer.
+        var picker = new StoreAppPickerWindow();
+        ((ListView)picker.FindName("AppList")).Items.Add(new PickerEntry("App", "Aumid", null));
+        var content = (FrameworkElement)picker.Content;
+        content.Measure(new Size(400, 500));
+        content.Arrange(new Rect(0, 0, 400, 500));
+        Pump();
+
+        AssertNamed(content, _ => true, 5);
+        picker.Close();
+    });
+
+    private static void AssertNamed(DependencyObject root, Func<Control, bool> include, int atLeast)
+    {
+        var controls = FindAll<Control>(root).Where(c =>
+            c is ButtonBase or TextBoxBase or RangeBase or Selector or ListBoxItem or Thumb or MenuItem &&
+            include(c) && c is not (ScrollBar or GridSplitter) &&
+            // Parts of a named control, such as a slider's thumb, are not separate controls. Our own templates name theirs.
+            (c.TemplatedParent == null || c.Name is "RenameBox" or "ResizeHandle")).ToList();
+        Assert.True(controls.Count >= atLeast, $"Only {controls.Count} controls found.");
+        foreach (var control in controls)
+        {
+            var name = UIElementAutomationPeer.CreatePeerForElement(control).GetName();
+            // A name made of icon characters is what a button without one falls back to.
+            Assert.True(name.Any(c => char.IsLetterOrDigit(c)), $"{control.GetType().Name} {control.Name} is named \"{name}\"");
+        }
+    }
+
+    [Fact]
+    public void TabOrder_FollowsThePanes() => WithWindow((window, vm) =>
+    {
+        vm.SelectedTile = vm.Tiles[0];
+        Pump();
+        ((UIElement)window.FindName("PageList")).Focus();
+
+        var visited = new List<string>();
+        for (var i = 0; i < 40; i++)
+        {
+            var focused = (UIElement)Keyboard.FocusedElement;
+            var name = UIElementAutomationPeer.CreatePeerForElement(focused).GetName();
+            var help = AutomationProperties.GetHelpText(focused);
+            // Name alone can't tell the two Browse buttons apart.
+            if (focused is Button && help.Length > 0) name += $" {help}";
+            if (visited.Contains(name)) break;
+            visited.Add(name);
+            focused.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
+        }
+
+        Assert.Equal(
+        [
+            "Pages", vm.Pages[0].AutomationName, "+ Add page", "+ Add item",
+            "Widget width", vm.Tiles[0].AutomationName,
+            "NAME", "1 × 1", "2 × 1", "2 × 2", "PATH", "Browse PATH", "ARGUMENTS", "CUSTOM ICON", "Browse CUSTOM ICON",
+            // "Move earlier" is off for the first tile, and undo and redo while there is nothing to undo.
+            "Move to page", "Move later", "Delete", "Save and Refresh"
+        ], visited);
+    });
+
+    [Fact]
+    public void AButtonThatTurnsItselfOff_PassesTheFocusOn() => WithWindow((window, vm) =>
+    {
+        vm.SelectedTile = vm.Tiles[1];
+        Pump();
+        var button = FindAll<Button>(window).Single(b => b.Command == vm.MoveEarlierCommand);
+        button.Focus();
+
+        vm.MoveEarlierCommand.Execute(null);
+        CommandManager.InvalidateRequerySuggested();
+        Pump();
+
+        Assert.False(button.IsEnabled);
+        Assert.Same(Container(window, "TileList", vm.SelectedTile), Keyboard.FocusedElement);
+    });
+
+    [Fact]
+    public void AFullPage_IsDrawnAgainWithinTheBudget() => WithWindow((window, vm) =>
+    {
+        while (vm.Tiles.Count < 100)
+            vm.AddExeCommand.Execute(null);
+        Pump();
+
+        var best = TimeSpan.MaxValue;
+        for (var i = 0; i < 5; i++)
+        {
+            var started = Stopwatch.GetTimestamp();
+            vm.CellSize = 90 + i;
+            Pump();
+            // The best run, so that a busy build machine doesn't fail the test.
+            best = TimeSpan.FromTicks(Math.Min(best.Ticks, Stopwatch.GetElapsedTime(started).Ticks));
+        }
+
+        Assert.True(best < TimeSpan.FromMilliseconds(250), $"Took {best.TotalMilliseconds:0} ms");
     });
 
     [Fact]

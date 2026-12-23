@@ -96,4 +96,8 @@
   <data name="MaxColumnsLabel" xml:space="preserve"><value>最大欄數</value></data>
   <data name="CellSizeLabel" xml:space="preserve"><value>磚大小</value></data>
   <data name="GapLabel" xml:space="preserve"><value>磚間距</value></data>
+  <data name="KeyCtrl" xml:space="preserve"><value>Ctrl</value></data>
+  <data name="KeyDelete" xml:space="preserve"><value>Del</value></data>
+  <data name="SizeHelp" xml:space="preserve"><value>欄 × 列。按住 Shift 並按方向鍵，可將所選磚的大小變更一個儲存格。</value></data>
+  <data name="SearchApps" xml:space="preserve"><value>搜尋應用程式</value></data>
 </root>

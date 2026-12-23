@@ -96,4 +96,8 @@
   <data name="MaxColumnsLabel" xml:space="preserve"><value>Максимум столбцов</value></data>
   <data name="CellSizeLabel" xml:space="preserve"><value>Размер плитки</value></data>
   <data name="GapLabel" xml:space="preserve"><value>Расстояние между плитками</value></data>
+  <data name="KeyCtrl" xml:space="preserve"><value>Ctrl</value></data>
+  <data name="KeyDelete" xml:space="preserve"><value>Del</value></data>
+  <data name="SizeHelp" xml:space="preserve"><value>Столбцы × строки. Shift и клавиши со стрелками изменяют размер выбранной плитки на одну ячейку.</value></data>
+  <data name="SearchApps" xml:space="preserve"><value>Поиск приложений</value></data>
 </root>
