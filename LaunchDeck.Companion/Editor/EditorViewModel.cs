@@ -144,8 +144,8 @@ public class EditorViewModel : ObservableObject
 
     public bool HasSelection => SelectedTile != null;
 
-    /// <summary>Pages that the selected tile can be moved to.</summary>
-    public IReadOnlyList<PageViewModel> OtherPages => Pages.Where(p => p.Id != _model.CurrentPage.Id).ToList();
+    /// <summary>Pages that the selected tile can be moved to. The same list until they change, so that menus keep their items.</summary>
+    public IReadOnlyList<PageViewModel> OtherPages { get; private set; } = [];
 
     public bool HasOtherPages => Pages.Count > 1;
 
@@ -549,6 +549,10 @@ public class EditorViewModel : ObservableObject
             Sync(Pages, _model.Pages, p => p.Id, p => p.Id,
                 (page, _) => new PageViewModel(page.Id),
                 (view, page, _) => view.Update(page, page.Id == _model.DefaultPageId));
+
+            var otherPages = Pages.Where(p => p.Id != _model.CurrentPage.Id).ToList();
+            if (!otherPages.SequenceEqual(OtherPages))
+                OtherPages = otherPages;
 
             _layout = _model.Arrange(_windowWidth);
             var showLabels = _model.Layout.ShowLabels;

@@ -183,7 +183,7 @@ public sealed class EditorWindowTests : IDisposable
         // Shown as it is, not with the underscore taken for an access key.
         Assert.Contains(FindAll<TextBlock>(target), t => t.Text == "My_Games");
         Assert.Empty(FindAll<AccessText>(target));
-        target.Command.Execute(target.CommandParameter);
+        target.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         menu.IsSubmenuOpen = false;
 
         Assert.Equal(["b"], vm.Tiles.Select(t => t.Id));

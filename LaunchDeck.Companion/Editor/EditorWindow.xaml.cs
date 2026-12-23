@@ -51,6 +51,9 @@ public partial class EditorWindow : Window
             ViewModel.SelectedTile = null;
     }
 
+    private void OnMoveToPageClick(object sender, RoutedEventArgs e) =>
+        ViewModel.MoveToPageCommand.Execute(((MenuItem)sender).DataContext);
+
     /// <summary>
     /// Starts a new undo step for a drag or click on a slider, even after using its keys. Also focuses it,
     /// which a click on the track doesn't do. The slider marks the click as handled, so this is on the panel around it.

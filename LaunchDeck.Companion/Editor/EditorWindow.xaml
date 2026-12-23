@@ -16,7 +16,8 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="EditorTheme.xaml"/>
             </ResourceDictionary.MergedDictionaries>
-            <!-- A page in a "Move to page" menu. The menu above it still belongs to the editor. -->
+            <!-- A page in a "Move to page" menu. The alignments aren't used, but the default style looks
+                 them up on the menu, which an item that is no longer in it can't find. -->
             <Style x:Key="MoveTarget" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
                 <Setter Property="Header" Value="{Binding Name}"/>
                 <!-- A plain header would take an underscore in the name for an access key. -->
@@ -27,8 +28,9 @@
                         </DataTemplate>
                     </Setter.Value>
                 </Setter>
-                <Setter Property="Command" Value="{Binding DataContext.MoveToPageCommand, RelativeSource={RelativeSource AncestorType=MenuItem}}"/>
-                <Setter Property="CommandParameter" Value="{Binding}"/>
+                <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <EventSetter Event="Click" Handler="OnMoveToPageClick"/>
             </Style>
         </ResourceDictionary>
     </Window.Resources>
