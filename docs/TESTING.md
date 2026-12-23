@@ -149,6 +149,18 @@ Tests reordering, resizing, moves between pages, undo, and that every rejected e
 
 Source under test: `LaunchDeck.Shared/LayoutEditor.cs`
 
+### WidgetStateTests
+
+Tests what the widget shows after loads, failures, resizes and focus changes, and that a stale load or a late focus event is ignored.
+
+Source under test: `LaunchDeck.Shared/WidgetState.cs`
+
+### TileMetricsTests
+
+Tests the icon and label arrangement for each tile size, and that both fit every allowed cell size, gap and span.
+
+Source under test: `LaunchDeck.Shared/TileMetrics.cs`
+
 ### LaunchHandlerTests (11 tests)
 
 Tests the companion process launch logic (`LaunchDeck.Companion.LaunchHandler`) -- `BuildProcessStartInfo` static method and `Launch` failure path.
@@ -464,6 +476,7 @@ environment, checklist results, and linked defects on that GitHub issue.
 ### Manual Test Checklist
 
 - **Config loading:** Place a valid `config.json` in `%LOCALAPPDATA%\LaunchDeck\config.json`. Verify the widget displays the configured items in a grid.
+- **Tile sizes and resizing:** Configure 1x1, 2x1 and 2x2 items. Resize the widget between 300 and 600 pixels wide and verify that tiles reflow without clipping, icons stay loaded, and the edit button never covers a tile.
 - **EXE launch:** Click an EXE-type item. Verify the application starts.
 - **Focus behavior:** With the default `Focus launched apps` setting on, launch EXE, URL, and Store items from an active game. Verify EXE launches are foregrounded when Windows exposes a process/window, and verify Store apps still dismiss Game Bar consistently. Turn the setting off, save, then launch an EXE item again and verify LaunchDeck does not pull focus back after the target starts.
 - **URL launch:** Click a URL-type item. Verify the browser opens to the correct URL.
