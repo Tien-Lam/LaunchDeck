@@ -4,7 +4,8 @@
     Installs LaunchDeck Game Bar widget.
 .DESCRIPTION
     Installs the developer certificate to Trusted People store,
-    then installs the MSIX package. Requires administrator privileges.
+    then installs the MSIX package. If LaunchDeck is running, it is closed first,
+    without saving changes in an open editor. Requires administrator privileges.
 #>
 
 $ErrorActionPreference = 'Stop'
@@ -21,5 +22,6 @@ Import-Certificate -FilePath $cert.FullName -CertStoreLocation "Cert:\LocalMachi
 Write-Host "Certificate installed." -ForegroundColor Green
 
 Write-Host "Installing package: $($msix.Name)" -ForegroundColor Cyan
-Add-AppxPackage -Path $msix.FullName
+# Windows refuses to update LaunchDeck while it is running, and it often is.
+Add-AppxPackage -Path $msix.FullName -ForceTargetApplicationShutdown
 Write-Host "LaunchDeck installed. Open Game Bar (Win+G) and enable the widget." -ForegroundColor Green
