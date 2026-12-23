@@ -83,7 +83,8 @@ test("the release notes are for the package version", () => {
   ).match(/<Identity [^>]*Version="(\d+\.\d+\.\d+)\.0"/)?.[1];
 
   expect(version).toBeDefined();
-  expect(read(join(root, "RELEASE_NOTES.md")).split("\n")[0]).toBe(
-    `# LaunchDeck ${version}`,
-  );
+  // A prerelease or build suffix is not part of the package version.
+  expect(
+    read(join(root, "RELEASE_NOTES.md")).split("\n")[0].split(/[-+]/)[0],
+  ).toBe(`# LaunchDeck ${version}`);
 });

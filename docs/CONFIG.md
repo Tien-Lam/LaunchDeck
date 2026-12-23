@@ -380,6 +380,7 @@ Users add or edit items by opening the WPF config editor from the widget. Clicki
 | `Success`      | File was found, parsed, normalized and validated. `Config` is populated. |
 | `FileNotFound` | `File.Exists(path)` returned false. `Config` is null. `ErrorMessage` is null. |
 | `ParseError`   | File exists but is not valid JSON, has a field of the wrong type, or breaks a validation rule. `Config` is null. |
+| `LoadError`    | Set by the widget, not by `ConfigLoader`, when it could not get the config from the companion. |
 
 ---
 

@@ -16,14 +16,17 @@ The App Service runs in-process with the widget (background task), giving the co
 
 ### Companion (client) -- Program.cs
 
-1. On startup, the companion acquires a single-instance mutex (`Local\LaunchDeckCompanion`) with `mutex.WaitOne(500)` (500ms timeout). If the mutex cannot be acquired within the timeout, the process proceeds anyway — a stuck previous instance (zombie) will be sorted out by the App Service.
+1. On startup, the companion acquires a single-instance mutex (`Local\LaunchDeckCompanion`) and waits up to 2 seconds for it. If another companion holds it:
+   - The new one asks it to reopen its connection. A companion of the same version agrees, and the new one exits.
+   - Without an answer in 3 seconds, the new one asks it to exit, for example because it is from an older version.
+   - If the mutex is still not free, the new one ends the other companion processes. If that does not help either, it exits.
 2. Creates an `AppServiceConnection` with:
    - `AppServiceName = "com.launchdeck.service"`
    - `PackageFamilyName = Package.Current.Id.FamilyName`
 3. Registers `RequestReceived` handler for inbound messages.
 4. Registers `ServiceClosed` handler that signals an exit event.
 5. Calls `OpenAsync()`. If the status is not `AppServiceConnectionStatus.Success`, exits.
-6. Blocks on a `ManualResetEvent` until `ServiceClosed` fires.
+6. Waits until `ServiceClosed` fires or another companion asks it to exit, and then exits. If another companion asks it to reconnect, it goes back to step 2.
 
 ### Widget (server) -- App.xaml.cs
 
@@ -62,7 +65,7 @@ Every response includes a `status` key:
 
 | Key      | Type   | Always present | Values                                       |
 |----------|--------|----------------|----------------------------------------------|
-| `status` | string | yes            | `"ok"`, `"error"`, `"cancelled"`, or a `ConfigLoadStatus` name |
+| `status` | string | yes            | `"ok"`, `"error"`, or a `ConfigLoadStatus` name |
 | `error`  | string | no             | Human-readable error message (present when `status` is `"error"` or `"parseerror"`) |
 
 ### Error Handling
@@ -91,7 +94,7 @@ No exceptions are thrown to callers. All methods return result tuples or nullabl
 
 ### `launch`
 
-Launches an EXE or URL via `Process.Start` with `UseShellExecute = true`, or a Store app via `StoreAppActivator`. By default, the companion does not call `SetForegroundWindow`, `ShowWindow`, or any other foreground-forcing API after launch; foreground ownership is left to Windows, Game Bar, and the launched application.
+Launches an EXE or URL via `Process.Start` with `UseShellExecute = true`, or a Store app via `StoreAppActivator`. Unless `focusLaunchedApp` is `"true"`, which the widget sends by default, the companion does not call `SetForegroundWindow`, `ShowWindow`, or any other foreground-forcing API after launch; foreground ownership is left to Windows, Game Bar, and the launched application.
 
 **Note:** With `focusLaunchedApps` on, which is the default, the widget uses this action for every item. With it off, URL items and EXE items without arguments go to `XboxGameBarWidget.LaunchUriAsync` first, and this action is used if that does not launch them. Store items and EXE items with arguments always use this action. See [Launch and Dismiss](UI.md#launch-and-dismiss).
 

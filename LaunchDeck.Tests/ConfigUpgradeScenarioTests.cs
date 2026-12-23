@@ -57,8 +57,9 @@ public sealed class ConfigUpgradeScenarioTests : IDisposable
         Assert.True(editor.SetShowLabels(false));
         editor.SelectPage(games.Id);
         Assert.True(editor.Resize("item-3", 2, 2));
-        Assert.True(editor.MovePage(games.Id, -1));
         Assert.True(editor.SetDefaultPage(games.Id));
+        var empty = editor.AddPage("Empty");
+        Assert.True(editor.MovePage(empty.Id, -1));
         editor.Save(_path);
         // A widget that is already open stays on its page, so start again to see the default one.
         var reopened = new WidgetState();
@@ -72,16 +73,16 @@ public sealed class ConfigUpgradeScenarioTests : IDisposable
         var config = reopened.Config!;
         Assert.False(config.FocusLaunchedApps);
         Assert.Equal((3, false), (config.Layout.MaxColumns, config.Layout.ShowLabels));
-        Assert.Equal(new[] { games.Id, "home" }, config.Pages.Select(p => p.Id));
-        Assert.Equal(new[] { "Games", "Home" }, config.Pages.Select(p => p.Name));
+        Assert.Equal(new[] { "home", empty.Id, games.Id }, config.Pages.Select(p => p.Id));
+        Assert.Equal(new[] { "Home", "Empty", "Games" }, config.Pages.Select(p => p.Name));
         Assert.Equal(games.Id, reopened.CurrentPage!.Id);
         Assert.Equal(("item-3", 2, 2), Assert.Single(reopened.Layout!.Placements.Select(p => (p.ItemId, p.ColumnSpan, p.RowSpan))));
         Assert.Equal(
             new (string, string, LaunchItemType, string, string?, string?)[]
             {
-                ("item-3", "Game", LaunchItemType.Store, @"shell:AppsFolder\Game!App", null, null),
                 ("item-2", "Site", LaunchItemType.Url, "https://example.com", null, null),
                 ("item-1", "Editor", LaunchItemType.Exe, @"C:\e.exe", "-n", @"C:\e.png"),
+                ("item-3", "Game", LaunchItemType.Store, @"shell:AppsFolder\Game!App", null, null),
             },
             config.Pages.SelectMany(p => p.Items).Select(i => (i.Id, i.Name, i.Type, i.Path, i.Args, i.Icon)));
 
