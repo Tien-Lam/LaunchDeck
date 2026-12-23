@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Threading.Tasks;
 using System.Windows.Input;
 using LaunchDeck.Companion.Localization;
 using LaunchDeck.Shared;
@@ -143,46 +142,42 @@ public class EditorViewModel : ObservableObject
 
     /// <summary>Fills in the app chosen in the Store picker.</summary>
     public void SetStoreApp(TileViewModel tile, string name, string aumid) =>
-        SetPath(tile, $@"shell:AppsFolder\{aumid}", name);
+        ChangePath(tile, $@"shell:AppsFolder\{aumid}", name);
 
     /// <summary>Fills in the file chosen for an EXE.</summary>
     public void SetExePath(TileViewModel tile, string path) =>
-        SetPath(tile, path, NameSuggestion.For(LaunchItemType.Exe, path));
+        ChangePath(tile, path, NameSuggestion.ForExe(path));
 
-    private void SetPath(TileViewModel tile, string path, string? name)
+    /// <summary>Fills in the image chosen as an icon.</summary>
+    public void SetCustomIcon(TileViewModel tile, string path)
     {
-        var rename = name != null && HasAutomaticName(tile);
-        _model.Update(tile.Id, item =>
-        {
-            item.Path = path;
-            if (rename) item.Name = name!;
-        });
-        if (rename) RememberAutomaticName(tile.Id, name!);
-        Refresh();
-        tile.HasUncheckedPath = false;
-        tile.SuggestedName = name;
+        // Choosing a file is a step of its own, unlike typing its path.
+        _model.EndTyping();
+        tile.CustomIcon = path;
+        _model.EndTyping();
     }
 
+    private void TypePath(TileViewModel tile, string path) =>
+        ChangePath(tile, path, NameSuggestion.ForTypedPath(tile.Type, path), nameof(TileViewModel.Path));
+
     /// <summary>
-    /// Suggests a name after a path was typed. Applies it if the editor gave the current name,
-    /// and otherwise offers it in <see cref="TileViewModel.SuggestedName"/>.
+    /// Changes the path, and also the name if the editor chose it. A name the user chose is kept,
+    /// and the suggestion is offered in <see cref="TileViewModel.SuggestedName"/>.
     /// </summary>
-    internal async Task SuggestNameAsync(TileViewModel tile)
+    private void ChangePath(TileViewModel tile, string path, string? name, string? field = null)
     {
-        if (!tile.HasUncheckedPath) return;
-        tile.HasUncheckedPath = false;
-
-        var path = tile.Path;
-        var name = await Task.Run(() => NameSuggestion.For(tile.Type, path));
-        if (name == null || tile.Path != path || !Tiles.Contains(tile)) return;
-
-        // Part of the same undo step as typing the path, if nothing else happened since.
-        if (HasAutomaticName(tile) && tile.Name != name)
+        var rename = name != null && name != tile.Name && HasAutomaticName(tile);
+        if (rename) RememberAutomaticName(tile.Id, name!);
+        if (rename || path != tile.Path)
         {
-            RememberAutomaticName(tile.Id, name);
-            EditItem(tile.Id, item => item.Name = name, nameof(TileViewModel.Path));
+            _model.Update(tile.Id, item =>
+            {
+                item.Path = path;
+                if (rename) item.Name = name!;
+            }, field);
         }
-        tile.SuggestedName = name;
+        Refresh();
+        tile.SuggestName(path, name);
     }
 
     private bool HasAutomaticName(TileViewModel tile) =>
@@ -198,15 +193,22 @@ public class EditorViewModel : ObservableObject
 
     private void UseSuggestedName()
     {
-        if (SelectedTile is { SuggestedName: { } name } tile && _model.Rename(tile.Id, name))
-            Refresh();
+        if (SelectedTile is { SuggestedName: { } name } tile)
+            Rename(tile, name);
     }
 
     /// <summary>Applies the name typed on a tile. A blank name keeps the old one.</summary>
     internal void CommitRename(TileViewModel tile)
     {
-        if (tile.EndRename() is { } name && _model.Rename(tile.Id, name))
-            Refresh();
+        if (tile.EndRename() is { } name)
+            Rename(tile, name);
+    }
+
+    private void Rename(TileViewModel tile, string name)
+    {
+        if (!_model.Rename(tile.Id, name)) return;
+        _automaticNames.Remove(tile.Id);
+        Refresh();
     }
 
     /// <summary>Makes the next edit in the inspector a separate undo step.</summary>
@@ -351,6 +353,9 @@ public class EditorViewModel : ObservableObject
 
     private void EditItem(string itemId, Action<LaunchItemConfig> change, string field)
     {
+        // The user has chosen a name, even if it matches one that the editor gave earlier.
+        if (field == nameof(TileViewModel.Name))
+            _automaticNames.Remove(itemId);
         if (_model.Update(itemId, change, field))
             Refresh();
     }
@@ -384,7 +389,7 @@ public class EditorViewModel : ObservableObject
             _layout = _model.Arrange(DefaultPreviewWidth);
             var showLabels = _model.Layout.ShowLabels;
             var removed = Sync(Tiles, _model.Items, t => t.Id, i => i.Id,
-                (item, index) => new TileViewModel(item, _layout.Placements[index], showLabels, EditItem, ResizeItem),
+                (item, index) => new TileViewModel(item, _layout.Placements[index], showLabels, EditItem, TypePath, ResizeItem),
                 (tile, item, index) => tile.Update(item, _layout.Placements[index], showLabels));
 
             foreach (var tile in removed)

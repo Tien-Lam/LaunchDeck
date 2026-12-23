@@ -53,12 +53,6 @@ public partial class EditorWindow : Window
 
     private void OnFieldLostFocus(object sender, KeyboardFocusChangedEventArgs e) => ViewModel.EndTyping();
 
-    private async void OnPathLostFocus(object sender, KeyboardFocusChangedEventArgs e)
-    {
-        if (((FrameworkElement)sender).DataContext is TileViewModel tile)
-            await ViewModel.SuggestNameAsync(tile);
-    }
-
     private void OnBrowsePathClick(object sender, RoutedEventArgs e)
     {
         // Kept from before the dialog opens, so the result can only go to this item.
@@ -79,7 +73,7 @@ public partial class EditorWindow : Window
     private void OnBrowseIconClick(object sender, RoutedEventArgs e)
     {
         if (ViewModel.SelectedTile is { } tile && BrowseForFile("SelectIconTitle", "ImageFilter") is { } path)
-            tile.CustomIcon = path;
+            ViewModel.SetCustomIcon(tile, path);
     }
 
     private static string? BrowseForFile(string titleKey, string filterKey)

@@ -35,6 +35,8 @@ public partial class EditorWindow
 
         if (e.ClickCount == 2)
         {
+            // Ctrl+click may have deselected it.
+            ViewModel.SelectedTile = tile;
             tile.BeginRename();
             FocusSelectedTile();
             e.Handled = true;
@@ -166,11 +168,18 @@ public partial class EditorWindow
         _resizing = tile;
         _resizeFrom = Mouse.GetPosition(PreviewSurface);
         _resizeStart = new Size(tile.Width, tile.Height);
+        ViewModel.ResizeTo(tile, tile.Width, tile.Height);
     }
 
     private void OnResizeDelta(object sender, DragDeltaEventArgs e)
     {
         if (_resizing == null) return;
+        // Something else changed the page, such as undo. The resize no longer means anything.
+        if (ViewModel.GestureTile != _resizing)
+        {
+            _resizing = null;
+            return;
+        }
         // Measured from the start. The handle itself moves with the tile, so its own delta can't be used.
         var moved = Mouse.GetPosition(PreviewSurface) - _resizeFrom;
         ViewModel.ResizeTo(_resizing, _resizeStart.Width + moved.X, _resizeStart.Height + moved.Y);
@@ -244,11 +253,16 @@ public partial class EditorWindow
 
     private void OnRenameLostFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
+        // The box gets the focus back when its Cut, Copy and Paste menu closes.
+        if (e.NewFocus is DependencyObject focused && FindAncestor<ContextMenu>(focused) != null) return;
         if (e.OriginalSource is TextBox { DataContext: TileViewModel tile })
             ViewModel.CommitRename(tile);
     }
 
     private void OnTileMenuClosed(object sender, RoutedEventArgs e) => FocusSelectedTile();
+
+    // The button hides itself.
+    private void OnUseSuggestedNameClick(object sender, RoutedEventArgs e) => NameField.Focus();
 
     private void OnDeleteClick(object sender, RoutedEventArgs e) => FocusSelectedTile();
 

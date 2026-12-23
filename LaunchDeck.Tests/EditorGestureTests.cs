@@ -210,7 +210,7 @@ public sealed class EditorGestureTests : IDisposable
     }
 
     [Fact]
-    public async Task ATypedUrl_NamesANewItemInOneUndoStep()
+    public void ATypedUrl_NamesANewItemInOneUndoStep()
     {
         var vm = Open();
         vm.AddUrlCommand.Execute(null);
@@ -219,13 +219,11 @@ public sealed class EditorGestureTests : IDisposable
 
         tile.Path = "https://www.exam";
         tile.Path = "https://www.example.com/page";
-        await vm.SuggestNameAsync(tile);
         Assert.Equal("example.com", tile.Name);
         Assert.False(tile.HasSuggestedName);
 
         // The editor chose that name, so it may replace it again.
         tile.Path = "https://other.test";
-        await vm.SuggestNameAsync(tile);
         Assert.Equal("other.test", tile.Name);
 
         vm.UndoCommand.Execute(null);
@@ -233,7 +231,7 @@ public sealed class EditorGestureTests : IDisposable
     }
 
     [Fact]
-    public async Task ASuggestion_ReplacesTheUsersNameOnlyWhenAccepted()
+    public void ASuggestion_ReplacesTheUsersNameOnlyWhenAccepted()
     {
         var vm = Open();
         vm.AddUrlCommand.Execute(null);
@@ -241,7 +239,6 @@ public sealed class EditorGestureTests : IDisposable
         tile.Name = "Mine";
 
         tile.Path = "https://example.com";
-        await vm.SuggestNameAsync(tile);
         Assert.Equal("Mine", tile.Name);
         Assert.True(tile.HasSuggestedName);
 
@@ -265,26 +262,72 @@ public sealed class EditorGestureTests : IDisposable
     }
 
     [Fact]
-    public async Task LeavingAPathUnchanged_SuggestsNothing()
+    public void ANameTheUserTyped_IsKeptEvenIfTheEditorGaveItBefore()
     {
         var vm = Open();
-        var tile = Tile(vm, "a");
+        vm.AddUrlCommand.Execute(null);
+        var tile = vm.SelectedTile!;
+        tile.Path = "https://e.com";
+        tile.Name = "Mine";
+        tile.Name = "e.com";
 
-        await vm.SuggestNameAsync(tile);
+        tile.Path = "https://f.com";
 
-        Assert.Null(tile.SuggestedName);
+        Assert.Equal(("e.com", "f.com"), (tile.Name, tile.SuggestedName));
+    }
+
+    [Fact]
+    public void ASuggestion_IsOnlyOfferedForThePathItCameFrom()
+    {
+        var vm = Open();
+        var tile = vm.SelectedTile = Tile(vm, "a");
+        vm.SetExePath(tile, @"C:\Missing\Foo.exe");
+        Assert.True(tile.HasSuggestedName);
+
+        vm.UndoCommand.Execute(null);
+        Assert.False(tile.HasSuggestedName);
+        vm.RedoCommand.Execute(null);
+        Assert.Equal("Foo", tile.SuggestedName);
+    }
+
+    [Fact]
+    public void ChoosingTheSameFileAgain_IsNotAChange()
+    {
+        var vm = Open();
+        var tile = vm.SelectedTile = Tile(vm, "a");
+        tile.Name = "Changed";
+        vm.UndoCommand.Execute(null);
+
+        vm.SetExePath(tile, tile.Path);
+
+        Assert.False(vm.IsDirty);
+        Assert.True(vm.RedoCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void ChoosingTwoIcons_TakesTwoUndoSteps()
+    {
+        var vm = Open();
+        var tile = vm.SelectedTile = Tile(vm, "a");
+        vm.SetCustomIcon(tile, "1.png");
+        vm.SetCustomIcon(tile, "2.png");
+
+        vm.UndoCommand.Execute(null);
+
+        Assert.Equal("1.png", tile.CustomIcon);
     }
 
     [Theory]
     [InlineData(LaunchItemType.Url, "https://WWW.Example.com:8080/x?y", "example.com")]
     [InlineData(LaunchItemType.Url, "https://", null)]
+    [InlineData(LaunchItemType.Url, "https://www.", null)]
     [InlineData(LaunchItemType.Url, "example.com", null)]
     [InlineData(LaunchItemType.Exe, @"C:\Missing\Some App.exe", "Some App")]
     [InlineData(LaunchItemType.Exe, "", null)]
     [InlineData(LaunchItemType.Store, @"shell:AppsFolder\X!App", null)]
     public void NameSuggestion_UsesTheHostOrFileName(LaunchItemType type, string path, string? expected)
     {
-        Assert.Equal(expected, NameSuggestion.For(type, path));
+        Assert.Equal(expected, NameSuggestion.ForTypedPath(type, path));
     }
 
     [Fact]
@@ -295,7 +338,7 @@ public sealed class EditorGestureTests : IDisposable
         var renamed = Path.Combine(_dir, "renamed.exe");
         File.Copy(exe, renamed);
 
-        Assert.Equal(description, NameSuggestion.For(LaunchItemType.Exe, renamed));
+        Assert.Equal(description, NameSuggestion.ForExe(renamed));
     }
 
     [Theory]

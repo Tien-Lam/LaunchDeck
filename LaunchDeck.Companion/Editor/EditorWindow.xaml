@@ -160,12 +160,9 @@
                                    Visibility="{Binding HasIssues, Converter={StaticResource BoolToVis}}"/>
 
                         <TextBlock Text="{localization:Loc NameLabel}" Style="{StaticResource FieldLabel}"/>
-                        <TextBox Style="{StaticResource InspectorField}" LostKeyboardFocus="OnFieldLostFocus"
+                        <TextBox x:Name="NameField" Style="{StaticResource InspectorField}" LostKeyboardFocus="OnFieldLostFocus"
                                  Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
                                  AutomationProperties.Name="{localization:Loc NameLabel}"/>
-                        <Button Content="{Binding UseSuggestedNameText}" Margin="0,4,0,0" HorizontalAlignment="Left"
-                                Visibility="{Binding HasSuggestedName, Converter={StaticResource BoolToVis}}"
-                                Command="{Binding DataContext.UseSuggestedNameCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
 
                         <TextBlock Text="{localization:Loc SizeLabel}" Style="{StaticResource FieldLabel}" Margin="0,12,0,4"/>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
@@ -183,10 +180,15 @@
                             <Button Content="{localization:Loc Browse}" DockPanel.Dock="Right" Margin="4,0,0,0"
                                     Click="OnBrowsePathClick"
                                     Visibility="{Binding CanBrowsePath, Converter={StaticResource BoolToVis}}"/>
-                            <TextBox Style="{StaticResource InspectorField}" LostKeyboardFocus="OnPathLostFocus"
+                            <TextBox Style="{StaticResource InspectorField}" LostKeyboardFocus="OnFieldLostFocus"
                                      Text="{Binding Path, UpdateSourceTrigger=PropertyChanged}"
                                      AutomationProperties.Name="{localization:Loc PathLabel}"/>
                         </DockPanel>
+                        <!-- Below the path, so that it doesn't push the box down while typing in it. -->
+                        <Button Content="{Binding UseSuggestedNameText}" Margin="0,-8,0,12" HorizontalAlignment="Left"
+                                Visibility="{Binding HasSuggestedName, Converter={StaticResource BoolToVis}}"
+                                Command="{Binding DataContext.UseSuggestedNameCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                Click="OnUseSuggestedNameClick"/>
 
                         <StackPanel Visibility="{Binding HasArgs, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="{localization:Loc ArgumentsLabel}" Style="{StaticResource FieldLabel}"/>

@@ -100,6 +100,25 @@ public sealed class EditorWindowTests : IDisposable
     });
 
     [Fact]
+    public void UndoDuringAResize_EndsIt() => WithWindow((window, vm) =>
+    {
+        var tile = vm.SelectedTile = vm.Tiles[1];
+        vm.ResizeCommand.Execute(TileSize.Wide);
+        Pump();
+        var handle = Assert.Single(FindAll<Thumb>((ListBox)window.FindName("TileList")), t => t.IsVisible);
+
+        handle.RaiseEvent(new DragStartedEventArgs(0, 0));
+        Assert.Same(tile, vm.GestureTile);
+        vm.UndoCommand.Execute(null);
+        handle.RaiseEvent(new DragDeltaEventArgs(1, 1));
+        handle.RaiseEvent(new DragCompletedEventArgs(1, 1, canceled: false));
+
+        Assert.Equal(TileSize.Small, tile.Size);
+        Assert.False(vm.IsDirty);
+        Assert.True(vm.RedoCommand.CanExecute(null));
+    });
+
+    [Fact]
     public void AddingToALongPage_ScrollsToTheNewTile() => WithWindow((window, vm) =>
     {
         for (var i = 0; i < 60; i++)

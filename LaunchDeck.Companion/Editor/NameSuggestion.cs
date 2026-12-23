@@ -8,16 +8,20 @@ namespace LaunchDeck.Companion.Editor;
 /// <summary>Suggests a display name for a launch target.</summary>
 internal static class NameSuggestion
 {
-    /// <summary>Null when there is nothing sensible to suggest. Reads the file for an EXE, so it may be slow.</summary>
-    public static string? For(LaunchItemType type, string path) => type switch
+    /// <summary>
+    /// A name for a path that may still be incomplete, or null. Never reads the file, because it is
+    /// called on every key press and the path may be on a slow network drive.
+    /// </summary>
+    public static string? ForTypedPath(LaunchItemType type, string path) => type switch
     {
-        LaunchItemType.Exe => ForExe(path),
-        LaunchItemType.Url => ForUrl(path),
+        LaunchItemType.Exe => FileName(path),
+        LaunchItemType.Url => Host(path),
         // Only the Store picker knows an app's display name.
         _ => null
     };
 
-    private static string? ForExe(string path)
+    /// <summary>The description inside an EXE, or its file name.</summary>
+    public static string? ForExe(string path)
     {
         try
         {
@@ -28,13 +32,19 @@ internal static class NameSuggestion
         {
         }
 
+        return FileName(path);
+    }
+
+    private static string? FileName(string path)
+    {
         var name = Path.GetFileNameWithoutExtension(path).Trim();
         return name.Length == 0 ? null : name;
     }
 
-    private static string? ForUrl(string path)
+    private static string? Host(string path)
     {
         if (!Uri.TryCreate(path, UriKind.Absolute, out var uri) || uri.Host.Length == 0) return null;
-        return uri.Host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? uri.Host[4..] : uri.Host;
+        var host = uri.Host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? uri.Host[4..] : uri.Host;
+        return host.Length == 0 ? null : host;
     }
 }

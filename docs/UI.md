@@ -262,7 +262,7 @@ Every mouse action has a keyboard shortcut. The shortcuts work while a tile has 
 
 **Renaming.** Enter or clicking elsewhere keeps the new name, and Escape restores the old one. Spaces around the name are removed, and a blank name is ignored. Two items can have the same name.
 
-**Suggested names.** After a path is typed or chosen, the editor suggests the EXE's description or file name, the URL's host without `www.`, or the Store app's name. It replaces a blank name or one that the editor chose itself. If you typed the name, a button under it offers the suggestion instead.
+**Suggested names.** As a path is typed or chosen, the editor suggests the URL's host without `www.`, the Store app's name, or the EXE's file name. An EXE chosen with Browse uses the description inside the file if it has one. The suggestion replaces a blank name or one that the editor chose itself, in the same undo step as the path. If you chose the name, a button under the path offers the suggestion instead.
 
 ### Undo
 

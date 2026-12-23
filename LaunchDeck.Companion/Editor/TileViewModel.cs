@@ -16,19 +16,21 @@ namespace LaunchDeck.Companion.Editor;
 public sealed class TileViewModel : ObservableObject
 {
     private readonly Action<string, Action<LaunchItemConfig>, string> _edit;
+    private readonly Action<TileViewModel, string> _typePath;
     private readonly Action<string, TileSize> _resize;
     private Snapshot _shown;
     private ImageSource? _icon;
     private bool _isRenaming;
     private string _renameText = "";
-    private string? _suggestedName;
+    private (string Path, string? Name) _suggestion = ("", null);
     private bool _isDragged;
 
     internal TileViewModel(LaunchItemConfig item, TilePlacement placement, bool showLabel,
-        Action<string, Action<LaunchItemConfig>, string> edit, Action<string, TileSize> resize)
+        Action<string, Action<LaunchItemConfig>, string> edit, Action<TileViewModel, string> typePath, Action<string, TileSize> resize)
     {
         Id = item.Id;
         _edit = edit;
+        _typePath = typePath;
         _resize = resize;
         _shown = new Snapshot(item, placement, showLabel);
     }
@@ -50,10 +52,8 @@ public sealed class TileViewModel : ObservableObject
         get => _shown.Path;
         set
         {
-            if (Path == value) return;
-            SuggestedName = null;
-            HasUncheckedPath = true;
-            Edit(Path, value, i => i.Path = value);
+            if (Path != value)
+                _typePath(this, value);
         }
     }
 
@@ -102,24 +102,12 @@ public sealed class TileViewModel : ObservableObject
         set => SetProperty(ref _renameText, value);
     }
 
-    /// <summary>A name taken from the path, offered because the user has already named the item.</summary>
-    public string? SuggestedName
-    {
-        get => _suggestedName;
-        internal set
-        {
-            if (!SetProperty(ref _suggestedName, value)) return;
-            OnPropertyChanged(nameof(HasSuggestedName));
-            OnPropertyChanged(nameof(UseSuggestedNameText));
-        }
-    }
+    /// <summary>A name taken from the path, or null once the path is a different one, for example after an undo.</summary>
+    public string? SuggestedName => _suggestion.Path == Path ? _suggestion.Name : null;
 
     public bool HasSuggestedName => SuggestedName != null && SuggestedName != Name;
 
     public string UseSuggestedNameText => Strings.Format("UseSuggestedName", SuggestedName ?? "");
-
-    /// <summary>The path was typed since a name was last suggested for it.</summary>
-    internal bool HasUncheckedPath { get; set; }
 
     /// <summary>Whether this tile is being dragged. It then marks where the drop would put it.</summary>
     public bool IsDragged
@@ -196,6 +184,14 @@ public sealed class TileViewModel : ObservableObject
         if (_shown.Equals(next)) return;
         _shown = next;
         OnPropertyChanged("");
+    }
+
+    internal void SuggestName(string path, string? name)
+    {
+        _suggestion = (path, name);
+        OnPropertyChanged(nameof(SuggestedName));
+        OnPropertyChanged(nameof(HasSuggestedName));
+        OnPropertyChanged(nameof(UseSuggestedNameText));
     }
 
     internal void BeginRename()
