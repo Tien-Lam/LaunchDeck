@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 using Windows.Management.Deployment;
@@ -68,7 +69,8 @@ public static class IconExtractor
         return $"https://www.google.com/s2/favicons?domain={uri.Host}&sz=64";
     }
 
-    public static async Task<(bool Success, string? IconPath)> FetchFaviconAsync(string url, string cacheDir)
+    public static async Task<(bool Success, string? IconPath)> FetchFaviconAsync(
+        string url, string cacheDir, CancellationToken cancellation = default)
     {
         try
         {
@@ -81,7 +83,7 @@ public static class IconExtractor
             }
 
             var faviconUrl = GetFaviconUrl(url);
-            var bytes = await HttpClient.GetByteArrayAsync(faviconUrl);
+            var bytes = await HttpClient.GetByteArrayAsync(faviconUrl, cancellation);
             await File.WriteAllBytesAsync(cacheFile, bytes);
             return (true, cacheFile);
         }

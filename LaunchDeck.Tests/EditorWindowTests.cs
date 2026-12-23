@@ -1,0 +1,166 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Threading;
+using LaunchDeck.Companion.Editor;
+
+namespace LaunchDeck.Tests;
+
+/// <summary>
+/// Opens the real editor window off-screen. XAML errors such as a missing resource or a bad
+/// binding path only show up when the window loads, not when it compiles.
+/// </summary>
+public sealed class EditorWindowTests : IDisposable
+{
+    private readonly string _dir = Directory.CreateTempSubdirectory("launchdeck-window-").FullName;
+
+    public void Dispose() => Directory.Delete(_dir, recursive: true);
+
+    [Fact]
+    public void Preview_DrawsEachTileAtItsPlacementAndSelectsById() => WithWindow((window, vm) =>
+    {
+        var list = (ListBox)window.FindName("TileList");
+        foreach (var tile in vm.Tiles)
+        {
+            var container = (ListBoxItem)list.ItemContainerGenerator.ContainerFromItem(tile);
+            var position = container.TranslatePoint(new Point(), list);
+            Assert.Equal((tile.X, tile.Y), (position.X, position.Y));
+            Assert.Equal((tile.Width, tile.Height), (container.ActualWidth, container.ActualHeight));
+        }
+
+        list.SelectedItem = vm.Tiles[1];
+        vm.MoveEarlierCommand.Execute(null);
+        Pump();
+
+        Assert.Equal("b", vm.SelectedTile!.Id);
+        Assert.Same(vm.Tiles[0], list.SelectedItem);
+        Assert.Contains(FindAll<TextBox>(window), box => box.IsVisible && box.Text == "B");
+    });
+
+    [Theory]
+    [InlineData("a", "b")]
+    [InlineData("b", "a")]
+    public void Delete_OutlinesTheTileThatIsSelectedNext(string deleted, string next) => WithWindow((window, vm) =>
+    {
+        vm.SelectedTile = vm.Tiles.First(t => t.Id == deleted);
+        Pump();
+
+        vm.DeleteCommand.Execute(null);
+        Pump();
+
+        Assert.Equal(next, vm.SelectedTile!.Id);
+        Assert.True(Container(window, "TileList", vm.SelectedTile).IsSelected);
+    });
+
+    [Fact]
+    public void DeselectingThePage_HighlightsItAgain() => WithWindow((window, vm) =>
+    {
+        Container(window, "PageList", vm.Pages[0]).IsSelected = false;
+        Pump();
+
+        Assert.True(Container(window, "PageList", vm.Pages[0]).IsSelected);
+    });
+
+    [Fact]
+    public void Undo_InAField_CannotBringBackAnotherTilesText() => WithWindow((window, vm) =>
+    {
+        vm.SelectedTile = vm.Tiles[0];
+        Pump();
+        var args = FindAll<TextBox>(window).Single(b => b.GetBindingExpression(TextBox.TextProperty)?.ResolvedSourcePropertyName == "Args");
+        // Unlike setting Text, this records undo history as typing does.
+        args.SelectedText = "secret";
+        args.SelectAll();
+        args.SelectedText = "";
+        Assert.True(args.CanUndo);
+
+        vm.SelectedTile = vm.Tiles[1];
+        Pump();
+        args.Undo();
+
+        Assert.Equal("", vm.Tiles[1].Args);
+    });
+
+    [Fact]
+    public void AddingToALongPage_ScrollsToTheNewTile() => WithWindow((window, vm) =>
+    {
+        for (var i = 0; i < 60; i++)
+            vm.AddExeCommand.Execute(null);
+        Pump();
+
+        var scroller = (ScrollViewer)window.FindName("PreviewScroller");
+        var top = Container(window, "TileList", vm.SelectedTile!).TranslatePoint(new Point(), scroller).Y;
+        Assert.InRange(top, 0, scroller.ViewportHeight);
+    });
+
+    [Fact]
+    public void AtTheMinimumSize_NoPaneIsCutOff() => WithWindow((window, _) =>
+    {
+        window.Width = window.MinWidth;
+        window.Height = window.MinHeight;
+        Pump();
+
+        var root = (FrameworkElement)window.Content;
+        var panes = FindAll<Grid>(root).First(g => g.ColumnDefinitions.Count == 5);
+        Assert.True(panes.ColumnDefinitions.Sum(c => c.ActualWidth) <= panes.ActualWidth + 0.5);
+        foreach (var button in FindAll<Button>(root).Where(b => b.IsVisible))
+        {
+            var bounds = button.TransformToAncestor(root).TransformBounds(new Rect(button.RenderSize));
+            Assert.True(bounds.Right <= root.ActualWidth, $"{button.Content} is cut off");
+        }
+    });
+
+    private void WithWindow(Action<EditorWindow, EditorViewModel> test)
+    {
+        var path = Path.Combine(_dir, "config.json");
+        File.WriteAllText(path, """
+            {"schemaVersion":2,"defaultPageId":"home","pages":[
+              {"id":"home","name":"Home","items":[
+                {"id":"a","name":"A","path":"a.exe","columnSpan":2,"rowSpan":2},
+                {"id":"b","name":"B","path":"b.exe"}]},
+              {"id":"games","name":"Games","items":[]}]}
+            """);
+
+        WpfThread.Run(() =>
+        {
+            var bindingErrors = new BindingErrors();
+            var window = new EditorWindow(path, null)
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual,
+                Left = -10000,
+                ShowActivated = false,
+                ShowInTaskbar = false
+            };
+            try
+            {
+                window.Show();
+                Pump();
+                test(window, (EditorViewModel)window.DataContext);
+                Assert.Empty(bindingErrors.Messages);
+            }
+            finally
+            {
+                bindingErrors.Dispose();
+                // Skip the unsaved changes prompt, which would wait for a click.
+                ((EditorViewModel)window.DataContext).ConfirmAction = (_, _) => true;
+                ((EditorViewModel)window.DataContext).TrySave();
+                window.Close();
+            }
+        });
+    }
+
+    private static ListBoxItem Container(Window window, string list, object item) =>
+        (ListBoxItem)((ListBox)window.FindName(list)).ItemContainerGenerator.ContainerFromItem(item);
+
+    /// <summary>Lets layout and binding work finish.</summary>
+    private static void Pump() => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+
+    private static IEnumerable<T> FindAll<T>(DependencyObject root) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T match) yield return match;
+            foreach (var nested in FindAll<T>(child)) yield return nested;
+        }
+    }
+}

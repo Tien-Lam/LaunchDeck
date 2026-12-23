@@ -12,8 +12,6 @@
   <data name="CustomIconLabel" xml:space="preserve"><value>Пользовательский значок</value></data>
   <data name="Delete" xml:space="preserve"><value>Удалить</value></data>
   <data name="DontSave" xml:space="preserve"><value>Не сохранять</value></data>
-  <data name="Edit" xml:space="preserve"><value>Изменить</value></data>
-  <data name="EditItem" xml:space="preserve"><value>Изменить элемент</value></data>
   <data name="EditorSubtitle" xml:space="preserve"><value>Настройте элементы запуска</value></data>
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - редактор конфигурации</value></data>
   <data name="ExeApplication" xml:space="preserve"><value>EXE-приложение</value></data>
@@ -24,8 +22,6 @@
   <data name="ItemCountMany" xml:space="preserve"><value>{0} элементов</value></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} элемент</value></data>
   <data name="LoadingInstalledApps" xml:space="preserve"><value>Загрузка установленных приложений...</value></data>
-  <data name="MoveDown" xml:space="preserve"><value>Переместить вниз</value></data>
-  <data name="MoveUp" xml:space="preserve"><value>Переместить вверх</value></data>
   <data name="NameLabel" xml:space="preserve"><value>Имя</value></data>
   <data name="NewApp" xml:space="preserve"><value>Новое приложение</value></data>
   <data name="NewStoreApp" xml:space="preserve"><value>Новое приложение Store</value></data>
@@ -61,4 +57,16 @@
   <data name="ValidationUrlScheme" xml:space="preserve"><value>URL элемента {0} '{1}' должен начинаться с http:// или https://.</value></data>
   <data name="ValidationWarningsTitle" xml:space="preserve"><value>Предупреждения проверки</value></data>
   <data name="Yes" xml:space="preserve"><value>Да</value></data>
+  <data name="Pages" xml:space="preserve"><value>Страницы</value></data>
+  <data name="Preview" xml:space="preserve"><value>Предпросмотр</value></data>
+  <data name="EmptyPage" xml:space="preserve"><value>Эта страница пуста. Добавьте элемент, чтобы начать.</value></data>
+  <data name="ItemSettings" xml:space="preserve"><value>Элемент</value></data>
+  <data name="SelectTileHint" xml:space="preserve"><value>Выберите плитку, чтобы изменить её.</value></data>
+  <data name="MoveEarlier" xml:space="preserve"><value>Переместить раньше</value></data>
+  <data name="MoveLater" xml:space="preserve"><value>Переместить позже</value></data>
+  <data name="IssueEmptyName" xml:space="preserve"><value>Введите имя.</value></data>
+  <data name="IssueEmptyPath" xml:space="preserve"><value>Введите путь.</value></data>
+  <data name="IssueUrlScheme" xml:space="preserve"><value>URL должен начинаться с http:// или https://.</value></data>
+  <data name="IssueStorePrefix" xml:space="preserve"><value>Путь должен начинаться с shell:AppsFolder\.</value></data>
+  <data name="ValidationOnPage" xml:space="preserve"><value>{0}: {1}</value></data>
 </root>
