@@ -239,7 +239,7 @@ public sealed class EditorWindowTests : IDisposable
     private static void AssertNamed(DependencyObject root, Func<Control, bool> include, int atLeast)
     {
         var controls = FindAll<Control>(root).Where(c =>
-            c is ButtonBase or TextBoxBase or RangeBase or Selector or ListBoxItem or Thumb or MenuItem &&
+            c is ButtonBase or TextBoxBase or RangeBase or Selector or ListBoxItem or Thumb or MenuItem or ScrollViewer { Focusable: true } &&
             include(c) && c is not ScrollBar &&
             // Parts of a named control, such as a slider's thumb, are not separate controls. Our own templates name theirs.
             (c.TemplatedParent == null || c.Name is "RenameBox" or "ResizeHandle")).ToList();
@@ -387,6 +387,44 @@ public sealed class EditorWindowTests : IDisposable
 
         Assert.False(vm.HasSelection);
         Assert.Same(Container(window, "PageList", vm.SelectedPage!), Keyboard.FocusedElement);
+    });
+
+    [Fact]
+    public void AddingAnItem_FocusesIt() => WithWindow((window, vm) =>
+    {
+        vm.SelectedTile = vm.Tiles[0];
+        Container(window, "TileList", vm.Tiles[0]).Focus();
+
+        vm.AddUrlCommand.Execute(null);
+        Pump();
+
+        Assert.Same(vm.Tiles[^1], vm.SelectedTile);
+        Assert.Same(Container(window, "TileList", vm.SelectedTile!), Keyboard.FocusedElement);
+    });
+
+    [Fact]
+    public void RenamingASmallTile_ShowsAShortName() => WithWindow((window, vm) =>
+    {
+        var tile = vm.Tiles[1];
+        Assert.Equal(TileSize.Small, tile.Size);
+        var container = Container(window, "TileList", tile);
+        container.Focus();
+        Press(container, Key.F2);
+        tile.RenameText = "Hosts file";
+        Pump();
+
+        // While it has the focus, which is when the standard box shows its clear button.
+        var box = FindAll<TextBox>(container).Single();
+        Assert.Same(box, Keyboard.FocusedElement);
+        Assert.True(box.ExtentWidth > 0);
+        Assert.InRange(box.ExtentWidth, 0, box.ViewportWidth);
+        Assert.InRange(box.ExtentHeight, 0, box.ViewportHeight);
+
+        // The old name would show above the box on a larger tile.
+        var label = FindAll<TextBlock>(container).Single(t => t.Text == tile.Name);
+        Assert.Equal(0, label.Opacity);
+        Press(box, Key.Escape);
+        Assert.Equal(1, label.Opacity);
     });
 
     [Fact]

@@ -103,4 +103,5 @@
   <data name="AppsUnavailable" xml:space="preserve"><value>Не удалось получить список установленных приложений.</value></data>
   <data name="PageListWidth" xml:space="preserve"><value>Ширина списка страниц</value></data>
   <data name="SettingsWidth" xml:space="preserve"><value>Ширина панели настроек</value></data>
+  <data name="Settings" xml:space="preserve"><value>Настройки</value></data>
 </root>

@@ -103,4 +103,5 @@
   <data name="AppsUnavailable" xml:space="preserve"><value>Impossible de répertorier les applications installées.</value></data>
   <data name="PageListWidth" xml:space="preserve"><value>Largeur de la liste des pages</value></data>
   <data name="SettingsWidth" xml:space="preserve"><value>Largeur du volet des paramètres</value></data>
+  <data name="Settings" xml:space="preserve"><value>Paramètres</value></data>
 </root>

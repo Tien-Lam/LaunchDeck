@@ -103,4 +103,5 @@
   <data name="AppsUnavailable" xml:space="preserve"><value>インストール済みアプリを一覧表示できませんでした。</value></data>
   <data name="PageListWidth" xml:space="preserve"><value>ページ一覧の幅</value></data>
   <data name="SettingsWidth" xml:space="preserve"><value>設定ペインの幅</value></data>
+  <data name="Settings" xml:space="preserve"><value>設定</value></data>
 </root>
