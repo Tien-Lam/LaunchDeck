@@ -41,32 +41,35 @@ Items are stored in `%LOCALAPPDATA%\LaunchDeck\config.json`. Use the built-in ed
 
 ```json
 {
-  "focusLaunchedApps": true,
-  "items": [
-    { "name": "Notepad", "type": "exe", "path": "C:\\Windows\\notepad.exe" },
-    { "name": "YouTube", "type": "url", "path": "https://youtube.com" },
+  "schemaVersion": 2,
+  "pages": [
     {
-      "name": "Spotify",
-      "type": "store",
-      "path": "shell:AppsFolder\\SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify"
-    },
-    {
-      "name": "Dev Server",
-      "type": "exe",
-      "path": "C:\\tools\\server.exe",
-      "args": "--port 8080"
-    },
-    {
-      "name": "Discord",
-      "type": "exe",
-      "path": "C:\\Discord\\Discord.exe",
-      "icon": "C:\\icons\\discord.png"
+      "name": "Home",
+      "items": [
+        { "name": "Notepad", "type": "exe", "path": "C:\\Windows\\notepad.exe" },
+        { "name": "YouTube", "type": "url", "path": "https://youtube.com" },
+        {
+          "name": "Spotify",
+          "type": "store",
+          "path": "shell:AppsFolder\\SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify"
+        },
+        {
+          "name": "Dev Server",
+          "type": "exe",
+          "path": "C:\\tools\\server.exe",
+          "args": "--port 8080"
+        }
+      ]
     }
   ]
 }
 ```
 
-Each item requires `name`, `type`, and `path`. Optional fields: `args` (command-line arguments for EXE items) and `icon` (custom icon image path, overrides auto-extraction). The top-level `focusLaunchedApps` setting defaults to `true`; set it to `false` to leave foreground ownership entirely to Windows, Game Bar, and the launched app. See [`config.sample.json`](config.sample.json) for a full example.
+Each item needs `name`, `type`, and `path`. Optional fields include `args` (command-line arguments for EXE items) and `icon` (custom icon image path, overrides auto-extraction). The top-level `focusLaunchedApps` setting defaults to `true`; set it to `false` to leave foreground ownership entirely to Windows, Game Bar, and the launched app. See [`config.sample.json`](config.sample.json) for a full example and the [config reference](docs/CONFIG.md) for every field.
+
+### Upgrading an existing config
+
+Configs from version 1.1.6 and earlier keep working. LaunchDeck reads them without changing the file, and writes the new version 2 format only when you save from the editor. Each save keeps the previous config as `config.json.bak`. The installed app may keep both in a [private folder](docs/CONFIG.md#private-copy-for-the-installed-app). Version 1.1.6 and earlier cannot read the new format, so [restore an old config](docs/CONFIG.md#upgrading-from-version-1) before downgrading.
 
 ## Building from Source
 

@@ -19,6 +19,10 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\config.sample.json" Link="config.sample.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 <ItemGroup>
     <ProjectReference Include="..\LaunchDeck.Shared\LaunchDeck.Shared.csproj" />
     <ProjectReference Include="..\LaunchDeck.Companion\LaunchDeck.Companion.csproj" />

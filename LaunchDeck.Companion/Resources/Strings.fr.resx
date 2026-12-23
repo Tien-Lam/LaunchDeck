@@ -36,6 +36,14 @@
   <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
   <data name="SaveAndRefresh" xml:space="preserve"><value>Enregistrer et actualiser</value></data>
   <data name="SaveAnyway" xml:space="preserve"><value>Enregistrer quand même ?</value></data>
+  <data name="LoadFailedMessage" xml:space="preserve"><value>L'éditeur démarre avec une liste vide. Si vous enregistrez, votre configuration sera remplacée et le fichier actuel sera conservé sous le nom config.json.invalid.
+
+{0}</value></data>
+  <data name="LoadFailedTitle" xml:space="preserve"><value>Impossible de lire votre configuration</value></data>
+  <data name="SaveFailedMessage" xml:space="preserve"><value>Vos modifications n'ont pas été enregistrées. La configuration existante n'a pas été modifiée.
+
+{0}</value></data>
+  <data name="SaveFailedTitle" xml:space="preserve"><value>Modifications non enregistrées</value></data>
   <data name="SelectApplicationTitle" xml:space="preserve"><value>Sélectionner une application</value></data>
   <data name="SelectIconTitle" xml:space="preserve"><value>Sélectionner une icône</value></data>
   <data name="SelectStoreApp" xml:space="preserve"><value>Sélectionner une app Store</value></data>

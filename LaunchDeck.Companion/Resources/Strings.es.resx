@@ -36,6 +36,14 @@
   <data name="Save" xml:space="preserve"><value>Guardar</value></data>
   <data name="SaveAndRefresh" xml:space="preserve"><value>Guardar y actualizar</value></data>
   <data name="SaveAnyway" xml:space="preserve"><value>¿Guardar de todos modos?</value></data>
+  <data name="LoadFailedMessage" xml:space="preserve"><value>El editor se abre con una lista vacía. Si guarda, se reemplazará la configuración y el archivo actual se conservará como config.json.invalid.
+
+{0}</value></data>
+  <data name="LoadFailedTitle" xml:space="preserve"><value>No se pudo leer la configuración</value></data>
+  <data name="SaveFailedMessage" xml:space="preserve"><value>No se guardaron los cambios. La configuración existente no se modificó.
+
+{0}</value></data>
+  <data name="SaveFailedTitle" xml:space="preserve"><value>Cambios no guardados</value></data>
   <data name="SelectApplicationTitle" xml:space="preserve"><value>Seleccionar una aplicación</value></data>
   <data name="SelectIconTitle" xml:space="preserve"><value>Seleccionar un icono</value></data>
   <data name="SelectStoreApp" xml:space="preserve"><value>Seleccionar app de Store</value></data>

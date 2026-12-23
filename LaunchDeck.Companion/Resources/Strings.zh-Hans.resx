@@ -36,6 +36,14 @@
   <data name="Save" xml:space="preserve"><value>保存</value></data>
   <data name="SaveAndRefresh" xml:space="preserve"><value>保存并刷新</value></data>
   <data name="SaveAnyway" xml:space="preserve"><value>仍然保存?</value></data>
+  <data name="LoadFailedMessage" xml:space="preserve"><value>编辑器将以空列表打开。如果保存,将替换你的配置,当前文件会保留为 config.json.invalid。
+
+{0}</value></data>
+  <data name="LoadFailedTitle" xml:space="preserve"><value>无法读取你的配置</value></data>
+  <data name="SaveFailedMessage" xml:space="preserve"><value>你的更改未保存。现有配置未更改。
+
+{0}</value></data>
+  <data name="SaveFailedTitle" xml:space="preserve"><value>更改未保存</value></data>
   <data name="SelectApplicationTitle" xml:space="preserve"><value>选择应用程序</value></data>
   <data name="SelectIconTitle" xml:space="preserve"><value>选择图标</value></data>
   <data name="SelectStoreApp" xml:space="preserve"><value>选择 Store 应用</value></data>

@@ -19,10 +19,10 @@ public class ConfigParseTests
 
         var config = ConfigLoader.ParseJson(json);
 
-        Assert.Single(config.Items);
-        Assert.Equal("Test", config.Items[0].Name);
-        Assert.Equal(LaunchItemType.Exe, config.Items[0].Type);
-        Assert.Equal(@"C:\test.exe", config.Items[0].Path);
+        Assert.Single(config.DefaultPage.Items);
+        Assert.Equal("Test", config.DefaultPage.Items[0].Name);
+        Assert.Equal(LaunchItemType.Exe, config.DefaultPage.Items[0].Type);
+        Assert.Equal(@"C:\test.exe", config.DefaultPage.Items[0].Path);
     }
 
     [Fact]
@@ -32,10 +32,10 @@ public class ConfigParseTests
 
         var config = ConfigLoader.ParseJson(json);
 
-        Assert.Single(config.Items);
-        Assert.Equal("Test", config.Items[0].Name);
-        Assert.Equal(LaunchItemType.Exe, config.Items[0].Type);
-        Assert.Equal(@"C:\test.exe", config.Items[0].Path);
+        Assert.Single(config.DefaultPage.Items);
+        Assert.Equal("Test", config.DefaultPage.Items[0].Name);
+        Assert.Equal(LaunchItemType.Exe, config.DefaultPage.Items[0].Type);
+        Assert.Equal(@"C:\test.exe", config.DefaultPage.Items[0].Path);
     }
 
     [Fact]
@@ -68,30 +68,30 @@ public class ConfigParseTests
     public void ParseJson_ExeType_CaseInsensitive()
     {
         var json = """{"items":[{"name":"A","type":"exe","path":"a.exe"}]}""";
-        Assert.Equal(LaunchItemType.Exe, ConfigLoader.ParseJson(json).Items[0].Type);
+        Assert.Equal(LaunchItemType.Exe, ConfigLoader.ParseJson(json).DefaultPage.Items[0].Type);
 
         json = """{"items":[{"name":"A","type":"EXE","path":"a.exe"}]}""";
-        Assert.Equal(LaunchItemType.Exe, ConfigLoader.ParseJson(json).Items[0].Type);
+        Assert.Equal(LaunchItemType.Exe, ConfigLoader.ParseJson(json).DefaultPage.Items[0].Type);
     }
 
     [Fact]
     public void ParseJson_UrlType_CaseInsensitive()
     {
         var json = """{"items":[{"name":"A","type":"url","path":"https://x.com"}]}""";
-        Assert.Equal(LaunchItemType.Url, ConfigLoader.ParseJson(json).Items[0].Type);
+        Assert.Equal(LaunchItemType.Url, ConfigLoader.ParseJson(json).DefaultPage.Items[0].Type);
 
         json = """{"items":[{"name":"A","type":"Url","path":"https://x.com"}]}""";
-        Assert.Equal(LaunchItemType.Url, ConfigLoader.ParseJson(json).Items[0].Type);
+        Assert.Equal(LaunchItemType.Url, ConfigLoader.ParseJson(json).DefaultPage.Items[0].Type);
     }
 
     [Fact]
     public void ParseJson_StoreType_CaseInsensitive()
     {
         var json = """{"items":[{"name":"A","type":"store","path":"aumid"}]}""";
-        Assert.Equal(LaunchItemType.Store, ConfigLoader.ParseJson(json).Items[0].Type);
+        Assert.Equal(LaunchItemType.Store, ConfigLoader.ParseJson(json).DefaultPage.Items[0].Type);
 
         json = """{"items":[{"name":"A","type":"STORE","path":"aumid"}]}""";
-        Assert.Equal(LaunchItemType.Store, ConfigLoader.ParseJson(json).Items[0].Type);
+        Assert.Equal(LaunchItemType.Store, ConfigLoader.ParseJson(json).DefaultPage.Items[0].Type);
     }
 
     [Fact]
@@ -109,10 +109,10 @@ public class ConfigParseTests
 
         var config = ConfigLoader.ParseJson(json);
 
-        Assert.Equal(3, config.Items.Count);
-        Assert.Equal(LaunchItemType.Exe, config.Items[0].Type);
-        Assert.Equal(LaunchItemType.Url, config.Items[1].Type);
-        Assert.Equal(LaunchItemType.Store, config.Items[2].Type);
+        Assert.Equal(3, config.DefaultPage.Items.Count);
+        Assert.Equal(LaunchItemType.Exe, config.DefaultPage.Items[0].Type);
+        Assert.Equal(LaunchItemType.Url, config.DefaultPage.Items[1].Type);
+        Assert.Equal(LaunchItemType.Store, config.DefaultPage.Items[2].Type);
     }
 
     [Fact]
@@ -123,7 +123,7 @@ public class ConfigParseTests
         var config = ConfigLoader.ParseJson(json);
 
         Assert.NotNull(config);
-        Assert.Empty(config.Items);
+        Assert.Empty(config.DefaultPage.Items);
     }
 
     [Fact]
@@ -134,7 +134,7 @@ public class ConfigParseTests
         var config = ConfigLoader.ParseJson(json);
 
         Assert.NotNull(config);
-        Assert.Empty(config.Items);
+        Assert.Empty(config.DefaultPage.Items);
     }
 
     [Fact]
@@ -145,7 +145,7 @@ public class ConfigParseTests
         var config = ConfigLoader.ParseJson(json);
 
         Assert.NotNull(config);
-        Assert.Empty(config.Items);
+        Assert.Empty(config.DefaultPage.Items);
     }
 
     [Fact]
@@ -153,7 +153,7 @@ public class ConfigParseTests
     {
         var json = """{"items":[{"name":"Test","type":"Exe","path":"test.exe"}]}""";
 
-        var item = ConfigLoader.ParseJson(json).Items[0];
+        var item = ConfigLoader.ParseJson(json).DefaultPage.Items[0];
 
         Assert.Null(item.Args);
         Assert.Null(item.Icon);
@@ -164,7 +164,7 @@ public class ConfigParseTests
     {
         var json = """{"items":[{"name":"Test","type":"Exe","path":"test.exe","args":null,"icon":null}]}""";
 
-        var item = ConfigLoader.ParseJson(json).Items[0];
+        var item = ConfigLoader.ParseJson(json).DefaultPage.Items[0];
 
         Assert.Null(item.Args);
         Assert.Null(item.Icon);
@@ -175,7 +175,7 @@ public class ConfigParseTests
     {
         var json = """{"items":[{"name":"Discord","type":"Exe","path":"C:\\Discord\\Update.exe","args":"--processStart Discord.exe","icon":"C:\\icons\\discord.png"}]}""";
 
-        var item = ConfigLoader.ParseJson(json).Items[0];
+        var item = ConfigLoader.ParseJson(json).DefaultPage.Items[0];
 
         Assert.Equal("--processStart Discord.exe", item.Args);
         Assert.Equal(@"C:\icons\discord.png", item.Icon);
@@ -197,13 +197,13 @@ public class ConfigParseTests
 
         var config = ConfigLoader.ParseJson(json);
 
-        Assert.Equal(4, config.Items.Count);
-        Assert.Equal("One", config.Items[0].Name);
-        Assert.Equal("Two", config.Items[1].Name);
-        Assert.Equal("Three", config.Items[2].Name);
-        Assert.Equal("Four", config.Items[3].Name);
-        Assert.Equal("-v", config.Items[3].Args);
-        Assert.Equal("four.ico", config.Items[3].Icon);
+        Assert.Equal(4, config.DefaultPage.Items.Count);
+        Assert.Equal("One", config.DefaultPage.Items[0].Name);
+        Assert.Equal("Two", config.DefaultPage.Items[1].Name);
+        Assert.Equal("Three", config.DefaultPage.Items[2].Name);
+        Assert.Equal("Four", config.DefaultPage.Items[3].Name);
+        Assert.Equal("-v", config.DefaultPage.Items[3].Args);
+        Assert.Equal("four.ico", config.DefaultPage.Items[3].Icon);
     }
 
     [Fact]
@@ -215,26 +215,26 @@ public class ConfigParseTests
         var config = new LaunchDeckConfig
         {
             FocusLaunchedApps = true,
-            Items = new List<LaunchItemConfig>
+            Pages = { [0] = new() { Id = "home", Name = "Home", Items =
             {
                 new() { Name = "Notepad", Type = LaunchItemType.Exe, Path = @"C:\Windows\notepad.exe" },
                 new() { Name = "Google", Type = LaunchItemType.Url, Path = "https://google.com" },
                 new() { Name = "Xbox", Type = LaunchItemType.Store, Path = "Microsoft.Xbox_abc!App", Args = "--fast", Icon = "xbox.png" }
-            }
+            } } }
         };
 
         var json = System.Text.Json.JsonSerializer.Serialize(config);
         var parsed = ConfigLoader.ParseJson(json);
 
         Assert.Equal(config.FocusLaunchedApps, parsed.FocusLaunchedApps);
-        Assert.Equal(config.Items.Count, parsed.Items.Count);
-        for (int i = 0; i < config.Items.Count; i++)
+        Assert.Equal(config.DefaultPage.Items.Count, parsed.DefaultPage.Items.Count);
+        for (int i = 0; i < config.DefaultPage.Items.Count; i++)
         {
-            Assert.Equal(config.Items[i].Name, parsed.Items[i].Name);
-            Assert.Equal(config.Items[i].Type, parsed.Items[i].Type);
-            Assert.Equal(config.Items[i].Path, parsed.Items[i].Path);
-            Assert.Equal(config.Items[i].Args, parsed.Items[i].Args);
-            Assert.Equal(config.Items[i].Icon, parsed.Items[i].Icon);
+            Assert.Equal(config.DefaultPage.Items[i].Name, parsed.DefaultPage.Items[i].Name);
+            Assert.Equal(config.DefaultPage.Items[i].Type, parsed.DefaultPage.Items[i].Type);
+            Assert.Equal(config.DefaultPage.Items[i].Path, parsed.DefaultPage.Items[i].Path);
+            Assert.Equal(config.DefaultPage.Items[i].Args, parsed.DefaultPage.Items[i].Args);
+            Assert.Equal(config.DefaultPage.Items[i].Icon, parsed.DefaultPage.Items[i].Icon);
         }
     }
 }

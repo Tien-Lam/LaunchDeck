@@ -308,8 +308,8 @@ Loads the LaunchDeck configuration from a JSON file on disk. The default path is
 |--------------|--------|--------------------------------|------------------------------------------------------|
 | `status`     | string | always                         | `"success"`, `"filenotfound"`, or `"parseerror"`     |
 | `configPath` | string | always                         | The resolved config file path that was used          |
-| `json`       | string | when status is `"success"`     | Serialized `LaunchDeckConfig` as compact JSON         |
-| `error`      | string | when status is `"parseerror"`  | JSON parse error message                             |
+| `json`       | string | when status is `"success"`     | Normalized version 2 `LaunchDeckConfig` as compact JSON |
+| `error`      | string | when status is `"parseerror"`  | Parse or validation error message                    |
 
 The `status` values map to the `ConfigLoadStatus` enum (`Success`, `FileNotFound`, `ParseError`), lowercased via `ToString().ToLowerInvariant()`.
 
@@ -334,7 +334,7 @@ ValueSet {
 ValueSet {
     ["status"]     = "success",
     ["configPath"] = "C:\\Users\\user\\AppData\\Local\\LaunchDeck\\config.json",
-    ["json"]       = "{\"items\":[{\"name\":\"Notepad\",\"type\":\"Exe\",\"path\":\"notepad.exe\",\"args\":null,\"icon\":null}]}"
+    ["json"]       = "{\"schemaVersion\":2,\"focusLaunchedApps\":true,\"defaultPageId\":\"home\",\"layout\":{\"maxColumns\":4,\"cellSize\":80,\"gap\":8,\"padding\":8,\"showLabels\":true},\"pages\":[{\"id\":\"home\",\"name\":\"Home\",\"items\":[{\"id\":\"item-1\",\"name\":\"Notepad\",\"type\":\"Exe\",\"path\":\"notepad.exe\",\"args\":null,\"icon\":null,\"columnSpan\":1,\"rowSpan\":1}]}]}"
 }
 ```
 
@@ -359,21 +359,7 @@ ValueSet {
 
 **Widget client:** `CompanionClient.LoadConfigAsync()` returns a tuple `(ConfigLoadStatus Status, LaunchDeckConfig? Config, string? ConfigPath, string? Error)`.
 
-**Config JSON schema:**
-
-```json
-{
-  "items": [
-    {
-      "name": "Display name",
-      "type": "Exe" | "Url" | "Store",
-      "path": "full path or URL",
-      "args": "optional arguments",
-      "icon": "optional icon path"
-    }
-  ]
-}
-```
+**Config JSON schema:** see [Configuration](CONFIG.md#json-schema). A version 1 file is upgraded in memory, so the response always has `pages`.
 
 ---
 
@@ -417,7 +403,7 @@ ValueSet { ["status"] = "ok" }
 
 ### `config-updated`
 
-Companion notifies the widget that config has been saved from the editor.
+Companion notifies the widget that config has been saved from the editor. It is sent only after the file was replaced successfully.
 
 **Direction:** Companion → Widget (unsolicited push message)
 
@@ -596,7 +582,7 @@ Widget UI                CompanionClient              Companion
 | `LaunchDeck.Companion/Log.cs`                      | File logger for companion diagnostics |
 | `LaunchDeck.Companion/StoreAppEnumerator.cs`       | Enumerates installed Store/UWP packages for icon extraction |
 | `LaunchDeck.Companion/Editor/EditorManager.cs`     | WPF editor window lifecycle management |
-| `LaunchDeck.Shared/ConfigModels.cs`                | Config types, loader, and saver     |
+| `LaunchDeck.Shared/ConfigLoader.cs`                | Config reader and saver             |
 | `LaunchDeck.Package/Package.appxmanifest`          | App Service declaration             |
 
 ## See Also

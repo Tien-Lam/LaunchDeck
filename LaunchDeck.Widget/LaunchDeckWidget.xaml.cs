@@ -299,7 +299,7 @@ public sealed partial class LaunchDeckWidget : Page
             return;
         }
 
-        if (config == null || config.Items.Count == 0)
+        if (config == null || config.DefaultPage.Items.Count == 0)
         {
             ShowEmptyState(Localization.Get("EmptyNoAppsTitle"),
                 Localization.Get("EmptyNoAppsMessage"));
@@ -309,7 +309,7 @@ public sealed partial class LaunchDeckWidget : Page
         _focusLaunchedApps = config.FocusLaunchedApps;
 
         Items.Clear();
-        foreach (var item in config.Items)
+        foreach (var item in config.DefaultPage.Items)
         {
             var launchItem = new LaunchItem
             {

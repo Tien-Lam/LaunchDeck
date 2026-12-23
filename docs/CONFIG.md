@@ -14,6 +14,18 @@ Typical resolved path:
 C:\Users\<username>\AppData\Local\LaunchDeck\config.json
 ```
 
+### Private Copy for the Installed App
+
+LaunchDeck is an MSIX package. On Windows 10 1903 and later, Windows [redirects files that a packaged app creates under AppData](https://learn.microsoft.com/en-us/windows/msix/desktop/desktop-to-uwp-behind-the-scenes) to a private folder:
+
+```
+%LOCALAPPDATA%\Packages\<PackageFamilyName>\LocalCache\Local\LaunchDeck\
+```
+
+A config saved by the editor, and its backups, can therefore be in that folder instead of the one above. LaunchDeck sees both as one folder, and Windows opens the private copy first when both exist. When editing, backing up or restoring by hand, look in the private folder first. Uninstalling LaunchDeck deletes it, so copy your config elsewhere before you uninstall.
+
+The exact result of saving over a file that you created by hand in the normal folder has not been confirmed on an installed package. That check is part of [#26](https://github.com/Tien-Lam/LaunchDeck/issues/26).
+
 ### UWP Virtualized Path Problem
 
 UWP apps (including Game Bar widgets) do not see the real `%LOCALAPPDATA%`. The system virtualizes it to:
@@ -26,7 +38,7 @@ If the widget called `Environment.GetFolderPath(SpecialFolder.LocalApplicationDa
 
 `ConfigLoader.GetDefaultConfigPath()` fixes this by detecting the `\Packages\` segment in the path and stripping everything from that point onward, so both the widget and companion resolve to the same real `%LOCALAPPDATA%\LaunchDeck\config.json`.
 
-Relevant code in `LaunchDeck.Shared/ConfigModels.cs`:
+Relevant code in `LaunchDeck.Shared/ConfigLoader.cs`:
 
 ```csharp
 var packagesIdx = localAppData.IndexOf(@"\Packages\", StringComparison.OrdinalIgnoreCase);
@@ -42,39 +54,113 @@ If the directory does not exist when saving, `ConfigLoader.Save` creates it auto
 
 ## JSON Schema
 
-The config file is a single JSON object with optional launch behavior settings and one `items` array containing launch item objects.
+This is schema version 2. LaunchDeck still reads version 1 files; see [Upgrading from version 1](#upgrading-from-version-1).
 
 ```json
 {
+  "schemaVersion": 2,
   "focusLaunchedApps": true,
-  "items": [
+  "defaultPageId": "home",
+  "layout": { "maxColumns": 4, "cellSize": 80, "gap": 8, "padding": 8, "showLabels": true },
+  "pages": [
     {
-      "name": "...",
-      "type": "...",
-      "path": "...",
-      "args": null,
-      "icon": null
+      "id": "home",
+      "name": "Home",
+      "items": [
+        {
+          "id": "notepad",
+          "name": "Notepad",
+          "type": "exe",
+          "path": "C:\\Windows\\notepad.exe",
+          "args": null,
+          "icon": null,
+          "columnSpan": 1,
+          "rowSpan": 1
+        }
+      ]
     }
   ]
 }
 ```
 
+> **Current limits:** the widget shows, and the editor edits, only the default page, in the original four-column grid. Other pages, `layout` and tile spans are read, validated and kept on save, but have no visible effect until the widget and editor work lands.
+
+Property names match in any casing. Every field is optional except a page's `name`: a missing or `null` field takes its default. A field of the wrong type is an error that names the field, for example `pages[0].items[1].rowSpan must be a whole number.`
+
 ### Top-Level Object
 
-| Field               | Type    | Required | Default | Description |
-|---------------------|---------|----------|---------|-------------|
-| `focusLaunchedApps` | boolean | No       | `true` | When enabled, EXE launches use the companion path and call foreground focus APIs after `Process.Start` when a process/window can be identified. Set to `false` to leave foreground ownership to Windows, Game Bar, and the launched app. |
-| `items`             | array   | Yes      | --      | Array of `LaunchItemConfig` objects. May be empty. |
+| Field               | Type    | Default | Description |
+|---------------------|---------|---------|-------------|
+| `schemaVersion`     | integer | `1`     | Format version. Saving always writes `2`. Versions above 2 are rejected. |
+| `focusLaunchedApps` | boolean | `true`  | When enabled, EXE launches use the companion path and call foreground focus APIs after `Process.Start` when a process/window can be identified. Set to `false` to leave foreground ownership to Windows, Game Bar, and the launched app. |
+| `defaultPageId`     | string  | first page | ID of the page shown first. |
+| `layout`            | object  | see below | Grid settings shared by every page. |
+| `pages`             | array   | one empty Home page | Pages in display order. |
+| `items`             | array   | --      | Version 1 only. An error if `pages` is also present and neither is empty. |
+
+### LayoutConfig
+
+Sizes are device-independent pixels. The ranges are the constants in `ConfigLimits`. At the largest sizes, two columns still fit the widget's 300px minimum width.
+
+| Field        | Type    | Default | Range  | Description |
+|--------------|---------|---------|--------|-------------|
+| `maxColumns` | integer | `4`     | 2-8    | Most columns to use. |
+| `cellSize`   | integer | `80`    | 48-120 | Width and height of a 1x1 tile, excluding the gap. |
+| `gap`        | integer | `8`     | 0-24   | Space between adjacent tiles. |
+| `padding`    | integer | `8`     | 0-16   | Space between the grid and the window edge. |
+| `showLabels` | boolean | `true`  | --     | Whether tiles show their names. |
+
+### LaunchPageConfig
+
+| Field   | Type   | Default   | Description |
+|---------|--------|-----------|-------------|
+| `id`    | string | generated | Stable ID, unique among pages. |
+| `name`  | string | required  | Display name. Must not be blank. Two pages may share a name. |
+| `items` | array  | `[]`      | `LaunchItemConfig` objects in placement order. |
 
 ### LaunchItemConfig
 
-| Field  | Type     | Required | Default | Description |
-|--------|----------|----------|---------|-------------|
-| `name` | string   | Yes      | `""`    | Display name shown on the widget tile. |
-| `type` | string   | Yes      | --      | One of `"Exe"`, `"Url"`, `"Store"`. Widget-side deserialization uses `JsonDocument` + `TryGetProperty` with two explicit casings per field (lowercase then PascalCase), and `Enum.TryParse(typeStr, true, ...)` for case-insensitive enum matching. Serialized as PascalCase via `JsonStringEnumConverter` (no `JsonNamingPolicy` specified). |
-| `path` | string   | Yes      | `""`    | Target to launch. Meaning depends on `type` (see below). |
-| `args` | string?  | No       | `null`  | Command-line arguments. Only meaningful for `type: "exe"`. |
-| `icon` | string?  | No       | `null`  | Absolute path to a custom icon image file. When set, bypasses all automatic icon resolution. |
+| Field        | Type    | Default   | Description |
+|--------------|---------|-----------|-------------|
+| `id`         | string  | generated | Stable ID, unique across all pages. |
+| `name`       | string  | `""`      | Display name shown on the widget tile. |
+| `type`       | string  | `"Exe"`   | One of `"Exe"`, `"Url"`, `"Store"`, in any casing. Saved as PascalCase. |
+| `path`       | string  | `""`      | Target to launch. Meaning depends on `type` (see below). |
+| `args`       | string? | `null`    | Command-line arguments. Only meaningful for `type: "exe"`. |
+| `icon`       | string? | `null`    | Absolute path to a custom icon image file. When set, bypasses all automatic icon resolution. |
+| `columnSpan` | integer | `1`       | Columns covered, from 1 to `layout.maxColumns`. When a narrow window shows fewer columns, the tile is narrowed to fit and the stored span is kept. |
+| `rowSpan`    | integer | `1`       | Rows covered, from 1 to 4. |
+
+The tile presets are 1x1, 2x1 (`columnSpan` 2) and 2x2.
+
+### Normalization and Validation
+
+`ConfigLoader.ParseJson` is the single reader for the widget and the companion. It runs `ConfigNormalizer`, then `ConfigValidator`. `ConfigLoader.Save` runs both again before writing.
+
+Normalization repairs only what has one sensible answer, and always gives the same result for the same file:
+
+- No pages: one page with ID `home` and name `Home` is added.
+- Missing or blank IDs: pages get `page-1`, `page-2` and so on, and items get `item-1`, `item-2` and so on, skipping IDs already in use. Items added in the editor get a random ID instead, so the ID of a removed item is never reused.
+- Missing or unknown `defaultPageId`: the first page is used.
+
+Validation rejects duplicate IDs, blank page names, and spans or layout settings out of range. Each message names the page, the item and the rule. After copying an item by hand, delete the copy's `id` to have a new one generated.
+
+### Upgrading from Version 1
+
+A version 1 file has a top-level `items` array and no pages. It is read as one Home page, keeping item order and every field. Reading never changes the file. It is rewritten as version 2 only when you save from the editor, and the version 1 file is then kept as `config.json.bak` until the next save.
+
+LaunchDeck 1.1.6 and earlier cannot read pages and would show a version 2 file as empty. Before going back to one of those versions, restore a version 1 file.
+
+### Saving, Backup and Recovery
+
+A save writes `config.json.tmp` in the same directory, flushes it, reads it back, keeps the previous file, and then renames the new file over `config.json` in one step. If any step fails, `config.json` is unchanged, the editor shows the reason and stays open with the changes, and `config-updated` is not sent.
+
+| File | Contents |
+|------|----------|
+| `config.json.bak` | The previous valid config. Replaced on each save. |
+| `config.json.invalid` | An existing `config.json` that could not be read when the editor saved over it. The last good `.bak` is left alone. |
+
+To recover, close the editor, copy `config.json.bak` over `config.json` in the folder where you find it, and reopen the widget. For the installed app that is usually the [private folder](#private-copy-for-the-installed-app).
 
 ---
 
@@ -211,11 +297,12 @@ The widget (UWP) cannot read arbitrary filesystem paths due to the UWP sandbox. 
    ```
    - On success: `status` = `"success"`, `json` = serialized config JSON.
    - On file not found: `status` = `"filenotfound"`, no `json` key.
-   - On parse error: `status` = `"parseerror"`, `error` = exception message.
+   - On malformed JSON or a broken rule: `status` = `"parseerror"`, `error` = the message.
+   - The returned JSON is always a normalized version 2 config, even when the file is version 1.
 
-4. **Widget processes response** -- `CompanionClient` deserializes the JSON back into a `LaunchDeckConfig` and returns a tuple of `(ConfigLoadStatus, LaunchDeckConfig?, string?, string?)`.
+4. **Widget processes response** -- `CompanionClient` parses the JSON with `ConfigLoader.ParseJson` into a `LaunchDeckConfig` and returns a tuple of `(ConfigLoadStatus, LaunchDeckConfig?, string?, string?)`.
 
-5. **Widget populates grid** -- `LoadConfigAsync` maps each `LaunchItemConfig` into a `LaunchItem` view model, adds it to the `ObservableCollection<LaunchItem>`, then kicks off `LoadIconsAsync` for icon resolution.
+5. **Widget populates grid** -- `LoadConfigAsync` maps each `LaunchItemConfig` on the default page into a `LaunchItem` view model, adds it to the `ObservableCollection<LaunchItem>`, then kicks off `LoadIconsAsync` for icon resolution.
 
 6. **Icon resolution** -- For each item, the widget sends IPC requests (`load-custom-icon`, `extract-icon`, `fetch-favicon`, or `extract-store-icon` depending on item type and config) to the companion, which performs the actual I/O and returns base64-encoded icon data. The widget decodes the data into a `BitmapImage`. See the Resolution Chain above for the full fallback order.
 
@@ -232,8 +319,8 @@ The widget reloads the config automatically in response to:
 | Condition | Widget behavior |
 |-----------|----------------|
 | Config file not found | Shows empty state: "No apps configured — Click the gear button to add apps" |
-| JSON parse error | Shows empty state: "Invalid config file" with the parse error message |
-| Config exists but `items` is empty | Shows empty state: "No apps configured — Click the gear button to add apps" |
+| Malformed JSON or broken config rule | Shows empty state: "Invalid config file" with the error message |
+| Default page has no items | Shows empty state: "No apps configured — Click the gear button to add apps" |
 | Companion not connected | `CompanionClient` returns `FileNotFound` status with error "Companion not connected" |
 | App Service communication failure | `CompanionClient` returns `FileNotFound` status with error "App Service error" |
 
@@ -256,9 +343,9 @@ Users add or edit items by opening the WPF config editor from the widget. Clicki
 
 4. **User adds/edits items** -- The editor provides a UI for adding, removing, and editing launch items (EXE, URL, Store). Adding an item opens an inline edit dialog where the user fills in name, path, and optional fields. For Store items, the Browse button within the edit dialog opens the Store App Picker, which lists installed UWP/Store apps and fills in the AUMID and name automatically.
 
-5. **User clicks "Save and Refresh"** -- The editor calls `ConfigLoader.Save(configPath, config)` to write the updated JSON back to disk with `WriteIndented = true`.
+5. **User clicks "Save and Refresh"** -- The editor calls `ConfigLoader.Save(configPath, config)` to validate the config and replace the file atomically. See [Saving, Backup and Recovery](#saving-backup-and-recovery).
 
-6. **Companion notifies widget** -- After saving, the companion sends an unsolicited push message to the widget:
+6. **Companion notifies widget** -- After a successful save, the companion sends an unsolicited push message to the widget:
    ```
    { "action": "config-updated" }
    ```
@@ -277,67 +364,106 @@ Users add or edit items by opening the WPF config editor from the widget. Clicki
 |----------------|--------------------|-------------|
 | `Config`       | `LaunchDeckConfig?` | The deserialized config object. Null on failure. |
 | `Status`       | `ConfigLoadStatus` | Enum indicating the outcome. |
-| `ErrorMessage` | `string?`          | Populated only on `ParseError`. Contains the `JsonException.Message`. |
+| `ErrorMessage` | `string?`          | Populated only on `ParseError`. Names the malformed field or broken rule. |
 
 ### ConfigLoadStatus Enum Values
 
 | Value          | Meaning |
 |----------------|---------|
-| `Success`      | File was found and deserialized without error. `Config` is populated. |
+| `Success`      | File was found, parsed, normalized and validated. `Config` is populated. |
 | `FileNotFound` | `File.Exists(path)` returned false. `Config` is null. `ErrorMessage` is null. |
-| `ParseError`   | File exists but `JsonSerializer.Deserialize` threw a `JsonException`. `Config` is null. `ErrorMessage` contains the exception message. |
-
-Note: `ConfigLoader.Load` uses `PropertyNameCaseInsensitive = true`, so field names in the JSON are matched case-insensitively (e.g., `"Name"`, `"name"`, and `"NAME"` are all accepted).
+| `ParseError`   | File exists but is not valid JSON, has a field of the wrong type, or breaks a validation rule. `Config` is null. |
 
 ---
 
 ## Full Example Config
 
+This is [`config.sample.json`](../config.sample.json), which the tests check against the schema.
+
 ```json
 {
+  "schemaVersion": 2,
   "focusLaunchedApps": true,
-  "items": [
+  "defaultPageId": "home",
+  "layout": {
+    "maxColumns": 4,
+    "cellSize": 80,
+    "gap": 8,
+    "padding": 8,
+    "showLabels": true
+  },
+  "pages": [
     {
-      "name": "Notepad",
-      "type": "exe",
-      "path": "C:\\Windows\\notepad.exe",
-      "args": null,
-      "icon": null
+      "id": "home",
+      "name": "Home",
+      "items": [
+        {
+          "id": "notepad",
+          "name": "Notepad",
+          "type": "exe",
+          "path": "C:\\Windows\\notepad.exe",
+          "args": null,
+          "icon": null,
+          "columnSpan": 1,
+          "rowSpan": 1
+        },
+        {
+          "id": "calculator",
+          "name": "Calculator",
+          "type": "exe",
+          "path": "C:\\Windows\\System32\\calc.exe",
+          "args": null,
+          "icon": null,
+          "columnSpan": 1,
+          "rowSpan": 1
+        },
+        {
+          "id": "youtube",
+          "name": "YouTube",
+          "type": "url",
+          "path": "https://youtube.com",
+          "args": null,
+          "icon": null,
+          "columnSpan": 2,
+          "rowSpan": 1
+        },
+        {
+          "id": "github",
+          "name": "GitHub",
+          "type": "url",
+          "path": "https://github.com",
+          "args": null,
+          "icon": null,
+          "columnSpan": 1,
+          "rowSpan": 1
+        }
+      ]
     },
     {
-      "name": "Calculator",
-      "type": "exe",
-      "path": "C:\\Windows\\System32\\calc.exe",
-      "args": null,
-      "icon": null
-    },
-    {
-      "name": "YouTube",
-      "type": "url",
-      "path": "https://youtube.com",
-      "args": null,
-      "icon": null
-    },
-    {
-      "name": "GitHub",
-      "type": "url",
-      "path": "https://github.com",
-      "args": null,
-      "icon": null
-    },
-    {
-      "name": "Spotify",
-      "type": "store",
-      "path": "shell:AppsFolder\\SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify",
-      "args": null,
-      "icon": null
-    },
-    {
-      "name": "Xbox",
-      "type": "store",
-      "path": "shell:AppsFolder\\Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.App",
-      "args": null,
-      "icon": null
+      "id": "play",
+      "name": "Play",
+      "items": [
+        {
+          "id": "xbox",
+          "name": "Xbox",
+          "type": "store",
+          "path": "shell:AppsFolder\\Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.App",
+          "args": null,
+          "icon": null,
+          "columnSpan": 2,
+          "rowSpan": 2
+        },
+        {
+          "id": "spotify",
+          "name": "Spotify",
+          "type": "store",
+          "path": "shell:AppsFolder\\SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify",
+          "args": null,
+          "icon": null,
+          "columnSpan": 1,
+          "rowSpan": 1
+        }
+      ]
     }
   ]
 }
@@ -349,14 +475,17 @@ Note: `ConfigLoader.Load` uses `PropertyNameCaseInsensitive = true`, so field na
 
 | File | Role |
 |------|------|
-| `LaunchDeck.Shared/ConfigModels.cs` | `LaunchDeckConfig`, `LaunchItemConfig`, `LaunchItemType`, `ConfigLoadResult`, `ConfigLoadStatus`, `ConfigLoader` |
+| `LaunchDeck.Shared/ConfigModels.cs` | `LaunchDeckConfig`, `LayoutConfig`, `LaunchPageConfig`, `LaunchItemConfig`, `LaunchItemType`, `ConfigLimits`, `ConfigLoadResult`, `ConfigLoadStatus` |
+| `LaunchDeck.Shared/ConfigLoader.cs` | Reading, saving, backup and path resolution |
+| `LaunchDeck.Shared/ConfigNormalizer.cs` | Version 1 upgrade, missing IDs and default page |
+| `LaunchDeck.Shared/ConfigValidator.cs` | Config rules and error messages |
 | `LaunchDeck.Companion/Program.cs` | IPC dispatcher: `HandleLoadConfig`, `HandleOpenEditor` |
 | `LaunchDeck.Companion/IconExtractor.cs` | EXE icon extraction, favicon fetching, store app icon extraction, custom icon loading, cache management |
 | `LaunchDeck.Companion/StoreAppEnumerator.cs` | Store app enumeration, AUMID/package lookup, logo path resolution |
 | `LaunchDeck.Companion/Editor/StoreAppPickerWindow.xaml.cs` | Store App Picker dialog for selecting installed UWP/Store apps |
 | `LaunchDeck.Widget/Services/CompanionClient.cs` | Widget-side IPC client: `LoadConfigAsync`, `ExtractIconAsync`, `FetchFaviconAsync`, `LoadCustomIconAsync`, `ExtractStoreIconAsync`, `OpenEditorAsync` |
 | `LaunchDeck.Widget/LaunchDeckWidget.xaml.cs` | Widget UI: `LoadConfigAsync`, `LoadIconsAsync`, `OnEditClick` |
-| `config.sample.json` | Example config file with all three item types |
+| `config.sample.json` | Example version 2 config with all three item types and tile presets |
 
 ## See Also
 

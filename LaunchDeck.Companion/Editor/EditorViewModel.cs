@@ -17,6 +17,7 @@ public class EditorViewModel : INotifyPropertyChanged
     private readonly Action? _onSaved;
 
     public Func<string, string, bool>? ConfirmAction { get; set; }
+    public Action<string, string>? ShowErrorAction { get; set; }
 
     public ObservableCollection<ItemViewModel> Items { get; } = new();
 
@@ -28,7 +29,7 @@ public class EditorViewModel : INotifyPropertyChanged
         _model.Load(configPath);
         RebuildItems();
 
-        SaveCommand = new RelayCommand(Save);
+        SaveCommand = new RelayCommand(() => TrySave());
         AddExeCommand = new RelayCommand(AddExe);
         AddUrlCommand = new RelayCommand(AddUrl);
         AddStoreCommand = new RelayCommand(AddStore);
@@ -37,6 +38,13 @@ public class EditorViewModel : INotifyPropertyChanged
     }
 
     public bool IsDirty { get; private set; }
+
+    /// <summary>Tells the user when the existing config was unreadable, before they save over it.</summary>
+    public void ShowLoadError()
+    {
+        if (_model.LoadError != null)
+            ShowErrorAction?.Invoke(Strings.Format("LoadFailedMessage", _model.LoadError), Strings.Get("LoadFailedTitle"));
+    }
 
     public string ItemCountText => Items.Count == 1
         ? Strings.Format("ItemCountOne", Items.Count)
@@ -196,6 +204,7 @@ public class EditorViewModel : INotifyPropertyChanged
         {
             var config = new LaunchItemConfig
             {
+                Id = LaunchItemConfig.NewId(),
                 Name = EditName,
                 Type = _addingType.Value,
                 Path = EditPath,
@@ -222,18 +231,29 @@ public class EditorViewModel : INotifyPropertyChanged
 
     public List<string> Validate() => _model.Validate();
 
-    private void Save()
+    /// <summary>Saves the config. Returns false, still dirty, if the user declined or the save failed.</summary>
+    public bool TrySave()
     {
         var errors = _model.Validate();
         if (errors.Count > 0)
         {
             var message = string.Join("\n", errors) + "\n\n" + Strings.Get("SaveAnyway");
             if (ConfirmAction?.Invoke(message, Strings.Get("ValidationWarningsTitle")) != true)
-                return;
+                return false;
         }
 
-        _model.Save(_configPath, _onSaved);
+        try
+        {
+            _model.Save(_configPath, _onSaved);
+        }
+        catch (Exception ex) when (ex is ConfigSaveException or ConfigValidationException)
+        {
+            ShowErrorAction?.Invoke(Strings.Format("SaveFailedMessage", ex.Message), Strings.Get("SaveFailedTitle"));
+            return false;
+        }
+
         IsDirty = false;
+        return true;
     }
 
     private void RebuildItems()

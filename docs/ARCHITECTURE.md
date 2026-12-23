@@ -108,6 +108,8 @@ Location: `%LOCALAPPDATA%\LaunchDeck\config.json`
 
 Three item types: `exe` (local executables), `url` (web URLs), `store` (UWP/Store apps via `shell:AppsFolder\{AUMID}`). See `config.sample.json` for format.
 
+`ConfigLoader.ParseJson` in `LaunchDeck.Shared` is the normalization boundary. Every config read, in the companion or the widget, passes through it and comes out as a normalized, validated version 2 config, so code past it never handles version 1, missing IDs or a missing page. `ConfigLoader.Save` applies the same rules before atomically replacing the file.
+
 ## See Also
 
 - [IPC Protocol](IPC.md) -- full message format and action reference for widget-companion communication

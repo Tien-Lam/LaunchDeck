@@ -1,5 +1,4 @@
 using System.IO;
-using System.Text.Json;
 using LaunchDeck.Shared;
 using Xunit;
 
@@ -19,16 +18,16 @@ public class ConfigModelsTests
         }
         """;
 
-        var config = JsonSerializer.Deserialize<LaunchDeckConfig>(json);
+        var config = ConfigLoader.ParseJson(json);
 
         Assert.NotNull(config);
-        Assert.Equal(2, config!.Items.Count);
+        Assert.Equal(2, config.DefaultPage.Items.Count);
         Assert.True(config.FocusLaunchedApps);
-        Assert.Equal("Notepad", config.Items[0].Name);
-        Assert.Equal(LaunchItemType.Exe, config.Items[0].Type);
-        Assert.Equal("C:\\Windows\\notepad.exe", config.Items[0].Path);
-        Assert.Null(config.Items[0].Args);
-        Assert.Null(config.Items[0].Icon);
+        Assert.Equal("Notepad", config.DefaultPage.Items[0].Name);
+        Assert.Equal(LaunchItemType.Exe, config.DefaultPage.Items[0].Type);
+        Assert.Equal("C:\\Windows\\notepad.exe", config.DefaultPage.Items[0].Path);
+        Assert.Null(config.DefaultPage.Items[0].Args);
+        Assert.Null(config.DefaultPage.Items[0].Icon);
     }
 
     [Fact]
@@ -48,10 +47,10 @@ public class ConfigModelsTests
         }
         """;
 
-        var config = JsonSerializer.Deserialize<LaunchDeckConfig>(json);
+        var config = ConfigLoader.ParseJson(json);
 
-        Assert.Equal("--processStart Discord.exe", config!.Items[0].Args);
-        Assert.Equal("C:\\icons\\discord.png", config.Items[0].Icon);
+        Assert.Equal("--processStart Discord.exe", config.DefaultPage.Items[0].Args);
+        Assert.Equal("C:\\icons\\discord.png", config.DefaultPage.Items[0].Icon);
     }
 
     [Fact]
@@ -64,9 +63,9 @@ public class ConfigModelsTests
         }
         """;
 
-        var config = JsonSerializer.Deserialize<LaunchDeckConfig>(json);
+        var config = ConfigLoader.ParseJson(json);
 
-        Assert.True(config!.FocusLaunchedApps);
+        Assert.True(config.FocusLaunchedApps);
     }
 
     [Fact]
@@ -79,9 +78,9 @@ public class ConfigModelsTests
         }
         """;
 
-        var config = JsonSerializer.Deserialize<LaunchDeckConfig>(json);
+        var config = ConfigLoader.ParseJson(json);
 
-        Assert.False(config!.FocusLaunchedApps);
+        Assert.False(config.FocusLaunchedApps);
     }
 
     [Fact]
@@ -89,10 +88,10 @@ public class ConfigModelsTests
     {
         var json = """{ "items": [] }""";
 
-        var config = JsonSerializer.Deserialize<LaunchDeckConfig>(json);
+        var config = ConfigLoader.ParseJson(json);
 
         Assert.NotNull(config);
-        Assert.Empty(config!.Items);
+        Assert.Empty(config.DefaultPage.Items);
     }
 
     [Fact]
@@ -108,11 +107,11 @@ public class ConfigModelsTests
         }
         """;
 
-        var config = JsonSerializer.Deserialize<LaunchDeckConfig>(json);
+        var config = ConfigLoader.ParseJson(json);
 
-        Assert.Equal(LaunchItemType.Exe, config!.Items[0].Type);
-        Assert.Equal(LaunchItemType.Url, config!.Items[1].Type);
-        Assert.Equal(LaunchItemType.Store, config!.Items[2].Type);
+        Assert.Equal(LaunchItemType.Exe, config.DefaultPage.Items[0].Type);
+        Assert.Equal(LaunchItemType.Url, config.DefaultPage.Items[1].Type);
+        Assert.Equal(LaunchItemType.Store, config.DefaultPage.Items[2].Type);
     }
 
     [Fact]
@@ -134,7 +133,7 @@ public class ConfigModelsTests
             var result = ConfigLoader.Load(tempFile);
             Assert.Equal(ConfigLoadStatus.Success, result.Status);
             Assert.NotNull(result.Config);
-            Assert.Single(result.Config!.Items);
+            Assert.Single(result.Config!.DefaultPage.Items);
         }
         finally
         {
@@ -166,10 +165,10 @@ public class ConfigModelsTests
     {
         var config = new LaunchDeckConfig
         {
-            Items = new List<LaunchItemConfig>
+            Pages = { [0] = new() { Id = "home", Name = "Home", Items =
             {
                 new() { Name = "Test", Type = LaunchItemType.Exe, Path = @"C:\test.exe" }
-            }
+            } } }
         };
         var tempFile = Path.GetTempFileName();
 
@@ -178,8 +177,8 @@ public class ConfigModelsTests
             ConfigLoader.Save(tempFile, config);
             var result = ConfigLoader.Load(tempFile);
             Assert.Equal(ConfigLoadStatus.Success, result.Status);
-            Assert.Single(result.Config!.Items);
-            Assert.Equal("Test", result.Config.Items[0].Name);
+            Assert.Single(result.Config!.DefaultPage.Items);
+            Assert.Equal("Test", result.Config.DefaultPage.Items[0].Name);
         }
         finally
         {
@@ -193,7 +192,7 @@ public class ConfigModelsTests
         var config = new LaunchDeckConfig
         {
             FocusLaunchedApps = true,
-            Items = new List<LaunchItemConfig>
+            Pages = { [0] = new() { Id = "home", Name = "Home", Items =
             {
                 new()
                 {
@@ -203,7 +202,7 @@ public class ConfigModelsTests
                     Args = "--processStart Discord.exe",
                     Icon = @"C:\icons\discord.png"
                 }
-            }
+            } } }
         };
         var tempFile = Path.GetTempFileName();
 
@@ -212,8 +211,8 @@ public class ConfigModelsTests
             ConfigLoader.Save(tempFile, config);
             var result = ConfigLoader.Load(tempFile);
             Assert.True(result.Config!.FocusLaunchedApps);
-            Assert.Equal("--processStart Discord.exe", result.Config!.Items[0].Args);
-            Assert.Equal(@"C:\icons\discord.png", result.Config.Items[0].Icon);
+            Assert.Equal("--processStart Discord.exe", result.Config!.DefaultPage.Items[0].Args);
+            Assert.Equal(@"C:\icons\discord.png", result.Config.DefaultPage.Items[0].Icon);
         }
         finally
         {

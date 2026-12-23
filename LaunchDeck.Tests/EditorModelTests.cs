@@ -243,9 +243,9 @@ public class EditorModelTests
             var result = ConfigLoader.Load(tempFile);
             Assert.Equal(ConfigLoadStatus.Success, result.Status);
             Assert.True(result.Config!.FocusLaunchedApps);
-            Assert.Equal(2, result.Config!.Items.Count);
-            Assert.Equal("App", result.Config.Items[0].Name);
-            Assert.Equal("New URL", result.Config.Items[1].Name);
+            Assert.Equal(2, result.Config!.DefaultPage.Items.Count);
+            Assert.Equal("App", result.Config.DefaultPage.Items[0].Name);
+            Assert.Equal("New URL", result.Config.DefaultPage.Items[1].Name);
         }
         finally
         {

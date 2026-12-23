@@ -36,6 +36,14 @@
   <data name="Save" xml:space="preserve"><value>Salvar</value></data>
   <data name="SaveAndRefresh" xml:space="preserve"><value>Salvar e atualizar</value></data>
   <data name="SaveAnyway" xml:space="preserve"><value>Salvar mesmo assim?</value></data>
+  <data name="LoadFailedMessage" xml:space="preserve"><value>O editor será aberto com uma lista vazia. Se você salvar, a configuração será substituída e o arquivo atual será mantido como config.json.invalid.
+
+{0}</value></data>
+  <data name="LoadFailedTitle" xml:space="preserve"><value>Não foi possível ler sua configuração</value></data>
+  <data name="SaveFailedMessage" xml:space="preserve"><value>Suas alterações não foram salvas. A configuração existente não foi alterada.
+
+{0}</value></data>
+  <data name="SaveFailedTitle" xml:space="preserve"><value>Alterações não salvas</value></data>
   <data name="SelectApplicationTitle" xml:space="preserve"><value>Selecionar aplicativo</value></data>
   <data name="SelectIconTitle" xml:space="preserve"><value>Selecionar ícone</value></data>
   <data name="SelectStoreApp" xml:space="preserve"><value>Selecionar aplicativo da Store</value></data>

@@ -215,11 +215,15 @@ Clicking edit on a card -- or adding any new item (EXE, URL, or Store App) -- op
 
 ### Unsaved Changes
 
-Closing the editor with unsaved changes shows a themed confirmation dialog (Save / Don't Save / Cancel). The editor tracks dirty state on any item add, edit, delete, or reorder. Saving clears the dirty flag.
+Closing the editor with unsaved changes shows a themed confirmation dialog (Save / Don't Save / Cancel). The editor tracks dirty state on any item add, edit, delete, or reorder. Saving clears the dirty flag. If a save fails, or the user declines "Save anyway?", the editor stays open with the changes.
+
+If the existing config cannot be read, the editor starts empty and an error dialog shows why. Saving then keeps the unreadable file as `config.json.invalid`.
+
+The editor edits the default page. Other pages, layout settings and tile spans are kept as they were.
 
 ### Validation
 
-On save, `EditorModel.Validate()` checks for empty names, empty paths, URLs without `http://`/`https://` scheme, and Store paths without `shell:AppsFolder\` prefix. If issues are found, a themed confirmation dialog shows them with a "Save anyway?" option.
+On save, `EditorModel.Validate()` checks for empty names, empty paths, URLs without `http://`/`https://` scheme, and Store paths without `shell:AppsFolder\` prefix. If issues are found, a themed confirmation dialog shows them with a "Save anyway?" option. If the file cannot be written, an error dialog shows the reason and the existing config is unchanged.
 
 ### MessageDialog
 
@@ -270,8 +274,8 @@ The `ShowEmptyState(title, message)` method hides `ItemsScrollViewer` (and `Load
 | Condition                     | Title                   | Message                                          |
 |-------------------------------|-------------------------|--------------------------------------------------|
 | `ConfigLoadStatus.FileNotFound` | "No apps configured"    | "Click the gear button to add apps"              |
-| `ConfigLoadStatus.ParseError`   | "Invalid config file"   | "JSON parse error:\n{error}"                     |
-| Config is null or has 0 items   | "No apps configured"    | "Click the gear button to add apps"              |
+| `ConfigLoadStatus.ParseError`   | "Invalid config file"   | "JSON parse error:\n{error}" (also validation errors) |
+| Default page has 0 items        | "No apps configured"    | "Click the gear button to add apps"              |
 
 When items are loaded successfully, `ItemsScrollViewer.Visibility` is set to `Visible`, `EmptyState.Visibility` to `Collapsed`, and `LoadingState` is shown while icons load then collapsed.
 

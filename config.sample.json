@@ -1,47 +1,86 @@
 {
+  "schemaVersion": 2,
   "focusLaunchedApps": true,
-  "items": [
+  "defaultPageId": "home",
+  "layout": {
+    "maxColumns": 4,
+    "cellSize": 80,
+    "gap": 8,
+    "padding": 8,
+    "showLabels": true
+  },
+  "pages": [
     {
-      "name": "Notepad",
-      "type": "exe",
-      "path": "C:\\Windows\\notepad.exe",
-      "args": null,
-      "icon": null
+      "id": "home",
+      "name": "Home",
+      "items": [
+        {
+          "id": "notepad",
+          "name": "Notepad",
+          "type": "exe",
+          "path": "C:\\Windows\\notepad.exe",
+          "args": null,
+          "icon": null,
+          "columnSpan": 1,
+          "rowSpan": 1
+        },
+        {
+          "id": "calculator",
+          "name": "Calculator",
+          "type": "exe",
+          "path": "C:\\Windows\\System32\\calc.exe",
+          "args": null,
+          "icon": null,
+          "columnSpan": 1,
+          "rowSpan": 1
+        },
+        {
+          "id": "youtube",
+          "name": "YouTube",
+          "type": "url",
+          "path": "https://youtube.com",
+          "args": null,
+          "icon": null,
+          "columnSpan": 2,
+          "rowSpan": 1
+        },
+        {
+          "id": "github",
+          "name": "GitHub",
+          "type": "url",
+          "path": "https://github.com",
+          "args": null,
+          "icon": null,
+          "columnSpan": 1,
+          "rowSpan": 1
+        }
+      ]
     },
     {
-      "name": "Calculator",
-      "type": "exe",
-      "path": "C:\\Windows\\System32\\calc.exe",
-      "args": null,
-      "icon": null
-    },
-    {
-      "name": "YouTube",
-      "type": "url",
-      "path": "https://youtube.com",
-      "args": null,
-      "icon": null
-    },
-    {
-      "name": "GitHub",
-      "type": "url",
-      "path": "https://github.com",
-      "args": null,
-      "icon": null
-    },
-    {
-      "name": "Spotify",
-      "type": "store",
-      "path": "shell:AppsFolder\\SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify",
-      "args": null,
-      "icon": null
-    },
-    {
-      "name": "Xbox",
-      "type": "store",
-      "path": "shell:AppsFolder\\Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.App",
-      "args": null,
-      "icon": null
+      "id": "play",
+      "name": "Play",
+      "items": [
+        {
+          "id": "xbox",
+          "name": "Xbox",
+          "type": "store",
+          "path": "shell:AppsFolder\\Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.App",
+          "args": null,
+          "icon": null,
+          "columnSpan": 2,
+          "rowSpan": 2
+        },
+        {
+          "id": "spotify",
+          "name": "Spotify",
+          "type": "store",
+          "path": "shell:AppsFolder\\SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify",
+          "args": null,
+          "icon": null,
+          "columnSpan": 1,
+          "rowSpan": 1
+        }
+      ]
     }
   ]
 }
