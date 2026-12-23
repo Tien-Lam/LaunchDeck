@@ -4,9 +4,12 @@ using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Threading.Tasks;
 using Windows.ApplicationModel;
+using Windows.System;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Automation;
 using Windows.UI.Xaml.Controls;
+using Windows.UI.Xaml.Controls.Primitives;
+using Windows.UI.Xaml.Input;
 using Windows.UI.Xaml.Media;
 using Windows.UI.Xaml.Media.Imaging;
 using LaunchDeck.Shared;
@@ -27,6 +30,7 @@ public sealed partial class LaunchDeckWidget : Page
     private const int FocusAfterCompanionLaunchDelayMs = 350;
     private readonly WidgetState _state = new();
     private readonly Dictionary<string, Button> _tiles = new();
+    private readonly Dictionary<string, ToggleButton> _pageTabs = new();
 
     public LaunchDeckWidget()
     {
@@ -125,7 +129,7 @@ public sealed partial class LaunchDeckWidget : Page
     internal void ReleaseForWidgetLifecycle()
     {
         _released = true;
-        _state.CancelLoads();
+        _state.CancelWork();
         UnsubscribeLifecycleEvents();
     }
 
@@ -277,36 +281,33 @@ public sealed partial class LaunchDeckWidget : Page
             error = ex.Message;
         }
 
-        // Rebuilding the tiles drops focus, so note whether to put it back.
-        var hadTileFocus = _tiles.Values.Any(t => t.FocusState != FocusState.Unfocused);
+        // Redrawing drops focus from tiles and tabs, so note where it was. On activation the platform
+        // may have focused the edit button by itself, so start from the tiles instead.
+        var previousFocus = requestInitialFocus ? null : GetFocusedTarget();
         if (!_state.CompleteLoad(loadGeneration, status, config, error))
             return;
 
         Render();
-        if (_state.Status != WidgetStatus.Ready)
-            return;
-
-        IconProgress.IsActive = true;
-        try
-        {
-            if (requestInitialFocus || hadTileFocus)
-                await RequestTileFocusAsync(loadGeneration);
-
-            await LoadIconsAsync(_tiles.Values.Select(GetItem).ToArray(), loadGeneration);
-        }
-        finally
-        {
-            if (_state.IsCurrent(loadGeneration))
-                IconProgress.IsActive = false;
-        }
+        var view = _state.View;
+        if (requestInitialFocus || previousFocus != null)
+            await RequestFocusAsync(FocusNavigator.Restore(_state, previousFocus), view);
+        await LoadIconsAsync(view);
     }
 
-    /// <summary>Shows the current state, with new tiles. Does no file or IPC work; icons are loaded afterwards.</summary>
+    /// <summary>Shows the current state, with new tabs and tiles. Does no file or IPC work; icons are loaded afterwards.</summary>
     private void Render()
+    {
+        CreatePageTabs();
+        RenderPage();
+    }
+
+    private void RenderPage()
     {
         TileCanvas.Children.Clear();
         _tiles.Clear();
         IconProgress.IsActive = false;
+        foreach (var tab in _pageTabs)
+            tab.Value.IsChecked = tab.Key == _state.CurrentPage?.Id;
 
         var ready = _state.Status == WidgetStatus.Ready;
         TileScroller.Visibility = ready ? Visibility.Visible : Visibility.Collapsed;
@@ -322,6 +323,9 @@ public sealed partial class LaunchDeckWidget : Page
             case WidgetStatus.NoItems:
                 SetEmptyText(Localization.Get("EmptyNoAppsTitle"), Localization.Get("EmptyNoAppsMessage"));
                 break;
+            case WidgetStatus.EmptyPage:
+                SetEmptyText(Localization.Get("EmptyPageTitle"), Localization.Get("EmptyNoAppsMessage"));
+                break;
             case WidgetStatus.InvalidConfig:
                 SetEmptyText(Localization.Get("EmptyInvalidConfigTitle"),
                     Localization.Format("EmptyInvalidConfigMessage", _state.Error ?? ""));
@@ -329,6 +333,62 @@ public sealed partial class LaunchDeckWidget : Page
             case WidgetStatus.LoadError:
                 SetEmptyText(Localization.Get("EmptyLoadErrorTitle"), _state.Error ?? "Companion not connected");
                 break;
+        }
+    }
+
+    private void CreatePageTabs()
+    {
+        PageTabs.Children.Clear();
+        _pageTabs.Clear();
+        PageTabsScroller.Visibility = _state.HasPageTabs ? Visibility.Visible : Visibility.Collapsed;
+        if (!_state.HasPageTabs)
+            return;
+
+        foreach (var page in _state.Config!.Pages)
+        {
+            var tab = new ToggleButton
+            {
+                Style = (Style)Resources["PageTabStyle"],
+                Content = page.Name,
+                Tag = page.Id
+            };
+            // Long names are trimmed on the tab.
+            AutomationProperties.SetName(tab, page.Name);
+            ToolTipService.SetToolTip(tab, page.Name);
+            tab.Click += OnPageTabClick;
+            tab.Loaded += OnPageTabLoaded;
+            _pageTabs.Add(page.Id, tab);
+            PageTabs.Children.Add(tab);
+        }
+    }
+
+    private static void OnPageTabLoaded(object sender, RoutedEventArgs e)
+    {
+        var tab = (ToggleButton)sender;
+        if (tab.IsChecked == true)
+            tab.StartBringIntoView();
+    }
+
+    private async void OnPageTabClick(object sender, RoutedEventArgs e)
+    {
+        var tab = (ToggleButton)sender;
+        if (!_state.SelectPage((string)tab.Tag))
+        {
+            // Clicking the current tab turned it off.
+            tab.IsChecked = true;
+            return;
+        }
+
+        // Focus stays on the tab; Up goes to the page's remembered tile.
+        RenderPage();
+        TileScroller.ChangeView(null, 0, null, true);
+        try
+        {
+            await LoadIconsAsync(_state.View);
+        }
+        catch (Exception ex)
+        {
+            LogWidgetException("OnPageTabClick", ex);
         }
     }
 
@@ -392,21 +452,111 @@ public sealed partial class LaunchDeckWidget : Page
             PositionTiles();
     }
 
-    private async Task RequestTileFocusAsync(int loadGeneration)
+    private async Task RequestFocusAsync(FocusTarget target, int view)
     {
         // Do not let a queued focus request run after a launch has started.
         var launchGeneration = _launchGeneration;
         await Dispatcher.RunAsync(Windows.UI.Core.CoreDispatcherPriority.Low, () =>
         {
-            if (!_state.IsCurrent(loadGeneration) || launchGeneration != _launchGeneration || !CanRequestTileFocus())
+            if (view != _state.View || launchGeneration != _launchGeneration || !CanRequestFocus())
                 return;
 
-            if (_state.FocusedItemId != null && _tiles.TryGetValue(_state.FocusedItemId, out var tile))
-                tile.Focus(FocusState.Keyboard);
+            // Focusing it again would turn a mouse user's focus into a visible keyboard focus.
+            var control = GetControl(target);
+            if (control != null && FocusManager.GetFocusedElement() != control)
+                control.Focus(FocusState.Keyboard);
         });
     }
 
-    private static bool CanRequestTileFocus()
+    private Control? GetControl(FocusTarget target)
+    {
+        switch (target.Area)
+        {
+            case FocusArea.Tile:
+                return _tiles.TryGetValue(target.Id!, out var tile) ? tile : null;
+            case FocusArea.PageTab:
+                return _pageTabs.TryGetValue(target.Id!, out var tab) ? tab : null;
+            default:
+                return EditButton;
+        }
+    }
+
+    private FocusTarget? GetFocusedTarget()
+    {
+        switch (FocusManager.GetFocusedElement())
+        {
+            case Button button when button == EditButton:
+                return FocusTarget.EditButton;
+            case Button { Content: LaunchItem item }:
+                return FocusTarget.Tile(item.Id);
+            case ToggleButton { Tag: string pageId }:
+                return FocusTarget.PageTab(pageId);
+            default:
+                return null;
+        }
+    }
+
+    // Handles directions before the platform's own navigation and scrolling do.
+    private void OnPreviewKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        FocusDirection direction;
+        switch (e.Key)
+        {
+            case VirtualKey.Left:
+            case VirtualKey.GamepadDPadLeft:
+            case VirtualKey.GamepadLeftThumbstickLeft:
+                direction = FocusDirection.Left;
+                break;
+            case VirtualKey.Up:
+            case VirtualKey.GamepadDPadUp:
+            case VirtualKey.GamepadLeftThumbstickUp:
+                direction = FocusDirection.Up;
+                break;
+            case VirtualKey.Right:
+            case VirtualKey.GamepadDPadRight:
+            case VirtualKey.GamepadLeftThumbstickRight:
+                direction = FocusDirection.Right;
+                break;
+            case VirtualKey.Down:
+            case VirtualKey.GamepadDPadDown:
+            case VirtualKey.GamepadLeftThumbstickDown:
+                direction = FocusDirection.Down;
+                break;
+            default:
+                return;
+        }
+
+        var from = GetFocusedTarget();
+        if (from == null)
+            return;
+
+        e.Handled = true;
+        var to = FocusNavigator.Move(_state, from.Value, direction);
+        if (to != null)
+            GetControl(to.Value)?.Focus(FocusState.Keyboard);
+    }
+
+    private void OnTilesGettingFocus(UIElement sender, GettingFocusEventArgs args)
+    {
+        if (_state.FocusedItemId != null && _tiles.TryGetValue(_state.FocusedItemId, out var tile))
+            RedirectTabFocus(args, tile);
+    }
+
+    private void OnPageTabsGettingFocus(UIElement sender, GettingFocusEventArgs args)
+    {
+        if (_state.CurrentPage != null && _pageTabs.TryGetValue(_state.CurrentPage.Id, out var tab))
+            RedirectTabFocus(args, tab);
+    }
+
+    // Tab goes to the remembered tile or the current page, instead of the first one in the group.
+    private static void RedirectTabFocus(GettingFocusEventArgs args, Control target)
+    {
+        var isTabKey = args.Direction is FocusNavigationDirection.Next or FocusNavigationDirection.Previous;
+        if (isTabKey && args.NewFocusedElement != target)
+            args.TrySetNewFocusedElement(target);
+    }
+
+    private static bool CanRequestFocus()
     {
         var widget = App.Widget;
         if (widget == null)
@@ -422,11 +572,29 @@ public sealed partial class LaunchDeckWidget : Page
         }
     }
 
-    private async Task LoadIconsAsync(LaunchItem[] items, int loadGeneration)
+    /// <summary>Loads icons for the tiles on screen, stopping when they are replaced.</summary>
+    private async Task LoadIconsAsync(int view)
+    {
+        if (view != _state.View || _tiles.Count == 0)
+            return;
+
+        IconProgress.IsActive = true;
+        try
+        {
+            await LoadIconsAsync(_tiles.Values.Select(GetItem).ToArray(), view);
+        }
+        finally
+        {
+            if (view == _state.View)
+                IconProgress.IsActive = false;
+        }
+    }
+
+    private async Task LoadIconsAsync(LaunchItem[] items, int view)
     {
         foreach (var item in items)
         {
-            if (!_state.IsCurrent(loadGeneration)) return;
+            if (view != _state.View) return;
 
             byte[]? iconData = null;
 
@@ -466,18 +634,18 @@ public sealed partial class LaunchDeckWidget : Page
                         stream.Seek(0);
                         await bitmap.SetSourceAsync(stream);
                     }
-                    if (!_state.IsCurrent(loadGeneration)) return;
+                    if (view != _state.View) return;
                     item.IconSource = bitmap;
                 }
                 catch
                 {
-                    if (!_state.IsCurrent(loadGeneration)) return;
+                    if (view != _state.View) return;
                     SetDefaultIcon(item);
                 }
             }
             else
             {
-                if (!_state.IsCurrent(loadGeneration)) return;
+                if (view != _state.View) return;
                 SetDefaultIcon(item);
             }
         }

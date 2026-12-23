@@ -13,5 +13,6 @@
   <data name="EmptyLoadErrorTitle" xml:space="preserve"><value>Помилка завантаження</value></data>
   <data name="EmptyNoAppsMessage" xml:space="preserve"><value>Натисніть кнопку із шестернею, щоб додати програми</value></data>
   <data name="EmptyNoAppsTitle" xml:space="preserve"><value>Програми не налаштовано</value></data>
+  <data name="EmptyPageTitle" xml:space="preserve"><value>На цій сторінці немає програм</value></data>
   <data name="LoadingText" xml:space="preserve"><value>Завантаження...</value></data>
 </root>

@@ -83,7 +83,7 @@ This is schema version 2. LaunchDeck still reads version 1 files; see [Upgrading
 }
 ```
 
-> **Current limits:** the widget shows only the default page. The editor previews and edits items on every page, but cannot yet add or change pages, `layout` or tile spans.
+> **Current limits:** the editor previews and edits items on every page, but cannot yet add or change pages, `layout` or tile spans. The widget shows all of them.
 
 Property names match in any casing. Every field is optional except a page's `name`: a missing or `null` field takes its default. A field of the wrong type is an error that names the field, for example `pages[0].items[1].rowSpan must be a whole number.`
 
@@ -302,7 +302,7 @@ The widget (UWP) cannot read arbitrary filesystem paths due to the UWP sandbox. 
 
 4. **Widget processes response** -- `CompanionClient` parses the JSON with `ConfigLoader.ParseJson` into a `LaunchDeckConfig` and returns a tuple of `(ConfigLoadStatus, LaunchDeckConfig?, string?, string?)`.
 
-5. **Widget populates grid** -- `WidgetState` picks the default page and calculates the tile positions. `Render` creates a tile and a `LaunchItem` view model for each item, then `LoadIconsAsync` resolves the icons.
+5. **Widget populates grid** -- `WidgetState` picks the page to show, the default one at first, and calculates the tile positions. `Render` creates a tile and a `LaunchItem` view model for each item, then `LoadIconsAsync` resolves the icons.
 
 6. **Icon resolution** -- For each item, the widget sends IPC requests (`load-custom-icon`, `extract-icon`, `fetch-favicon`, or `extract-store-icon` depending on item type and config) to the companion, which performs the actual I/O and returns base64-encoded icon data. The widget decodes the data into a `BitmapImage`. See the Resolution Chain above for the full fallback order.
 
@@ -320,9 +320,10 @@ The widget reloads the config automatically in response to:
 |-----------|----------------|
 | Config file not found | Shows empty state: "No apps configured — Click the gear button to add apps" |
 | Malformed JSON or broken config rule | Shows empty state: "Invalid config file" with the error message |
-| Default page has no items | Shows empty state: "No apps configured — Click the gear button to add apps" |
-| Companion not connected | `CompanionClient` returns `FileNotFound` status with error "Companion not connected" |
-| App Service communication failure | `CompanionClient` returns `FileNotFound` status with error "App Service error" |
+| The only page has no items | Shows empty state: "No apps configured — Click the gear button to add apps" |
+| The current page has no items, but there are other pages | Shows empty state: "No apps on this page — Click the gear button to add apps", and keeps the page tabs |
+| Companion not connected | Shows empty state: "Load error — Companion not connected" |
+| App Service communication failure | Shows empty state: "Load error — App Service error" |
 
 ---
 
