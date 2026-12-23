@@ -91,7 +91,7 @@ No exceptions are thrown to callers. All methods return result tuples or nullabl
 
 ### `launch`
 
-Launches an application via `Process.Start` with `UseShellExecute = true`. By default, the companion does not call `SetForegroundWindow`, `ShowWindow`, or any other foreground-forcing API after launch; foreground ownership is left to Windows, Game Bar, and the launched application.
+Launches an EXE or URL via `Process.Start` with `UseShellExecute = true`, or a Store app via `StoreAppActivator`. By default, the companion does not call `SetForegroundWindow`, `ShowWindow`, or any other foreground-forcing API after launch; foreground ownership is left to Windows, Game Bar, and the launched application.
 
 **Note:** With `focusLaunchedApps` on, which is the default, the widget uses this action for every item. With it off, URL items and EXE items without arguments go to `XboxGameBarWidget.LaunchUriAsync` first, and this action is used if that does not launch them. Store items and EXE items with arguments always use this action. See [Launch and Dismiss](UI.md#launch-and-dismiss).
 

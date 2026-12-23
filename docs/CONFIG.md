@@ -24,11 +24,11 @@ LaunchDeck is an MSIX package. On Windows 10 1903 and later, Windows [redirects 
 
 A config saved by the editor, and its backups, can therefore be in that folder instead of the one above. LaunchDeck sees both as one folder, and Windows opens the private copy first when both exist. When editing, backing up or restoring by hand, look in the private folder first. Uninstalling LaunchDeck deletes it, so copy your config elsewhere before you uninstall.
 
-Which folder is used depends on what is there first:
+Which `config.json` is used depends on what is there first:
 
-- If neither folder exists, as on a new installation, the private one is created and used.
+- If neither folder has one, as on a new installation, the editor saves it in the private folder.
 - If you create `config.json` in the normal folder and there is no private copy, LaunchDeck reads it, and the editor saves over it there.
-- If both exist, the private copy is used and the other one is ignored.
+- If both folders have one, the private one is used and the other is ignored.
 
 ### UWP Virtualized Path Problem
 
@@ -174,7 +174,7 @@ To recover, close the editor, copy `config.json.bak` over `config.json` in the f
 
 The `path` field is the absolute filesystem path to an `.exe` file. The optional `args` field provides command-line arguments.
 
-Some programs, such as `calc.exe`, only start another app and then close. If that app's process has a different name, LaunchDeck cannot bring it to the front, and it opens behind Game Bar. If it is a Store app, add it as a `store` item instead.
+Some programs, such as `calc.exe`, only start another app and then close. With `focusLaunchedApps` on, LaunchDeck cannot bring that app to the front if its process has a different name, so it opens behind Game Bar. If it is a Store app, add it as a `store` item instead.
 
 ```json
 {
