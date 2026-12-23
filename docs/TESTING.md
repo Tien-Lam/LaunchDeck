@@ -137,6 +137,10 @@ Tests that loading never rewrites the file, that a save keeps the previous versi
 
 Tests that the editor keeps other pages, layout and IDs, that an unreadable config is explained, and that a failed or declined save stays dirty and does not send `config-updated`.
 
+### ConfigUpgradeScenarioTests
+
+Follows a version 1 file through the editor, a save and the JSON sent to the widget, and checks IDs, page order, spans, the default page, launch fields and settings at the end. A second test damages the saved file and recovers it from the backup. Game Bar itself, installing the package and the redirected config folder are left to the manual checks.
+
 ### GridLayoutTests
 
 Tests responsive columns at 300, 400 and 600 pixels, unusable widths, exact pixel bounds, first-fit placement, narrowing of wide tiles, span errors and drop positions. A seeded random test compares 500 mixed-span pages with a separate brute-force search, which also proves there is no overlap or out-of-bounds tile. The time budget test uses the best of five runs: 1,000 tiles in 16 ms, and 50,000 wide tiles in 500 ms to catch a quadratic search.
