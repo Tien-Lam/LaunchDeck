@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -8,6 +7,13 @@ namespace LaunchDeck.Shared;
 public static class WidgetDiagnostics
 {
     private const int MaxErrors = 5;
+
+    // Copies nothing but these words and numbers. Error messages also quote names and paths, which
+    // can contain any text, so removing just those would not be reliable.
+    private static readonly Regex LayoutError = new(
+        @"(?:pages\[\d+\]\.)?(?:items\[\d+\]\.)?" +
+        @"\b(?:layout|(?:layout\.)?(?:maxColumns|cellSize|gap|padding|showLabels)|columnSpan|rowSpan)" +
+        @" must be (?:from \d+ to \d+, but is -?\d+|a whole number|true or false|a JSON object)");
 
     public static string Describe(WidgetState state)
     {
@@ -26,15 +32,14 @@ public static class WidgetDiagnostics
         return $"{text} columns={state.Layout.Grid.Columns} rows={state.Layout.Rows} narrowed={narrowed}";
     }
 
-    /// <summary>
-    /// Keeps the position and the broken rule of each error. Text in quotes is a name, ID or path
-    /// from the config, so it is left out.
-    /// </summary>
+    /// <summary>Lists the layout settings and spans that broke a rule. Other errors are not described.</summary>
     private static string DescribeErrors(string errors)
     {
-        var lines = errors.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
-        var text = string.Join("; ", lines.Take(MaxErrors)
-            .Select(l => Regex.Replace(l, "\"[^\"]*\"|'[^']*'", "\"...\"")));
-        return lines.Length > MaxErrors ? $"{text}; and {lines.Length - MaxErrors} more" : text;
+        var found = LayoutError.Matches(errors).Cast<Match>().Select(m => m.Value).ToList();
+        if (found.Count == 0)
+            return "no layout errors, see the message in the widget";
+
+        var text = string.Join("; ", found.Take(MaxErrors));
+        return found.Count > MaxErrors ? $"{text}; and {found.Count - MaxErrors} more" : text;
     }
 }

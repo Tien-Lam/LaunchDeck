@@ -609,6 +609,7 @@ public sealed partial class LaunchDeckWidget : Page
             if (!string.IsNullOrEmpty(item.CustomIconPath))
             {
                 iconData = await CompanionClient.LoadCustomIconAsync(item.CustomIconPath!);
+                if (view != _state.View) return;
             }
 
             // Fall back to type-based extraction

@@ -33,20 +33,34 @@ public class WidgetDiagnosticsTests
         Assert.Equal("status=Ready schema=2 pages=1 page=games items=2 columns=3 rows=2 narrowed=1", WidgetDiagnostics.Describe(state));
     }
 
-    // Prevents: rejected settings that can't be found from the log, or the names and paths in an error being logged.
-    [Fact]
-    public void Describe_RejectedConfig_KeepsTheRuleWithoutQuotedText()
+    // Prevents: rejected settings that can't be found from the log.
+    [Theory]
+    [InlineData("""{ "layout": { "cellSize": 500, "gap": -1 } }""",
+        "layout.cellSize must be from 48 to 120, but is 500; layout.gap must be from 0 to 24, but is -1")]
+    [InlineData("""{ "pages": [ { "name": "Home", "items": [ { "name": "a", "type": "url", "path": "x", "rowSpan": 9 } ] } ] }""",
+        "rowSpan must be from 1 to 4, but is 9")]
+    [InlineData("""{ "pages": [ { "name": "Home", "items": [ { "name": "a", "type": "url", "path": "x", "rowSpan": "2" } ] } ] }""",
+        "pages[0].items[0].rowSpan must be a whole number")]
+    [InlineData("""{ "layout": [] }""", "layout must be a JSON object")]
+    [InlineData("""{ "pages": [ { "id": "a" } ] }""", "no layout errors, see the message in the widget")]
+    public void Describe_RejectedConfig_NamesTheBrokenLayoutRules(string json, string expected) =>
+        Assert.Equal($"status=InvalidConfig rejected: {expected}", WidgetDiagnostics.Describe(Load(json)));
+
+    // Prevents: a name or path in an error message reaching the log, including one with quotes or line breaks in it.
+    [Theory]
+    [InlineData("Play \"C:\\Users\\me\\secret.exe\" now")]
+    [InlineData("a\nC:\\Users\\me\\secret.exe")]
+    [InlineData("O'Brien \") secret")]
+    public void Describe_RejectedConfig_LeavesOutNames(string name)
     {
-        var state = Load("""
-            { "layout": { "cellSize": 500 }, "pages": [ { "name": "Home", "items": [
-                { "name": "C:\\Users\\me\\secret.exe", "type": "exe", "path": "x", "rowSpan": 9 } ] } ] }
-            """);
+        var item = new { name, type = "exe", path = "x", rowSpan = 9 };
+        var json = System.Text.Json.JsonSerializer.Serialize(new { pages = new[] { new { name, items = new[] { item } } } });
 
-        Assert.Equal("status=InvalidConfig rejected: layout.cellSize must be from 48 to 120, but is 500.; " +
-            "Page 1 (\"...\"), item 1 (\"...\"): rowSpan must be from 1 to 4, but is 9.", WidgetDiagnostics.Describe(state));
+        Assert.Equal("status=InvalidConfig rejected: rowSpan must be from 1 to 4, but is 9", WidgetDiagnostics.Describe(Load(json)));
 
-        state.CompleteLoad(state.BeginLoad(), ConfigLoadStatus.ParseError, null, "Access to the path 'C:\\Users\\me\\config.json' is denied.");
-        Assert.DoesNotContain("Users", WidgetDiagnostics.Describe(state));
+        var state = new WidgetState();
+        state.CompleteLoad(state.BeginLoad(), ConfigLoadStatus.ParseError, null, $"Access to the path '{name}' is denied.");
+        Assert.DoesNotContain("secret", WidgetDiagnostics.Describe(state));
     }
 
     // Prevents: one broken config flooding the log.
@@ -54,9 +68,9 @@ public class WidgetDiagnosticsTests
     public void Describe_ManyErrors_AreCutShort()
     {
         var state = new WidgetState();
-        state.CompleteLoad(state.BeginLoad(), ConfigLoadStatus.ParseError, null, string.Join("\n", Enumerable.Range(1, 100)));
+        state.CompleteLoad(state.BeginLoad(), ConfigLoadStatus.ParseError, null, string.Join("\n", Enumerable.Range(10, 100).Select(i => $"rowSpan must be from 1 to 4, but is {i}.")));
 
-        Assert.Equal("status=InvalidConfig rejected: 1; 2; 3; 4; 5; and 95 more", WidgetDiagnostics.Describe(state));
+        Assert.EndsWith("but is 13; rowSpan must be from 1 to 4, but is 14; and 95 more", WidgetDiagnostics.Describe(state));
     }
 
     // Prevents: a path in an operating system error reaching the log, or a crash before the first load.

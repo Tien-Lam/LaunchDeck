@@ -108,10 +108,10 @@ With two or more pages, a tab for each one sits in the bottom row, in config ord
 
 ```
 widget-layout: load status=Ready schema=2 pages=3 page=games items=12 columns=3 rows=5 narrowed=1
-widget-layout: load status=InvalidConfig rejected: layout.cellSize must be from 48 to 120, but is 500.
+widget-layout: load status=InvalidConfig rejected: layout.cellSize must be from 48 to 120, but is 500
 ```
 
-`narrowed` counts tiles that are wider than the visible columns. A rejected config logs up to five errors with quoted text removed, since it can be a name or path. Other load errors log only their status. Item names, paths and arguments are never part of these lines.
+`narrowed` counts tiles that are wider than the visible columns. A rejected config logs up to five broken layout or span rules, built only from setting names and numbers. Other errors are not described in the log, because their text can contain a name or path; the widget shows the full message. Item names, paths and arguments are never part of these lines.
 
 ### Tile positions
 
