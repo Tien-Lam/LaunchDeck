@@ -51,7 +51,7 @@ The companion is a full-trust .NET 10 Win32 process that does all of this on beh
 |---------|-----------|---------|
 | `LaunchDeck.Widget` | UWP (`Microsoft.NETCore.UniversalWindowsPlatform` 6.2.14) | Game Bar widget UI |
 | `LaunchDeck.Companion` | .NET 10 (WinExe) | Full-trust helper process |
-| `LaunchDeck.Shared` | .NET Standard 2.0 | Config models, shared by both |
+| `LaunchDeck.Shared` | .NET Standard 2.0 | Config models and tile layout, shared by both |
 | `LaunchDeck.Package` | WAPPROJ | MSIX packaging, manifest, assets |
 | `LaunchDeck.Tests` | .NET 10 (xunit) | Unit tests for companion/shared |
 
@@ -109,6 +109,24 @@ Location: `%LOCALAPPDATA%\LaunchDeck\config.json`
 Three item types: `exe` (local executables), `url` (web URLs), `store` (UWP/Store apps via `shell:AppsFolder\{AUMID}`). See `config.sample.json` for format.
 
 `ConfigLoader.ParseJson` in `LaunchDeck.Shared` is the normalization boundary. Every config read, in the companion or the widget, passes through it and comes out as a normalized, validated version 2 config, so code past it never handles version 1, missing IDs or a missing page. `ConfigLoader.Save` applies the same rules before atomically replacing the file.
+
+## Tile Layout
+
+`GridLayout` and `LayoutEditor` in `LaunchDeck.Shared` decide where tiles go. They use no UI framework types, so the widget (UWP) and the editor (WPF) can render the same result. Neither renderer uses them yet; that is separate widget and editor work.
+
+**Columns.** `GridLayout.Measure` uses as many columns as fit in `viewport width - 2 * padding`, from two up to `maxColumns`. The full column count is centered, so tiles do not shift as items are added. A window too narrow for two columns still gets two, and `ContentWidth` then exceeds the window. Settings outside `ConfigLimits` are rejected with the same errors as config validation. With the default settings:
+
+| Window width | Columns | First column starts at |
+|--------------|---------|------------------------|
+| 300 | 3 | 22 |
+| 400 | 4 | 28 |
+| 600 | 4 (6 if `maxColumns` allows) | 128 (40) |
+
+**Placement.** `GridLayout.Arrange` is first-fit: in item order, each tile takes the first free space that holds it, scanning left to right and then down. A small tile can therefore fill a hole before a larger tile that precedes it in the list. Rows grow downward and coordinates are never stored. A tile wider than the visible columns is narrowed on screen and keeps its stored span.
+
+**Editing.** `PageLayout.GetInsertionIndex` turns a drop point into a list index. `LayoutEditor.PlanMove` and `PlanResize` check an edit and return a `LayoutChange` with the before and after state, or a `LayoutEditError`, without touching the config. `LayoutEditor.Apply` performs the change, and applying `change.Reverse()` undoes it. Reflowing is calling `Arrange` again. Because a small tile can fill an earlier hole, a dropped tile may land before the drop point.
+
+**Time budget.** Arranging 1,000 tiles must take less than 16 ms, one 60 Hz frame. The tests enforce this.
 
 ## See Also
 

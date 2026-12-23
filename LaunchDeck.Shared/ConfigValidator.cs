@@ -24,18 +24,13 @@ public static class ConfigValidator
         var errors = new List<string>();
 
         var layout = config.Layout;
-        CheckRange(errors, "layout.maxColumns", layout.MaxColumns, ConfigLimits.MinColumns, ConfigLimits.MaxColumns);
-        CheckRange(errors, "layout.cellSize", layout.CellSize, ConfigLimits.MinCellSize, ConfigLimits.MaxCellSize);
-        CheckRange(errors, "layout.gap", layout.Gap, ConfigLimits.MinGap, ConfigLimits.MaxGap);
-        CheckRange(errors, "layout.padding", layout.Padding, ConfigLimits.MinPadding, ConfigLimits.MaxPadding);
+        CheckLayout(errors, layout);
 
         if (config.Pages.Count == 0)
             errors.Add("The config must have at least one page.");
         else if (!config.Pages.Exists(p => p.Id == config.DefaultPageId))
             errors.Add($"defaultPageId \"{config.DefaultPageId}\" does not match any page.");
 
-        // An out-of-range maxColumns is already reported; don't blame every wide tile for it too.
-        var maxColumnSpan = Math.Min(Math.Max(layout.MaxColumns, ConfigLimits.MinColumns), ConfigLimits.MaxColumns);
         var pageIds = new Dictionary<string, string>(StringComparer.Ordinal);
         var itemIds = new Dictionary<string, string>(StringComparer.Ordinal);
 
@@ -52,15 +47,36 @@ public static class ConfigValidator
                 var item = page.Items[i];
                 var itemLabel = $"{pageLabel}, {Describe("item", i, item.Name)}";
                 CheckId(errors, itemIds, itemLabel, item.Id);
-                CheckRange(errors, $"{itemLabel}: columnSpan", item.ColumnSpan, ConfigLimits.MinSpan, maxColumnSpan);
-                CheckRange(errors, $"{itemLabel}: rowSpan", item.RowSpan, ConfigLimits.MinSpan, ConfigLimits.MaxRowSpan);
+                CheckSpans(errors, itemLabel, item, layout);
             }
         }
 
         return errors;
     }
 
-    private static string Describe(string kind, int index, string name) =>
+    internal static void CheckLayout(List<string> errors, LayoutConfig layout)
+    {
+        CheckRange(errors, "layout.maxColumns", layout.MaxColumns, ConfigLimits.MinColumns, ConfigLimits.MaxColumns);
+        CheckRange(errors, "layout.cellSize", layout.CellSize, ConfigLimits.MinCellSize, ConfigLimits.MaxCellSize);
+        CheckRange(errors, "layout.gap", layout.Gap, ConfigLimits.MinGap, ConfigLimits.MaxGap);
+        CheckRange(errors, "layout.padding", layout.Padding, ConfigLimits.MinPadding, ConfigLimits.MaxPadding);
+    }
+
+    internal static void CheckSpans(List<string> errors, string label, LaunchItemConfig item, LayoutConfig layout)
+    {
+        CheckRange(errors, $"{label}: columnSpan", item.ColumnSpan, ConfigLimits.MinSpan, GetMaxColumnSpan(layout));
+        CheckRange(errors, $"{label}: rowSpan", item.RowSpan, ConfigLimits.MinSpan, ConfigLimits.MaxRowSpan);
+    }
+
+    internal static bool IsSupportedSpan(LayoutConfig layout, int columnSpan, int rowSpan) =>
+        columnSpan >= ConfigLimits.MinSpan && columnSpan <= GetMaxColumnSpan(layout) &&
+        rowSpan >= ConfigLimits.MinSpan && rowSpan <= ConfigLimits.MaxRowSpan;
+
+    // An out-of-range maxColumns is reported on its own; don't blame every wide tile for it too.
+    private static int GetMaxColumnSpan(LayoutConfig layout) =>
+        Math.Min(Math.Max(layout.MaxColumns, ConfigLimits.MinColumns), ConfigLimits.MaxColumns);
+
+    internal static string Describe(string kind, int index, string name) =>
         string.IsNullOrWhiteSpace(name) ? $"{kind} {index + 1}" : $"{kind} {index + 1} (\"{name}\")";
 
     private static void CheckRange(List<string> errors, string label, int value, int min, int max)
