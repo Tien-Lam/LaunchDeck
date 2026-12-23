@@ -212,6 +212,10 @@ Tests the companion process launch logic (`LaunchDeck.Companion.LaunchHandler`) 
 
 Source under test: `LaunchDeck.Companion/LaunchHandler.cs`
 
+### ShutdownListenerTests
+
+Tests how the companion answers when Windows asks it to close (`LaunchDeck.Companion.ShutdownListener`): it closes only once Windows confirms, and refuses while the editor has unsaved changes.
+
 ### FocusTargetResolverTests
 
 Tests how the companion decides which process to bring to the front (`LaunchDeck.Companion.FocusTargetResolver`): the process name of an EXE item, and the browser's path in the registered open command for a URL.

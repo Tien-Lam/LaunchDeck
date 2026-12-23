@@ -26,7 +26,7 @@ The App Service runs in-process with the widget (background task), giving the co
 3. Registers `RequestReceived` handler for inbound messages.
 4. Registers `ServiceClosed` handler that signals an exit event.
 5. Calls `OpenAsync()`. If the status is not `AppServiceConnectionStatus.Success`, exits.
-6. Waits until `ServiceClosed` fires or another companion asks it to exit, and then exits. If another companion asks it to reconnect, it goes back to step 2.
+6. Waits until `ServiceClosed` fires or the widget process ends, because Windows does not always report `ServiceClosed`. It then waits until no editor is open, and exits. It exits at once if another companion or Windows asks it to. If another companion asks it to reconnect, it goes back to step 2.
 
 ### Widget (server) -- App.xaml.cs
 

@@ -171,7 +171,7 @@ On `Click`, the widget launches the target app and dismisses the Game Bar overla
 1. With `focusLaunchedApps` on, which is the default, the companion launches every item through the `launch` IPC action and then brings the app to the front when it can identify its window. The widget sends a correlation ID and a short focus delay, so Game Bar can finish closing first.
 2. With `focusLaunchedApps` off, URL items and EXE items without arguments go to `XboxGameBarWidget.LaunchUriAsync`, so Game Bar closes itself. `LaunchRoute.PrefersGameBar` makes this choice.
 3. The companion launches Store items and EXE items with arguments in both cases, because Game Bar cannot. It also launches an item when `LaunchUriAsync` returns `false` or throws, or when there is no widget object. The log has the result of `LaunchUriAsync`.
-4. After a successful companion launch, the widget is minimized when it is not pinned.
+4. After a successful companion launch, the widget is minimized when it is not pinned. The next time Game Bar opens, the widget restores itself. A widget that the user minimized stays minimized.
 5. When the widget is pinned, no overlay dismissal occurs — the widget stays visible.
 
 ### Click Feedback
