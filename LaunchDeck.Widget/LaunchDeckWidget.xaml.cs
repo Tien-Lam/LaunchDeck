@@ -133,6 +133,8 @@ public sealed partial class LaunchDeckWidget : Page
     internal void ReleaseForWidgetLifecycle()
     {
         _released = true;
+        // Showing the widget again is not reported after this.
+        _hidden = false;
         _state.CancelWork();
         UnsubscribeLifecycleEvents();
     }
