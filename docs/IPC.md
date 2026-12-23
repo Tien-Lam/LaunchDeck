@@ -582,7 +582,7 @@ Widget UI                CompanionClient              Companion
 | `LaunchDeck.Companion/Log.cs`                      | File logger for companion diagnostics |
 | `LaunchDeck.Companion/StoreAppEnumerator.cs`       | Enumerates installed Store/UWP packages for icon extraction |
 | `LaunchDeck.Companion/Editor/EditorManager.cs`     | WPF editor window lifecycle management |
-| `LaunchDeck.Shared/ConfigModels.cs`                | Config types, loader, and saver     |
+| `LaunchDeck.Shared/ConfigLoader.cs`                | Config reader and saver             |
 | `LaunchDeck.Package/Package.appxmanifest`          | App Service declaration             |
 
 ## See Also
