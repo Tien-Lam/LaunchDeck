@@ -36,6 +36,10 @@
   <data name="Save" xml:space="preserve"><value>Speichern</value></data>
   <data name="SaveAndRefresh" xml:space="preserve"><value>Speichern und aktualisieren</value></data>
   <data name="SaveAnyway" xml:space="preserve"><value>Trotzdem speichern?</value></data>
+  <data name="SaveFailedMessage" xml:space="preserve"><value>Ihre Änderungen wurden nicht gespeichert. Die vorhandene Konfiguration wurde nicht geändert.
+
+{0}</value></data>
+  <data name="SaveFailedTitle" xml:space="preserve"><value>Änderungen nicht gespeichert</value></data>
   <data name="SelectApplicationTitle" xml:space="preserve"><value>Anwendung auswählen</value></data>
   <data name="SelectIconTitle" xml:space="preserve"><value>Symbol auswählen</value></data>
   <data name="SelectStoreApp" xml:space="preserve"><value>Store-App auswählen</value></data>

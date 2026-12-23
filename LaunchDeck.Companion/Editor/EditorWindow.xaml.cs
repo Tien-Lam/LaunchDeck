@@ -16,6 +16,8 @@ public partial class EditorWindow : Window
         var vm = new EditorViewModel(configPath, onSaved);
         vm.ConfirmAction = (message, title) =>
             MessageDialog.Show(this, message, title, MessageBoxButton.YesNo) == MessageBoxResult.Yes;
+        vm.ShowErrorAction = (message, title) =>
+            MessageDialog.Show(this, message, title, MessageBoxButton.OK);
         DataContext = vm;
     }
 
@@ -111,7 +113,7 @@ public partial class EditorWindow : Window
             MessageBoxButton.YesNoCancel);
 
         if (result == MessageBoxResult.Yes)
-            ViewModel.SaveCommand.Execute(null);
+            e.Cancel = !ViewModel.TrySave();
         else if (result == MessageBoxResult.Cancel)
             e.Cancel = true;
     }

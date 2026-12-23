@@ -36,6 +36,10 @@
   <data name="Save" xml:space="preserve"><value>儲存</value></data>
   <data name="SaveAndRefresh" xml:space="preserve"><value>儲存並重新整理</value></data>
   <data name="SaveAnyway" xml:space="preserve"><value>仍要儲存嗎?</value></data>
+  <data name="SaveFailedMessage" xml:space="preserve"><value>您的變更未儲存。現有設定未變更。
+
+{0}</value></data>
+  <data name="SaveFailedTitle" xml:space="preserve"><value>變更未儲存</value></data>
   <data name="SelectApplicationTitle" xml:space="preserve"><value>選取應用程式</value></data>
   <data name="SelectIconTitle" xml:space="preserve"><value>選取圖示</value></data>
   <data name="SelectStoreApp" xml:space="preserve"><value>選取 Store 應用程式</value></data>

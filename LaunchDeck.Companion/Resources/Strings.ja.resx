@@ -36,6 +36,10 @@
   <data name="Save" xml:space="preserve"><value>保存</value></data>
   <data name="SaveAndRefresh" xml:space="preserve"><value>保存して更新</value></data>
   <data name="SaveAnyway" xml:space="preserve"><value>それでも保存しますか?</value></data>
+  <data name="SaveFailedMessage" xml:space="preserve"><value>変更は保存されませんでした。既存の構成は変更されていません。
+
+{0}</value></data>
+  <data name="SaveFailedTitle" xml:space="preserve"><value>変更を保存できませんでした</value></data>
   <data name="SelectApplicationTitle" xml:space="preserve"><value>アプリケーションを選択</value></data>
   <data name="SelectIconTitle" xml:space="preserve"><value>アイコンを選択</value></data>
   <data name="SelectStoreApp" xml:space="preserve"><value>Store アプリを選択</value></data>

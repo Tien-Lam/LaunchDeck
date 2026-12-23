@@ -36,6 +36,10 @@
   <data name="Save" xml:space="preserve"><value>Зберегти</value></data>
   <data name="SaveAndRefresh" xml:space="preserve"><value>Зберегти й оновити</value></data>
   <data name="SaveAnyway" xml:space="preserve"><value>Усе одно зберегти?</value></data>
+  <data name="SaveFailedMessage" xml:space="preserve"><value>Ваші зміни не збережено. Наявну конфігурацію не змінено.
+
+{0}</value></data>
+  <data name="SaveFailedTitle" xml:space="preserve"><value>Зміни не збережено</value></data>
   <data name="SelectApplicationTitle" xml:space="preserve"><value>Виберіть програму</value></data>
   <data name="SelectIconTitle" xml:space="preserve"><value>Виберіть піктограму</value></data>
   <data name="SelectStoreApp" xml:space="preserve"><value>Виберіть програму Store</value></data>
