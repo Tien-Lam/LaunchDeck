@@ -137,6 +137,18 @@ Tests that loading never rewrites the file, that a save keeps the previous versi
 
 Tests that the editor keeps other pages, layout and IDs, that an unreadable config is explained, and that a failed or declined save stays dirty and does not send `config-updated`.
 
+### GridLayoutTests
+
+Tests responsive columns at 300, 400 and 600 pixels, unusable widths, exact pixel bounds, first-fit placement, narrowing of wide tiles, span errors and drop positions. A seeded random test compares 500 mixed-span pages with a separate brute-force search, which also proves there is no overlap or out-of-bounds tile. The time budget test uses the best of five runs: 1,000 tiles in 16 ms, and 50,000 wide tiles in 500 ms to catch a quadratic search.
+
+Source under test: `LaunchDeck.Shared/GridLayout.cs`
+
+### LayoutEditorTests
+
+Tests reordering, resizing, moves between pages, undo, and that every rejected edit returns its own error and leaves the config unchanged.
+
+Source under test: `LaunchDeck.Shared/LayoutEditor.cs`
+
 ### LaunchHandlerTests (11 tests)
 
 Tests the companion process launch logic (`LaunchDeck.Companion.LaunchHandler`) -- `BuildProcessStartInfo` static method and `Launch` failure path.
@@ -380,7 +392,7 @@ The `Launch` method calls `Process.Start`, which actually spawns a process. `Bui
 
 | Layer | Testable? | How |
 |-------|-----------|-----|
-| `LaunchDeck.Shared` (config models, loader, serialization, JSON parsing, path resolution) | Yes | xUnit unit tests |
+| `LaunchDeck.Shared` (config models, loader, serialization, JSON parsing, path resolution, tile layout) | Yes | xUnit unit tests |
 | `LaunchDeck.Companion` (launch logic, icon cache naming, favicon URL, editor model) | Yes | xUnit unit tests |
 | `LaunchDeck.Companion` (icon cache hit/stale behavior, custom icon loading) | Yes | xUnit with temp directories |
 | `LaunchDeck.Companion` (store app enumeration, AUMID parsing) | Yes | xUnit (environment-dependent) |

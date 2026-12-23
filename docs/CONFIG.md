@@ -479,6 +479,7 @@ This is [`config.sample.json`](../config.sample.json), which the tests check aga
 | `LaunchDeck.Shared/ConfigLoader.cs` | Reading, saving, backup and path resolution |
 | `LaunchDeck.Shared/ConfigNormalizer.cs` | Version 1 upgrade, missing IDs and default page |
 | `LaunchDeck.Shared/ConfigValidator.cs` | Config rules and error messages |
+| `LaunchDeck.Shared/GridLayout.cs` | Turns items, spans and layout settings into tile positions; see [Architecture](ARCHITECTURE.md#tile-layout) |
 | `LaunchDeck.Companion/Program.cs` | IPC dispatcher: `HandleLoadConfig`, `HandleOpenEditor` |
 | `LaunchDeck.Companion/IconExtractor.cs` | EXE icon extraction, favicon fetching, store app icon extraction, custom icon loading, cache management |
 | `LaunchDeck.Companion/StoreAppEnumerator.cs` | Store app enumeration, AUMID/package lookup, logo path resolution |
