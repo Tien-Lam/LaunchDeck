@@ -24,7 +24,11 @@ LaunchDeck is an MSIX package. On Windows 10 1903 and later, Windows [redirects 
 
 A config saved by the editor, and its backups, can therefore be in that folder instead of the one above. LaunchDeck sees both as one folder, and Windows opens the private copy first when both exist. When editing, backing up or restoring by hand, look in the private folder first. Uninstalling LaunchDeck deletes it, so copy your config elsewhere before you uninstall.
 
-The exact result of saving over a file that you created by hand in the normal folder has not been confirmed on an installed package. That check is part of [#26](https://github.com/Tien-Lam/LaunchDeck/issues/26).
+Which folder is used depends on what is there first:
+
+- On a new installation the normal folder does not exist, so the private one is created and used.
+- If you create `config.json` in the normal folder and there is no private copy, LaunchDeck reads it, and the editor saves over it there.
+- If both exist, the private copy is used and the other one is ignored.
 
 ### UWP Virtualized Path Problem
 
@@ -157,7 +161,7 @@ A save writes `config.json.tmp` in the same directory, flushes it, reads it back
 
 | File | Contents |
 |------|----------|
-| `config.json.bak` | The previous valid config. Replaced on each save. |
+| `config.json.bak` | The previous valid config. Replaced on each save, and also when a save fails at the last step. |
 | `config.json.invalid` | An existing `config.json` that could not be read when the editor saved over it. The last good `.bak` is left alone. |
 
 To recover, close the editor, copy `config.json.bak` over `config.json` in the folder where you find it, and reopen the widget. For the installed app that is usually the [private folder](#private-copy-for-the-installed-app).
@@ -169,6 +173,8 @@ To recover, close the editor, copy `config.json.bak` over `config.json` in the f
 ### `exe` -- Launch a Win32 Executable
 
 The `path` field is the absolute filesystem path to an `.exe` file. The optional `args` field provides command-line arguments.
+
+Some programs only start another app and then close, such as `calc.exe`. LaunchDeck cannot bring that other app to the front. Add it as a `store` item instead if it is a Store app.
 
 ```json
 {
