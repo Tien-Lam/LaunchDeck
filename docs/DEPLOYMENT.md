@@ -129,6 +129,11 @@ Bar, and completing the manual test checklist still require Windows.
 
 ### Version releases
 
+Before requesting a release, raise the `Identity` version in
+`LaunchDeck.Package/Package.appxmanifest` to match it, for example `1.2.3.0` for
+`v1.2.3`, and merge that change. The workflow does not set it, and Windows cannot
+upgrade an installed package to different contents with the same version.
+
 Start a release by dispatching the read-only `Release Request` workflow from
 the current `main` branch:
 
@@ -242,7 +247,7 @@ The manifest (`Package.appxmanifest`) declares the following:
 ### Identity
 
 ```xml
-<Identity Name="34667TienLongLam.LaunchDeck" Publisher="CN=E37AAF35-..." Version="1.0.6.0" />
+<Identity Name="34667TienLongLam.LaunchDeck" Publisher="CN=E37AAF35-..." Version="1.2.0.0" />
 ```
 
 Target: `Windows.Desktop`, minimum SDK `10.0.19041.0`, max tested `10.0.26100.0`.
