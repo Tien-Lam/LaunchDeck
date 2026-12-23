@@ -320,9 +320,10 @@ The widget reloads the config automatically in response to:
 |-----------|----------------|
 | Config file not found | Shows empty state: "No apps configured — Click the gear button to add apps" |
 | Malformed JSON or broken config rule | Shows empty state: "Invalid config file" with the error message |
-| Default page has no items | Shows empty state: "No apps configured — Click the gear button to add apps" |
-| Companion not connected | `CompanionClient` returns `FileNotFound` status with error "Companion not connected" |
-| App Service communication failure | `CompanionClient` returns `FileNotFound` status with error "App Service error" |
+| The only page has no items | Shows empty state: "No apps configured — Click the gear button to add apps" |
+| The current page has no items, but there are other pages | Shows empty state: "No apps on this page — Click the gear button to add apps", and keeps the page tabs |
+| Companion not connected | Shows empty state: "Load error — Companion not connected" |
+| App Service communication failure | Shows empty state: "Load error — App Service error" |
 
 ---
 
