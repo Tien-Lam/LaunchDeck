@@ -27,11 +27,11 @@ public partial class MessageDialog : Window
         dialog.Title = title;
         AutomationProperties.SetHelpText(dialog, message);
         dialog.TitleText.Text = title;
-        // The last paragraph is the question, or all there is. It stays in view while the rest scrolls.
-        var split = message.LastIndexOf("\n\n", StringComparison.Ordinal);
-        dialog.DetailsText.Text = split < 0 ? "" : message[..split];
-        dialog.Details.Visibility = split < 0 ? Visibility.Collapsed : Visibility.Visible;
-        dialog.MessageText.Text = split < 0 ? message : message[(split + 2)..];
+        // A question ends the message. As its own paragraph, it stays in view while the rest scrolls.
+        var split = buttons == MessageBoxButton.OK ? -1 : message.LastIndexOf("\n\n", StringComparison.Ordinal);
+        dialog.DetailsText.Text = split < 0 ? message : message[..split];
+        dialog.QuestionText.Text = split < 0 ? "" : message[(split + 2)..];
+        dialog.QuestionText.Visibility = split < 0 ? Visibility.Collapsed : Visibility.Visible;
         dialog.BuildButtons(buttons);
         dialog.ShowDialog();
         return dialog.Result;

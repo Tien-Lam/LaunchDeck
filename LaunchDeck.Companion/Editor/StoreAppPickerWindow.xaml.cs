@@ -22,6 +22,7 @@ public partial class StoreAppPickerWindow : Window
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
+        SearchBox.Focus();
         try
         {
             _allApps = await Task.Run(StoreAppEnumerator.GetInstalledApps);
@@ -37,7 +38,6 @@ public partial class StoreAppPickerWindow : Window
 
         LoadingText.Visibility = Visibility.Collapsed;
         ApplyFilter();
-        SearchBox.Focus();
     }
 
     private void ApplyFilter()

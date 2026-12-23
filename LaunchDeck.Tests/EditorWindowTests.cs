@@ -381,13 +381,21 @@ public sealed class EditorWindowTests : IDisposable
             Assert.Equal(("Title", "Message"), (dialog.Title, AutomationProperties.GetHelpText(dialog)));
         }));
 
-    [Fact]
-    public void ALongDialog_KeepsItsQuestionInViewAndScrollsWithTheKeys() => WithWindow((window, _) =>
-        WithDialog(window, string.Join("\n", Enumerable.Repeat("Problem", 100)) + "\n\nSave anyway?", MessageBoxButton.YesNo, dialog =>
+    [Theory]
+    [InlineData("{0}\n\nSave anyway?", MessageBoxButton.YesNo)]
+    [InlineData("It could not be read.\n\n{0}", MessageBoxButton.OK)]
+    [InlineData("{0}", MessageBoxButton.YesNo)]
+    public void ALongDialog_FitsAndScrollsWithTheKeys(string format, MessageBoxButton buttons) => WithWindow((window, _) =>
+        WithDialog(window, string.Format(format, string.Join("\n", Enumerable.Repeat("Problem", 100))), buttons, dialog =>
         {
-            var question = FindAll<TextBlock>(dialog).Single(t => t.Text == "Save anyway?");
-            Assert.InRange(question.TranslatePoint(new Point(), dialog).Y, 0, dialog.ActualHeight - question.ActualHeight);
             Assert.InRange(dialog.ActualHeight, 0, 500);
+            var button = FindAll<Button>(dialog).First(b => b.IsDefault);
+            Assert.InRange(button.TranslatePoint(new Point(), dialog).Y, 0, dialog.ActualHeight - button.ActualHeight);
+            if (format.EndsWith("Save anyway?"))
+            {
+                var question = FindAll<TextBlock>(dialog).Single(t => t.Text == "Save anyway?");
+                Assert.InRange(question.TranslatePoint(new Point(), dialog).Y, 0, dialog.ActualHeight - question.ActualHeight);
+            }
 
             var details = (ScrollViewer)dialog.FindName("Details");
             Press((UIElement)Keyboard.FocusedElement, Key.End);

@@ -32,8 +32,8 @@
                 <TextBlock x:Name="DetailsText" FontSize="13" TextWrapping="Wrap"
                            Foreground="{StaticResource TextSecondary}"/>
             </ScrollViewer>
-            <TextBlock x:Name="MessageText" FontSize="13" TextWrapping="Wrap"
-                       Foreground="{StaticResource TextSecondary}" Margin="0,0,0,20"/>
+            <TextBlock x:Name="QuestionText" FontSize="13" TextWrapping="Wrap"
+                       Foreground="{StaticResource TextSecondary}" Margin="0,0,0,12"/>
             <StackPanel x:Name="ButtonPanel" Orientation="Horizontal"
                         HorizontalAlignment="Right"/>
         </StackPanel>
