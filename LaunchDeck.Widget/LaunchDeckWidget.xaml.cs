@@ -108,6 +108,8 @@ public sealed partial class LaunchDeckWidget : Page
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
         _released = false;
+        // Before the first load, which can take a while, so that hiding the widget closes a tooltip.
+        SubscribeVisibleChanged();
 
         try
         {
@@ -135,6 +137,22 @@ public sealed partial class LaunchDeckWidget : Page
         UnsubscribeLifecycleEvents();
     }
 
+    private void SubscribeVisibleChanged()
+    {
+        if (_subscribedWidget != null || App.Widget == null)
+            return;
+
+        try
+        {
+            App.Widget.VisibleChanged += OnWidgetVisibleChanged;
+            _subscribedWidget = App.Widget;
+        }
+        catch (Exception ex)
+        {
+            LogWidgetException("SubscribeVisibleChanged", ex);
+        }
+    }
+
     private void SubscribeLifecycleEvents()
     {
         if (_eventsSubscribed)
@@ -144,38 +162,25 @@ public sealed partial class LaunchDeckWidget : Page
         CompanionClient.ConfigUpdated += OnConfigUpdated;
         CompanionClient.CompanionConnected += OnCompanionConnected;
 
-        var widget = App.Widget;
+        var widget = _subscribedWidget;
         if (widget == null)
             return;
 
-        _subscribedWidget = widget;
+        // Honor Game Bar opacity setting for compact/pinned mode
         try
         {
-            widget.VisibleChanged += OnWidgetVisibleChanged;
-
-            // Honor Game Bar opacity setting for compact/pinned mode
-            try
-            {
-                ApplyBackgroundOpacity(widget.RequestedOpacity / 100.0);
-                widget.RequestedOpacityChanged += OnWidgetRequestedOpacityChanged;
-            }
-            catch (Exception ex)
-            {
-                // RequestedOpacity may not be available in all Game Bar versions.
-                LogWidgetException("SubscribeLifecycleEvents opacity", ex);
-            }
+            ApplyBackgroundOpacity(widget.RequestedOpacity / 100.0);
+            widget.RequestedOpacityChanged += OnWidgetRequestedOpacityChanged;
         }
         catch (Exception ex)
         {
-            LogWidgetException("SubscribeLifecycleEvents", ex);
+            // RequestedOpacity may not be available in all Game Bar versions.
+            LogWidgetException("SubscribeLifecycleEvents opacity", ex);
         }
     }
 
     private void UnsubscribeLifecycleEvents()
     {
-        if (!_eventsSubscribed)
-            return;
-
         _eventsSubscribed = false;
         CompanionClient.ConfigUpdated -= OnConfigUpdated;
         CompanionClient.CompanionConnected -= OnCompanionConnected;
@@ -221,11 +226,11 @@ public sealed partial class LaunchDeckWidget : Page
         await RunOnWidgetDispatcherAsync("VisibleChanged", () =>
         {
             _hidden = !visible;
-            if (visible)
-                return LoadConfigAsync();
+            if (_hidden)
+                CloseToolTip();
 
-            CloseToolTip();
-            return Task.CompletedTask;
+            // Until the other events are subscribed, the first load is still running or has failed.
+            return visible && _eventsSubscribed ? LoadConfigAsync() : Task.CompletedTask;
         });
     }
 
