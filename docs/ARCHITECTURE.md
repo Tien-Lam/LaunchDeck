@@ -20,7 +20,7 @@ LaunchDeck is an Xbox Game Bar widget (Win+G) that launches apps from a configur
 +---------------------------+                                   |    EditorWindow, EditorViewModel  |
               |                                                 |    EditorModel, EditorManager     |
               |  references                                     |    StoreAppPickerWindow           |
-              v                                                 |    MessageDialog, ItemViewModel   |
+              v                                                 |    MessageDialog, TileViewModel   |
 +---------------------------+                                   |    RelayCommand, EditorTheme.xaml |
 |  LaunchDeck.Shared         |                                   +----------------------------------+
 |  (.NET Standard 2.0)      |                                                    |  references

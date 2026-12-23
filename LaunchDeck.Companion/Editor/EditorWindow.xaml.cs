@@ -1,8 +1,12 @@
 using System;
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 using LaunchDeck.Companion.Localization;
+using LaunchDeck.Shared;
 
 namespace LaunchDeck.Companion.Editor;
 
@@ -23,85 +27,45 @@ public partial class EditorWindow : Window
         ContentRendered += (_, _) => Dispatcher.BeginInvoke(vm.ShowLoadError);
     }
 
-    private void OnEditClick(object sender, RoutedEventArgs e)
+    private void OnPreviewBackgroundClick(object sender, MouseButtonEventArgs e)
     {
-        if (sender is FrameworkElement fe && fe.Tag is ItemViewModel item)
-            ViewModel.Edit(item);
-    }
-
-    private void OnDeleteClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement fe && fe.Tag is ItemViewModel item)
-            ViewModel.Delete(item);
-    }
-
-    private void OnMoveUpClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement fe && fe.Tag is ItemViewModel item)
-            ViewModel.MoveUp(item);
-    }
-
-    private void OnMoveDownClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement fe && fe.Tag is ItemViewModel item)
-            ViewModel.MoveDown(item);
-    }
-
-    private void OnAddExeClick(object sender, RoutedEventArgs e)
-    {
-        ViewModel.AddExeCommand.Execute(null);
-    }
-
-    private void OnAddUrlClick(object sender, RoutedEventArgs e)
-    {
-        ViewModel.AddUrlCommand.Execute(null);
-    }
-
-    private void OnAddStoreClick(object sender, RoutedEventArgs e)
-    {
-        ViewModel.AddStoreCommand.Execute(null);
+        if (e.OriginalSource is DependencyObject source &&
+            FindAncestor<ListBoxItem>(source) == null && FindAncestor<ScrollBar>(source) == null)
+            ViewModel.SelectedTile = null;
     }
 
     private void OnBrowsePathClick(object sender, RoutedEventArgs e)
     {
-        if (ViewModel.EditIsStore)
+        // Kept from before the dialog opens, so the result can only go to this item.
+        if (ViewModel.SelectedTile is not { } tile) return;
+
+        if (tile.Type == LaunchItemType.Store)
         {
             var picker = new StoreAppPickerWindow { Owner = this };
             if (picker.ShowDialog() == true && picker.SelectedApp != null)
-            {
-                var app = picker.SelectedApp;
-                ViewModel.EditName = app.Name;
-                ViewModel.EditPath = $@"shell:AppsFolder\{app.Aumid}";
-            }
+                ViewModel.SetStoreApp(tile, picker.SelectedApp.Name, picker.SelectedApp.Aumid);
         }
-        else
+        else if (BrowseForFile("SelectApplicationTitle", "ExecutableFilter") is { } path)
         {
-            using var dialog = new System.Windows.Forms.OpenFileDialog
-            {
-                Title = Strings.Get("SelectApplicationTitle"),
-                Filter = Strings.Get("ExecutableFilter"),
-                CheckFileExists = true
-            };
-            if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
-                ViewModel.EditPath = dialog.FileName;
+            tile.Path = path;
         }
     }
 
     private void OnBrowseIconClick(object sender, RoutedEventArgs e)
     {
-        using var dialog = new System.Windows.Forms.OpenFileDialog
-        {
-            Title = Strings.Get("SelectIconTitle"),
-            Filter = Strings.Get("ImageFilter"),
-            CheckFileExists = true
-        };
-        if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
-            ViewModel.EditIcon = dialog.FileName;
+        if (ViewModel.SelectedTile is { } tile && BrowseForFile("SelectIconTitle", "ImageFilter") is { } path)
+            tile.CustomIcon = path;
     }
 
-    private void OnBackdropClick(object sender, MouseButtonEventArgs e)
+    private static string? BrowseForFile(string titleKey, string filterKey)
     {
-        ViewModel.DialogCancelCommand.Execute(null);
+        using var dialog = new System.Windows.Forms.OpenFileDialog
+        {
+            Title = Strings.Get(titleKey),
+            Filter = Strings.Get(filterKey),
+            CheckFileExists = true
+        };
+        return dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK ? dialog.FileName : null;
     }
 
     private void OnWindowClosing(object? sender, CancelEventArgs e)
@@ -116,7 +80,14 @@ public partial class EditorWindow : Window
 
         if (result == MessageBoxResult.Yes)
             e.Cancel = !ViewModel.TrySave();
-        else if (result == MessageBoxResult.Cancel)
+        else if (result != MessageBoxResult.No)
             e.Cancel = true;
+    }
+
+    private static T? FindAncestor<T>(DependencyObject? element) where T : DependencyObject
+    {
+        while (element != null && element is not T)
+            element = element is Visual ? VisualTreeHelper.GetParent(element) : LogicalTreeHelper.GetParent(element);
+        return element as T;
     }
 }

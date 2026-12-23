@@ -83,7 +83,7 @@ This is schema version 2. LaunchDeck still reads version 1 files; see [Upgrading
 }
 ```
 
-> **Current limits:** the widget shows, and the editor edits, only the default page, in the original four-column grid. Other pages, `layout` and tile spans are read, validated and kept on save, but have no visible effect until the widget and editor work lands.
+> **Current limits:** the widget shows only the default page, in the original four-column grid. The editor previews every page with its layout and tile spans, and edits items on any page, but cannot yet change pages, `layout` or tile spans.
 
 Property names match in any casing. Every field is optional except a page's `name`: a missing or `null` field takes its default. A field of the wrong type is an error that names the field, for example `pages[0].items[1].rowSpan must be a whole number.`
 
@@ -208,7 +208,7 @@ The `path` field is a full URL (including scheme). Launched via the system's def
 
 ### `store` -- Launch a Microsoft Store / UWP App
 
-The `path` field is a `shell:AppsFolder\` URI containing the app's AUMID (Application User Model ID). The editor's "Add Store" button opens an edit dialog, and the Browse button within that dialog opens the Store App Picker which fills the AUMID and name automatically.
+The `path` field is a `shell:AppsFolder\` URI containing the app's AUMID (Application User Model ID). In the editor, add a Store App item and click Browse to open the Store App Picker, which fills in the AUMID and name.
 
 ```json
 {
@@ -341,7 +341,7 @@ Users add or edit items by opening the WPF config editor from the widget. Clicki
 
 3. **Companion opens WPF editor** -- The companion launches `EditorWindow` on a persistent STA thread, loading the current config. If the editor is already open, the existing window is focused instead.
 
-4. **User adds/edits items** -- The editor provides a UI for adding, removing, and editing launch items (EXE, URL, Store). Adding an item opens an inline edit dialog where the user fills in name, path, and optional fields. For Store items, the Browse button within the edit dialog opens the Store App Picker, which lists installed UWP/Store apps and fills in the AUMID and name automatically.
+4. **User adds/edits items** -- The editor provides a UI for adding, removing, and editing launch items (EXE, URL, Store). A new item is added to the current page and selected, and the inspector shows its name, path and optional fields. For Store items, the Browse button opens the Store App Picker, which lists installed UWP/Store apps and fills in the AUMID and name.
 
 5. **User clicks "Save and Refresh"** -- The editor calls `ConfigLoader.Save(configPath, config)` to validate the config and replace the file atomically. See [Saving, Backup and Recovery](#saving-backup-and-recovery).
 

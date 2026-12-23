@@ -20,7 +20,7 @@ public sealed class EditorSaveTests : IDisposable
             """);
         var model = new EditorModel();
         model.Load(path);
-        model.AddExe("3.exe", "Three");
+        model.Add(LaunchItemType.Exe, "Three", "3.exe");
 
         model.Save(path);
 
@@ -40,8 +40,8 @@ public sealed class EditorSaveTests : IDisposable
         var model = new EditorModel();
         model.Load(path);
         var removedId = model.Items[0].Id;
-        model.Remove(0);
-        model.AddUrl();
+        model.Remove(removedId);
+        model.Add(LaunchItemType.Url, "Site", "https://example.com");
 
         model.Save(path);
 
@@ -79,7 +79,7 @@ public sealed class EditorSaveTests : IDisposable
 
         vm.ShowLoadError();
 
-        Assert.Empty(vm.Items);
+        Assert.Empty(vm.Tiles);
         Assert.Contains("\"a\" is already used", shown);
     }
 
