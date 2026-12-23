@@ -202,10 +202,13 @@ public sealed partial class LaunchDeckWidget : Page
 
     private async void OnWidgetVisibleChanged(XboxGameBarWidget sender, object args)
     {
+        bool visible;
         try
         {
-            if (_released || !sender.Visible)
+            if (_released)
                 return;
+
+            visible = sender.Visible;
         }
         catch (Exception ex)
         {
@@ -213,7 +216,24 @@ public sealed partial class LaunchDeckWidget : Page
             return;
         }
 
-        await RunOnWidgetDispatcherAsync("VisibleChanged", () => LoadConfigAsync());
+        await RunOnWidgetDispatcherAsync("VisibleChanged", () =>
+        {
+            if (visible)
+                return LoadConfigAsync();
+
+            CloseToolTips();
+            return Task.CompletedTask;
+        });
+    }
+
+    // Tooltips have their own window, which Game Bar leaves on the desktop when it hides the widget.
+    private static void CloseToolTips()
+    {
+        foreach (var popup in VisualTreeHelper.GetOpenPopups(Window.Current))
+        {
+            if (popup.Child is ToolTip toolTip)
+                toolTip.IsOpen = false;
+        }
     }
 
     private async void OnWidgetRequestedOpacityChanged(XboxGameBarWidget sender, object args)
