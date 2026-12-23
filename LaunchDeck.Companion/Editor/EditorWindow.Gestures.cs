@@ -312,6 +312,16 @@ public partial class EditorWindow
             ViewModel.CommitRename(renamed);
     }
 
+    /// <summary>
+    /// The menu acts on the selected tile. A right-click selects the tile by itself, but the menu key
+    /// can be used on a tile that only has the focus.
+    /// </summary>
+    private void OnTileMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        if (e.OriginalSource is DependencyObject source && GetTile(source) is { } tile)
+            ViewModel.SelectedTile = tile;
+    }
+
     private void OnTileMenuClosed(object sender, RoutedEventArgs e) => FocusSelectedTile();
 
     // The button hides itself.
@@ -361,7 +371,10 @@ public partial class EditorWindow
         var selected = getSelected();
         if (selected == null || list.ItemContainerGenerator.ContainerFromItem(selected) is not ListBoxItem container)
         {
-            list.Focus();
+            // Keys only work on an item, not on the list around it. With nothing selected, stay on the
+            // item that has the focus, or start at the first.
+            if (list.IsKeyboardFocusWithin && !list.IsKeyboardFocused) return;
+            (list.ItemContainerGenerator.ContainerFromIndex(0) as UIElement ?? list).Focus();
             return;
         }
 

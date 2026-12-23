@@ -528,7 +528,7 @@ environment, checklist results, and linked defects on that GitHub issue.
 
 ### Debugging
 
-The companion process writes diagnostic logs to `%LOCALAPPDATA%\LaunchDeck\companion.log`. Check this file when troubleshooting IPC failures, icon extraction issues, or launch errors. For editor errors it records only the type and code, because messages often contain file paths with the user's name. The editor shows the full message.
+The companion process writes diagnostic logs to `%LOCALAPPDATA%\LaunchDeck\companion.log`. Check this file when troubleshooting IPC failures, icon extraction issues, or launch errors. For editor errors it records only the type and code, because messages often contain file paths with the user's name. For load and save errors, the editor shows the full message.
 
 ## Code Coverage
 

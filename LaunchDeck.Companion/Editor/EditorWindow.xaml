@@ -156,6 +156,7 @@
                                          Height="{Binding PreviewHeight}" VerticalAlignment="Top"
                                          ItemsSource="{Binding Tiles}" SelectedItem="{Binding SelectedTile}"
                                          PreviewKeyDown="OnTileKeyDown" LostKeyboardFocus="OnRenameLostFocus"
+                                         ContextMenuOpening="OnTileMenuOpening"
                                          AutomationProperties.Name="{localization:Loc Preview}">
                                     <ListBox.ContextMenu>
                                         <ContextMenu Closed="OnTileMenuClosed">

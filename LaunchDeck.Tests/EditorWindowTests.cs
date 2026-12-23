@@ -314,6 +314,11 @@ public sealed class EditorWindowTests : IDisposable
         Assert.False(vm.HasSelection);
         Assert.Same(container, Keyboard.FocusedElement);
 
+        // Opening and closing the menu, saving and undo all return the focus this way.
+        ((ListBox)window.FindName("TileList")).ContextMenu!.RaiseEvent(new RoutedEventArgs(ContextMenu.ClosedEvent));
+        Pump();
+        Assert.Same(container, Keyboard.FocusedElement);
+
         Press(container, Key.F2);
         Assert.True(vm.Tiles[1].IsRenaming);
         Assert.Same(vm.Tiles[1], vm.SelectedTile);
@@ -351,29 +356,47 @@ public sealed class EditorWindowTests : IDisposable
 
     [Fact]
     public void ADialog_StartsOnItsMainButtonAndCancelsOnTheLast() => WithWindow((window, _) =>
+        WithDialog(window, "Message", MessageBoxButton.YesNoCancel, dialog =>
+        {
+            var buttons = FindAll<Button>(dialog).Where(b => b.TemplatedParent == null).ToList();
+            Assert.Equal([true, false, false], buttons.Select(b => b.IsDefault));
+            Assert.Equal([false, false, true], buttons.Select(b => b.IsCancel));
+            Assert.Same(buttons[0], Keyboard.FocusedElement);
+            Assert.Equal(("Title", "Message"), (dialog.Title, AutomationProperties.GetHelpText(dialog)));
+        }));
+
+    [Fact]
+    public void ALongDialog_KeepsItsQuestionInViewAndScrollsWithTheKeys() => WithWindow((window, _) =>
+        WithDialog(window, string.Join("\n", Enumerable.Repeat("Problem", 100)) + "\n\nSave anyway?", MessageBoxButton.YesNo, dialog =>
+        {
+            var question = FindAll<TextBlock>(dialog).Single(t => t.Text == "Save anyway?");
+            Assert.InRange(question.TranslatePoint(new Point(), dialog).Y, 0, dialog.ActualHeight - question.ActualHeight);
+            Assert.InRange(dialog.ActualHeight, 0, 500);
+
+            var details = (ScrollViewer)dialog.FindName("Details");
+            Press((UIElement)Keyboard.FocusedElement, Key.End);
+            details.UpdateLayout();
+            Assert.True(details.VerticalOffset > 0);
+            Assert.Equal(details.ScrollableHeight, details.VerticalOffset);
+        }));
+
+    private static void WithDialog(Window owner, string message, MessageBoxButton buttons, Action<Window> test)
     {
         // Runs while the dialog waits for an answer.
-        window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
+        owner.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
         {
-            var dialog = window.OwnedWindows[0];
+            var dialog = owner.OwnedWindows[0];
             try
             {
-                var buttons = FindAll<Button>(dialog).ToList();
-                Assert.Equal([true, false, false], buttons.Select(b => b.IsDefault));
-                Assert.Equal([false, false, true], buttons.Select(b => b.IsCancel));
-                Assert.Same(buttons[0], Keyboard.FocusedElement);
-                Assert.Equal(("Title", "Message"), (dialog.Title, AutomationProperties.GetHelpText(dialog)));
+                test(dialog!);
             }
             finally
             {
-                dialog.Close();
+                dialog!.Close();
             }
         });
-
-        var result = MessageDialog.Show(window, "Message", "Title", MessageBoxButton.YesNoCancel);
-
-        Assert.Equal(MessageBoxResult.None, result);
-    });
+        Assert.Equal(MessageBoxResult.None, MessageDialog.Show(owner, message, "Title", buttons));
+    }
 
     [Fact]
     public void AFullPage_IsDrawnAgainWithinTheBudget() => WithWindow((window, vm) =>

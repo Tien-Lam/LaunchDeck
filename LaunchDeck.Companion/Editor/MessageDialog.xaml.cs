@@ -1,6 +1,8 @@
+using System;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Input;
 using LaunchDeck.Companion.Localization;
 
 namespace LaunchDeck.Companion.Editor;
@@ -25,10 +27,32 @@ public partial class MessageDialog : Window
         dialog.Title = title;
         AutomationProperties.SetHelpText(dialog, message);
         dialog.TitleText.Text = title;
-        dialog.MessageText.Text = message;
+        // The last paragraph is the question, or all there is. It stays in view while the rest scrolls.
+        var split = message.LastIndexOf("\n\n", StringComparison.Ordinal);
+        dialog.DetailsText.Text = split < 0 ? "" : message[..split];
+        dialog.Details.Visibility = split < 0 ? Visibility.Collapsed : Visibility.Visible;
+        dialog.MessageText.Text = split < 0 ? message : message[(split + 2)..];
         dialog.BuildButtons(buttons);
         dialog.ShowDialog();
         return dialog.Result;
+    }
+
+    /// <summary>The buttons keep the focus, so the keys that scroll are passed on.</summary>
+    private void OnPreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        Action? scroll = e.Key switch
+        {
+            Key.Up => Details.LineUp,
+            Key.Down => Details.LineDown,
+            Key.PageUp => Details.PageUp,
+            Key.PageDown => Details.PageDown,
+            Key.Home => Details.ScrollToHome,
+            Key.End => Details.ScrollToEnd,
+            _ => null
+        };
+        if (scroll == null || Details.ScrollableHeight == 0) return;
+        scroll();
+        e.Handled = true;
     }
 
     private void BuildButtons(MessageBoxButton buttons)
