@@ -96,4 +96,11 @@
   <data name="MaxColumnsLabel" xml:space="preserve"><value>COLONNES MAXIMUM</value></data>
   <data name="CellSizeLabel" xml:space="preserve"><value>TAILLE DES VIGNETTES</value></data>
   <data name="GapLabel" xml:space="preserve"><value>ESPACE ENTRE LES VIGNETTES</value></data>
+  <data name="KeyCtrl" xml:space="preserve"><value>Ctrl</value></data>
+  <data name="KeyDelete" xml:space="preserve"><value>Suppr</value></data>
+  <data name="SizeHelp" xml:space="preserve"><value>Colonnes × lignes. Maj et les touches fléchées modifient d'une cellule la taille de la vignette sélectionnée.</value></data>
+  <data name="SearchApps" xml:space="preserve"><value>Rechercher des applications</value></data>
+  <data name="AppsUnavailable" xml:space="preserve"><value>Impossible de répertorier les applications installées.</value></data>
+  <data name="PageListWidth" xml:space="preserve"><value>Largeur de la liste des pages</value></data>
+  <data name="SettingsWidth" xml:space="preserve"><value>Largeur du volet des paramètres</value></data>
 </root>

@@ -282,11 +282,12 @@ The settings under "All pages" change `layout`, and the preview follows at once.
 
 ### Moving, Resizing and Renaming
 
-Every mouse action has a keyboard shortcut. The shortcuts work while a tile has focus. The same commands, apart from resizing by one cell, are in the tile's right-click menu.
+Every mouse action has a keyboard shortcut. The shortcuts work while a tile has focus. Tab moves the focus to a tile without selecting it, and the first arrow key or shortcut then selects it. The same commands, apart from resizing by one cell, are in the tile's right-click menu.
 
 | Action | Mouse | Keyboard |
 |--------|-------|----------|
 | Select | Click | Arrow keys |
+| Select nothing, to reach the page and layout settings | Click the background | Escape |
 | Rename on the tile | Double-click | F2 |
 | Move earlier / later | Drag | Ctrl+Left or Up / Ctrl+Right or Down |
 | Change size | Drag the handle on the selected tile's corner | Shift+arrow, one cell at a time |
@@ -294,6 +295,8 @@ Every mouse action has a keyboard shortcut. The shortcuts work while a tile has 
 | Delete | Right-click menu | Delete |
 | Undo / redo | Header buttons | Ctrl+Z / Ctrl+Y or Ctrl+Shift+Z |
 | Save | "Save and Refresh" | Ctrl+S |
+
+The shortcuts are also shown in the right-click menus and in the tooltips of the buttons, with the key names of the user's language.
 
 **Dragging.** The other tiles move to where they would end up, and the dragged tile's faded copy marks its new place. A small tile can fill an earlier hole, so that place can be before the pointer. The preview scrolls when the pointer is near its edge. Dropping on another page in the page list moves the tile to the end of that page, with everything about it unchanged. The current page stays open. Pressing Escape, dropping anywhere else, losing the mouse to another window or switching pages cancels the drag. The change is made with `LayoutEditor`, the same as with the keyboard.
 
@@ -310,6 +313,25 @@ Undo covers every change to the config: items, pages and settings. It also retur
 ### Editor Icons
 
 Only icons on the current page are loaded, at most four local icons and four favicons at a time, so a slow network does not hold up local icons. Icons come from the same sources, in the same order, as the widget's, and a badge (EXE / URL / APP) stands in while there is none. When a path changes or the page is switched, the icon that was loading is canceled. A favicon lookup gives up after 10 seconds. Icon lookup waits 400 ms after an edit, so typing a URL does not request a favicon for each letter. Images larger than 256 pixels are scaled down while decoding.
+
+### Accessibility
+
+- Every control has a name for screen readers. A tile's includes its type and size, and a page's its item count and whether it opens first.
+- Tab goes through the header, the pages, the preview and the inspector, in that order. Arrow keys move within the page list and the tiles.
+- The focus follows a tile or page that moves. When a button turns itself off, such as "Move up" at the top, the focus goes to the selected tile or page.
+- An item's problems and the column count are live regions, so changes to them are announced.
+- In the dialogs, Enter chooses the highlighted button and Escape the one that changes nothing. In a long list of problems, the arrow and page keys scroll, and the question stays in view.
+
+### Speed
+
+Editing stays within these budgets, which automated tests check:
+
+| Work | Size | Budget |
+|------|------|--------|
+| Typing, a drag step, moving to another page, a layout change, undo or a page switch, before drawing | 20 pages of 100 items | 50 ms |
+| Reflowing and drawing the current page | 100 tiles | 250 ms |
+
+Undo steps and icon loading never hold on to a tile that has left the screen.
 
 ### Unsaved Changes
 

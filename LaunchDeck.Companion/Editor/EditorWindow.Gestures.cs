@@ -237,6 +237,8 @@ public partial class EditorWindow
         // Changing the text from outside puts the cursor at its start.
         else if (command != ViewModel.SaveCommand && Keyboard.FocusedElement is TextBox field)
             field.CaretIndex = field.Text.Length;
+        else
+            Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, FocusIfLost);
         e.Handled = true;
     }
 
@@ -248,7 +250,16 @@ public partial class EditorWindow
             return;
         }
 
-        if (ViewModel.GetTileShortcut(e.Key, Keyboard.Modifiers) is not { } action) return;
+        if (e.OriginalSource is not DependencyObject source || GetTile(source) is not { } tile) return;
+        if (e.Key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None && ViewModel.HasSelection)
+        {
+            // Keeps the focus on the tile, from where Tab leads to the page's settings.
+            ViewModel.SelectedTile = null;
+            e.Handled = true;
+            return;
+        }
+
+        if (ViewModel.GetTileShortcut(tile, e.Key, Keyboard.Modifiers) is not { } action) return;
         action();
         FocusSelectedTile();
         e.Handled = true;
@@ -303,6 +314,16 @@ public partial class EditorWindow
             ViewModel.CommitRename(renamed);
     }
 
+    /// <summary>
+    /// The menu acts on the selected tile. A right-click selects the tile by itself, but the menu key
+    /// can be used on a tile that only has the focus.
+    /// </summary>
+    private void OnTileMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        if (e.OriginalSource is DependencyObject source && GetTile(source) is { } tile)
+            ViewModel.SelectedTile = tile;
+    }
+
     private void OnTileMenuClosed(object sender, RoutedEventArgs e) => FocusSelectedTile();
 
     // The button hides itself.
@@ -311,6 +332,40 @@ public partial class EditorWindow
     private void OnPageMenuClosed(object sender, RoutedEventArgs e) => FocusSelectedPage();
 
     private void OnPageButtonClick(object sender, RoutedEventArgs e) => FocusSelectedPage();
+
+    /// <summary>A button that turns itself off, such as "Move up" at the top, would drop the focus.</summary>
+    private void OnButtonEnabledChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (((UIElement)sender).IsKeyboardFocused)
+            FocusSelectedTileOrPage();
+    }
+
+    /// <summary>
+    /// The pane itself gets the focus when the field or button that had it is hidden, for example
+    /// because undo removed the item.
+    /// </summary>
+    private void OnInspectorFocused(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (e.OriginalSource == sender && Mouse.LeftButton == MouseButtonState.Released)
+            FocusSelectedTileOrPage();
+    }
+
+    /// <summary>
+    /// The window itself gets the focus when undo hides a menu that had it, because a menu is its own focus scope.
+    /// </summary>
+    private void FocusIfLost()
+    {
+        if (Keyboard.FocusedElement == this)
+            FocusSelectedTileOrPage();
+    }
+
+    private void FocusSelectedTileOrPage()
+    {
+        if (ViewModel.HasSelection)
+            FocusSelectedTile();
+        else
+            FocusSelectedPage();
+    }
 
     private void OnDeleteClick(object sender, RoutedEventArgs e) => FocusSelectedTile();
 
@@ -327,7 +382,10 @@ public partial class EditorWindow
         var selected = getSelected();
         if (selected == null || list.ItemContainerGenerator.ContainerFromItem(selected) is not ListBoxItem container)
         {
-            list.Focus();
+            // Keys only work on an item, not on the list around it. With nothing selected, stay on the
+            // item that has the focus, or start at the first.
+            if (list.IsKeyboardFocusWithin && !list.IsKeyboardFocused) return;
+            (list.ItemContainerGenerator.ContainerFromIndex(0) as UIElement ?? list).Focus();
             return;
         }
 

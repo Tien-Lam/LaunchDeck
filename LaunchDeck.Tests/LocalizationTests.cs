@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Globalization;
 using System.Resources;
+using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using LaunchDeck.Companion.Localization;
 using Xunit;
@@ -79,6 +80,35 @@ public class LocalizationTests
 
         static IEnumerable<string> Placeholders(string text) =>
             Regex.Matches(text, @"\{\d\}").Select(m => m.Value).Distinct().Order();
+    }
+
+    [Fact]
+    public void EveryStringTheXamlNames_Exists()
+    {
+        var keys = Directory.GetFiles(EditorFolder(), "*.xaml")
+            .SelectMany(file => Regex.Matches(File.ReadAllText(file), @"\{localization:Loc (\w+)").Select(m => m.Groups[1].Value))
+            .Distinct().ToList();
+
+        Assert.True(keys.Count > 40, $"Only {keys.Count} keys found.");
+        // A missing string is shown as its key.
+        var manager = new ResourceManager("LaunchDeck.Companion.Resources.Strings", typeof(Strings).Assembly);
+        Assert.All(keys, key => Assert.NotNull(manager.GetString(key, CultureInfo.InvariantCulture)));
+
+        static string EditorFolder([CallerFilePath] string thisFile = "") =>
+            Path.Combine(Path.GetDirectoryName(thisFile)!, "..", "LaunchDeck.Companion", "Editor");
+    }
+
+    [Theory]
+    [InlineData("en-US", "Ctrl+Left", "Ctrl+←")]
+    [InlineData("de-DE", "Ctrl+Z", "Strg+Z")]
+    [InlineData("fr-FR", "Delete", "Suppr")]
+    [InlineData("ja-JP", "F2", "F2")]
+    public void Shortcuts_AreNamedAsOnTheKeyboard(string cultureName, string keys, string expected)
+    {
+        using var culture = new CultureScope(cultureName);
+
+        Assert.Equal(expected, new ShortcutExtension(keys).ProvideValue(null!));
+        Assert.Equal($"{Strings.Get("Undo")} ({expected})", new LocExtension("Undo") { Shortcut = keys }.ProvideValue(null!));
     }
 
     private sealed class CultureScope : IDisposable

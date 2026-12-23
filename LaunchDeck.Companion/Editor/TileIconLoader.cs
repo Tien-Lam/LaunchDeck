@@ -82,7 +82,7 @@ internal sealed class TileIconLoader
         }
         catch (Exception ex)
         {
-            Log.Write($"TileIconLoader: {ex.Message}");
+            Log.Write($"TileIconLoader: could not load a {request.Type} icon — {Log.Describe(ex)}");
             if (!cancellation.IsCancellationRequested)
                 tile.Icon = null;
         }

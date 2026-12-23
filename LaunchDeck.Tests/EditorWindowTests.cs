@@ -1,4 +1,8 @@
+using System.Diagnostics;
+using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
@@ -7,6 +11,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using LaunchDeck.Companion.Editor;
+using LaunchDeck.Companion.Localization;
 
 namespace LaunchDeck.Tests;
 
@@ -201,6 +206,271 @@ public sealed class EditorWindowTests : IDisposable
 
         Assert.True(Container(window, "PageList", vm.SelectedPage!).IsSelected);
         Assert.Equal(add ? 1 : 0, FindAll<TextBox>((ListBox)window.FindName("PageList")).Count(b => b.IsVisible));
+    });
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void EveryControl_HasANameForScreenReaders(bool tileSelected) => WithWindow((window, vm) =>
+    {
+        if (tileSelected) vm.SelectedTile = vm.Tiles[0];
+        vm.RenameCommand.Execute(null);
+        if (tileSelected) vm.SetExePath(vm.Tiles[0], "Suggested.exe");
+        Pump();
+
+        AssertNamed(window, c => c.IsVisible, tileSelected ? 22 : 20);
+    });
+
+    [Fact]
+    public void TheAppPicker_HasNamesForScreenReaders() => WpfThread.Run(() =>
+    {
+        // Not shown, because it would list the apps on this computer.
+        var picker = new StoreAppPickerWindow();
+        ((ListView)picker.FindName("AppList")).Items.Add(new PickerEntry("App", "Aumid", null));
+        var content = (FrameworkElement)picker.Content;
+        content.Measure(new Size(400, 500));
+        content.Arrange(new Rect(0, 0, 400, 500));
+        Pump();
+
+        AssertNamed(content, _ => true, 5);
+        picker.Close();
+    });
+
+    private static void AssertNamed(DependencyObject root, Func<Control, bool> include, int atLeast)
+    {
+        var controls = FindAll<Control>(root).Where(c =>
+            c is ButtonBase or TextBoxBase or RangeBase or Selector or ListBoxItem or Thumb or MenuItem &&
+            include(c) && c is not ScrollBar &&
+            // Parts of a named control, such as a slider's thumb, are not separate controls. Our own templates name theirs.
+            (c.TemplatedParent == null || c.Name is "RenameBox" or "ResizeHandle")).ToList();
+        Assert.True(controls.Count >= atLeast, $"Only {controls.Count} controls found.");
+        foreach (var control in controls)
+        {
+            var name = UIElementAutomationPeer.CreatePeerForElement(control).GetName();
+            // Without a name, an icon button falls back to its icon character and an item to its type name.
+            Assert.True(name.Any(char.IsLetterOrDigit) && !name.StartsWith("LaunchDeck."),
+                $"{control.GetType().Name} {control.Name} is named \"{name}\"");
+        }
+    }
+
+    [Fact]
+    public void TabOrder_FollowsThePanes() => WithWindow((window, vm) =>
+    {
+        vm.SelectedTile = vm.Tiles[0];
+        Pump();
+        ((UIElement)window.FindName("PageList")).Focus();
+
+        var visited = new List<string>();
+        for (var i = 0; i < 40; i++)
+        {
+            var focused = (UIElement)Keyboard.FocusedElement;
+            var name = UIElementAutomationPeer.CreatePeerForElement(focused).GetName();
+            var help = AutomationProperties.GetHelpText(focused);
+            // Name alone can't tell the two Browse buttons apart.
+            if (focused is Button && help.Length > 0) name += $" {help}";
+            if (visited.Contains(name)) break;
+            visited.Add(name);
+            focused.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
+        }
+
+        Assert.Equal(
+        [
+            "Pages", vm.Pages[0].AutomationName, "+ Add page", "+ Add item",
+            "Widget width", vm.Tiles[0].AutomationName,
+            "NAME", "1 × 1", "2 × 1", "2 × 2", "PATH", "Browse PATH", "ARGUMENTS", "CUSTOM ICON", "Browse CUSTOM ICON",
+            // "Move earlier" is off for the first tile, and undo and redo while there is nothing to undo.
+            "Move to page", "Move later", "Delete", "Save and Refresh"
+        ], visited);
+    });
+
+    /// <summary>Undo is outside the inspector, which looks after the focus on its own as well.</summary>
+    [Fact]
+    public void AButtonThatTurnsItselfOff_PassesTheFocusOn() => WithWindow((window, vm) =>
+    {
+        vm.SelectedTile = vm.Tiles[1];
+        vm.MoveEarlierCommand.Execute(null);
+        Pump();
+        var button = (Button)window.FindName("UndoButton");
+        button.Focus();
+        Assert.Same(button, Keyboard.FocusedElement);
+
+        vm.UndoCommand.Execute(null);
+        CommandManager.InvalidateRequerySuggested();
+        Pump();
+
+        Assert.False(button.IsEnabled);
+        Assert.Same(Container(window, "TileList", vm.SelectedTile), Keyboard.FocusedElement);
+    });
+
+    [Fact]
+    public void ATileReachedWithTab_RespondsToKeysAndEscapeDeselectsIt() => WithWindow((window, vm) =>
+    {
+        var container = Container(window, "TileList", vm.Tiles[1]);
+        container.Focus();
+        Assert.False(vm.HasSelection);
+
+        Press(container, Key.Left);
+        Assert.Same(vm.Tiles[1], vm.SelectedTile);
+        Pump();
+        Press(container, Key.Escape);
+        Pump();
+        Assert.False(vm.HasSelection);
+        Assert.Same(container, Keyboard.FocusedElement);
+
+        // Opening and closing the menu, saving and undo all return the focus this way.
+        ((ListBox)window.FindName("TileList")).ContextMenu!.RaiseEvent(new RoutedEventArgs(ContextMenu.ClosedEvent));
+        Pump();
+        Assert.Same(container, Keyboard.FocusedElement);
+
+        Press(container, Key.F2);
+        Assert.True(vm.Tiles[1].IsRenaming);
+        Assert.Same(vm.Tiles[1], vm.SelectedTile);
+        Press(container, Key.Escape);
+    });
+
+    [Fact]
+    public void TheMenuKey_SelectsATileThatOnlyHasTheFocus() => WithWindow((window, vm) =>
+    {
+        var container = Container(window, "TileList", vm.Tiles[1]);
+        container.Focus();
+        Assert.False(vm.HasSelection);
+
+        // WPF raises this before it shows the menu, but only WPF can create its arguments.
+        var opening = (RoutedEventArgs)Activator.CreateInstance(
+            typeof(ContextMenuEventArgs), BindingFlags.Instance | BindingFlags.NonPublic, null, [container, true], null)!;
+        container.RaiseEvent(opening);
+
+        Assert.Same(vm.Tiles[1], vm.SelectedTile);
+    });
+
+    [Fact]
+    public void UndoingAnItemAwayFromItsPageMenu_PassesTheFocusOn() => WithWindow((window, vm) =>
+    {
+        vm.AddExeCommand.Execute(null);
+        Pump();
+        var menu = FindAll<MenuItem>(window).Single(m => Equals(m.Header, Strings.Get("MoveToPage")));
+        menu.Focus();
+        Assert.Same(menu, Keyboard.FocusedElement);
+
+        var keys = new byte[256];
+        keys[KeyInterop.VirtualKeyFromKey(Key.LeftCtrl)] = 0x80;
+        SetKeyboardState(keys);
+        try
+        {
+            Press(menu, Key.Z);
+        }
+        finally
+        {
+            SetKeyboardState(new byte[256]);
+        }
+
+        Pump();
+        Assert.False(vm.HasSelection);
+        Assert.Same(Container(window, "PageList", vm.SelectedPage!), Keyboard.FocusedElement);
+    });
+
+    [DllImport("user32.dll")]
+    private static extern bool SetKeyboardState(byte[] keys);
+
+    private static void Press(UIElement target, Key key) => target.RaiseEvent(
+        new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(target)!, 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+
+    [Fact]
+    public void HidingTheFocusedField_PassesTheFocusOn() => WithWindow((window, vm) =>
+    {
+        vm.AddExeCommand.Execute(null);
+        Pump();
+        ((UIElement)window.FindName("NameField")).Focus();
+
+        vm.UndoCommand.Execute(null);
+        Pump();
+
+        Assert.False(vm.HasSelection);
+        Assert.Same(Container(window, "PageList", vm.SelectedPage!), Keyboard.FocusedElement);
+    });
+
+    [Fact]
+    public void DeletingAPage_FocusesTheNextOne() => WithWindow((window, vm) =>
+    {
+        vm.ConfirmAction = (_, _) => true;
+        ((UIElement)window.FindName("TileList")).Focus();
+
+        vm.DeletePageCommand.Execute(null);
+        Pump();
+
+        Assert.Same(Container(window, "PageList", vm.SelectedPage!), Keyboard.FocusedElement);
+    });
+
+    [Fact]
+    public void ADialog_StartsOnItsMainButtonAndCancelsOnTheLast() => WithWindow((window, _) =>
+        WithDialog(window, "Message", MessageBoxButton.YesNoCancel, dialog =>
+        {
+            var buttons = FindAll<Button>(dialog).Where(b => b.TemplatedParent == null).ToList();
+            Assert.Equal([true, false, false], buttons.Select(b => b.IsDefault));
+            Assert.Equal([false, false, true], buttons.Select(b => b.IsCancel));
+            Assert.Same(buttons[0], Keyboard.FocusedElement);
+            Assert.Equal(("Title", "Message"), (dialog.Title, AutomationProperties.GetHelpText(dialog)));
+        }));
+
+    [Theory]
+    [InlineData("{0}\n\nSave anyway?", MessageBoxButton.YesNo)]
+    [InlineData("It could not be read.\n\n{0}", MessageBoxButton.OK)]
+    [InlineData("{0}", MessageBoxButton.YesNo)]
+    public void ALongDialog_FitsAndScrollsWithTheKeys(string format, MessageBoxButton buttons) => WithWindow((window, _) =>
+        WithDialog(window, string.Format(format, string.Join("\n", Enumerable.Repeat("Problem", 100))), buttons, dialog =>
+        {
+            Assert.InRange(dialog.ActualHeight, 0, 500);
+            var button = FindAll<Button>(dialog).First(b => b.IsDefault);
+            Assert.InRange(button.TranslatePoint(new Point(), dialog).Y, 0, dialog.ActualHeight - button.ActualHeight);
+            if (format.EndsWith("Save anyway?"))
+            {
+                var question = FindAll<TextBlock>(dialog).Single(t => t.Text == "Save anyway?");
+                Assert.InRange(question.TranslatePoint(new Point(), dialog).Y, 0, dialog.ActualHeight - question.ActualHeight);
+            }
+
+            var details = (ScrollViewer)dialog.FindName("Details");
+            Press((UIElement)Keyboard.FocusedElement, Key.End);
+            details.UpdateLayout();
+            Assert.True(details.VerticalOffset > 0);
+            Assert.Equal(details.ScrollableHeight, details.VerticalOffset);
+        }));
+
+    private static void WithDialog(Window owner, string message, MessageBoxButton buttons, Action<Window> test)
+    {
+        // Runs while the dialog waits for an answer.
+        owner.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
+        {
+            var dialog = owner.OwnedWindows[0];
+            try
+            {
+                test(dialog!);
+            }
+            finally
+            {
+                dialog!.Close();
+            }
+        });
+        Assert.Equal(MessageBoxResult.None, MessageDialog.Show(owner, message, "Title", buttons));
+    }
+
+    [Fact]
+    public void AFullPage_IsDrawnAgainWithinTheBudget() => WithWindow((window, vm) =>
+    {
+        while (vm.Tiles.Count < 100)
+            vm.AddExeCommand.Execute(null);
+        Pump();
+
+        var best = TimeSpan.MaxValue;
+        for (var i = 0; i < 5; i++)
+        {
+            var started = Stopwatch.GetTimestamp();
+            vm.CellSize = 90 + i;
+            Pump();
+            // The best run, so that a busy build machine doesn't fail the test.
+            best = TimeSpan.FromTicks(Math.Min(best.Ticks, Stopwatch.GetElapsedTime(started).Ticks));
+        }
+
+        Assert.True(best < TimeSpan.FromMilliseconds(250), $"Took {best.TotalMilliseconds:0} ms");
     });
 
     [Fact]

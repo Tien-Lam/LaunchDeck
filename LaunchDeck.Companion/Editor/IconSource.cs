@@ -107,7 +107,7 @@ internal static class IconSource
         catch (Exception ex)
         {
             // Codecs report damaged files with many exception types. The badge is shown instead.
-            Log.Write($"IconSource: could not decode icon — {ex.Message}");
+            Log.Write($"IconSource: could not decode icon — {Log.Describe(ex)}");
             return null;
         }
     }

@@ -28,6 +28,16 @@ internal static class Log
 
     internal static string Path => LogPath;
 
+    /// <summary>
+    /// The error's types and codes, from the outside in. Leaves out the messages, which often contain
+    /// file paths and with them the user's name. The user sees the full message where it matters.
+    /// </summary>
+    internal static string Describe(Exception ex)
+    {
+        var text = $"{ex.GetType().Name} (0x{ex.HResult:X8})";
+        return ex.InnerException == null ? text : $"{text} <- {Describe(ex.InnerException)}";
+    }
+
     internal static void Write(string message)
     {
         lock (Lock)

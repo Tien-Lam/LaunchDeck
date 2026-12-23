@@ -96,4 +96,11 @@
   <data name="MaxColumnsLabel" xml:space="preserve"><value>Máximo de colunas</value></data>
   <data name="CellSizeLabel" xml:space="preserve"><value>Tamanho dos blocos</value></data>
   <data name="GapLabel" xml:space="preserve"><value>Espaço entre blocos</value></data>
+  <data name="KeyCtrl" xml:space="preserve"><value>Ctrl</value></data>
+  <data name="KeyDelete" xml:space="preserve"><value>Del</value></data>
+  <data name="SizeHelp" xml:space="preserve"><value>Colunas × linhas. Shift com as teclas de seta altera o tamanho do bloco selecionado em uma célula.</value></data>
+  <data name="SearchApps" xml:space="preserve"><value>Pesquisar aplicativos</value></data>
+  <data name="AppsUnavailable" xml:space="preserve"><value>Não foi possível listar os aplicativos instalados.</value></data>
+  <data name="PageListWidth" xml:space="preserve"><value>Largura da lista de páginas</value></data>
+  <data name="SettingsWidth" xml:space="preserve"><value>Largura do painel de configurações</value></data>
 </root>

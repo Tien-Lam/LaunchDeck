@@ -19,7 +19,7 @@
   <data name="FocusLaunchedApps" xml:space="preserve"><value>Фокусувати запущені програми</value></data>
   <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>Переміщує запущені програми, URL-адреси та Store-програми на передній план, коли Windows виявляє вікно.</value></data>
   <data name="ImageFilter" xml:space="preserve"><value>Зображення (*.png;*.ico;*.jpg;*.bmp)|*.png;*.ico;*.jpg;*.bmp</value></data>
-  <data name="ItemCountMany" xml:space="preserve"><value>{0} елементів</value></data>
+  <data name="ItemCountMany" xml:space="preserve"><value>елементів: {0}</value></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} елемент</value></data>
   <data name="LoadingInstalledApps" xml:space="preserve"><value>Завантаження встановлених програм...</value></data>
   <data name="NameLabel" xml:space="preserve"><value>Назва</value></data>
@@ -96,4 +96,11 @@
   <data name="MaxColumnsLabel" xml:space="preserve"><value>Максимум стовпців</value></data>
   <data name="CellSizeLabel" xml:space="preserve"><value>Розмір плитки</value></data>
   <data name="GapLabel" xml:space="preserve"><value>Відстань між плитками</value></data>
+  <data name="KeyCtrl" xml:space="preserve"><value>Ctrl</value></data>
+  <data name="KeyDelete" xml:space="preserve"><value>Del</value></data>
+  <data name="SizeHelp" xml:space="preserve"><value>Стовпці × рядки. Shift і клавіші зі стрілками змінюють розмір вибраної плитки на одну клітинку.</value></data>
+  <data name="SearchApps" xml:space="preserve"><value>Пошук програм</value></data>
+  <data name="AppsUnavailable" xml:space="preserve"><value>Не вдалося отримати список установлених програм.</value></data>
+  <data name="PageListWidth" xml:space="preserve"><value>Ширина списку сторінок</value></data>
+  <data name="SettingsWidth" xml:space="preserve"><value>Ширина панелі налаштувань</value></data>
 </root>

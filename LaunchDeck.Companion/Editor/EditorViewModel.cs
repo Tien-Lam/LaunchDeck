@@ -87,6 +87,9 @@ public class EditorViewModel : ObservableObject
     /// <summary>Raised when the selected tile was added or moved and may be out of view.</summary>
     internal event Action? SelectionMoved;
 
+    /// <summary>Raised when the current page was deleted and another one is shown.</summary>
+    internal event Action? PageDeleted;
+
     public ICommand SaveCommand { get; }
     public ICommand AddExeCommand { get; }
     public ICommand AddUrlCommand { get; }
@@ -226,8 +229,9 @@ public class EditorViewModel : ObservableObject
     /// <summary>Tells the user when the existing config was unreadable, before they save over it.</summary>
     public void ShowLoadError()
     {
-        if (_model.LoadError != null)
-            ShowErrorAction?.Invoke(Strings.Format("LoadFailedMessage", _model.LoadError), Strings.Get("LoadFailedTitle"));
+        if (_model.LoadError == null) return;
+        Log.Write("Editor: the config is not valid and was not loaded");
+        ShowErrorAction?.Invoke(Strings.Format("LoadFailedMessage", _model.LoadError), Strings.Get("LoadFailedTitle"));
     }
 
     /// <summary>Fills in the app chosen in the Store picker.</summary>
@@ -378,14 +382,17 @@ public class EditorViewModel : ObservableObject
         OnPropertyChanged(nameof(PreviewHeight));
     }
 
-    /// <summary>What a keyboard shortcut does while a tile has focus, or null if it isn't one.</summary>
-    internal Action? GetTileShortcut(Key key, ModifierKeys modifiers)
+    /// <summary>
+    /// What a key does while a tile has focus, or null if the list should handle it. Tab moves the focus to
+    /// a tile without selecting it, so that the page's settings stay reachable. The first key that needs a
+    /// selected tile then selects the focused one.
+    /// </summary>
+    internal Action? GetTileShortcut(TileViewModel focused, Key key, ModifierKeys modifiers)
     {
-        if (SelectedTile is not { } tile) return null;
-        var size = tile.Size;
-        return (modifiers, key) switch
+        var size = focused.Size;
+        Action? action = (modifiers, key) switch
         {
-            (ModifierKeys.None, Key.F2) => tile.BeginRename,
+            (ModifierKeys.None, Key.F2) => focused.BeginRename,
             (ModifierKeys.None, Key.Delete) => DeleteSelected,
             (ModifierKeys.Control, Key.Left or Key.Up) => () => MoveSelected(-1),
             (ModifierKeys.Control, Key.Right or Key.Down) => () => MoveSelected(1),
@@ -393,7 +400,14 @@ public class EditorViewModel : ObservableObject
             (ModifierKeys.Shift, Key.Right) => () => ResizeSelected(size with { Columns = size.Columns + 1 }),
             (ModifierKeys.Shift, Key.Up) => () => ResizeSelected(size with { Rows = size.Rows - 1 }),
             (ModifierKeys.Shift, Key.Down) => () => ResizeSelected(size with { Rows = size.Rows + 1 }),
+            (ModifierKeys.None, Key.Left or Key.Right or Key.Up or Key.Down) when SelectedTile == null => () => { },
             _ => null
+        };
+        if (action == null) return null;
+        return () =>
+        {
+            SelectedTile = focused;
+            action();
         };
     }
 
@@ -465,7 +479,9 @@ public class EditorViewModel : ObservableObject
                 message += "\n\n" + Strings.Format("DeletePageNewDefault", replacement.Name);
             if (ConfirmAction?.Invoke(message, Strings.Get("DeletePageTitle")) != true) return;
         }
-        RefreshIf(_model.RemovePage(page.Id));
+        _model.RemovePage(page.Id);
+        Refresh();
+        PageDeleted?.Invoke();
     }
 
     private void MovePage(int direction) => RefreshIf(_model.MovePage(_model.CurrentPage.Id, direction));

@@ -96,4 +96,11 @@
   <data name="MaxColumnsLabel" xml:space="preserve"><value>MOST COLUMNS</value></data>
   <data name="CellSizeLabel" xml:space="preserve"><value>TILE SIZE</value></data>
   <data name="GapLabel" xml:space="preserve"><value>SPACE BETWEEN TILES</value></data>
+  <data name="KeyCtrl" xml:space="preserve"><value>Ctrl</value></data>
+  <data name="KeyDelete" xml:space="preserve"><value>Del</value></data>
+  <data name="SizeHelp" xml:space="preserve"><value>Columns × rows. Shift with the arrow keys changes the selected tile's size by one cell.</value></data>
+  <data name="SearchApps" xml:space="preserve"><value>Search apps</value></data>
+  <data name="AppsUnavailable" xml:space="preserve"><value>Could not list the installed apps.</value></data>
+  <data name="PageListWidth" xml:space="preserve"><value>Page list width</value></data>
+  <data name="SettingsWidth" xml:space="preserve"><value>Settings pane width</value></data>
 </root>

@@ -226,7 +226,8 @@
                         </Border>
                         <Thumb x:Name="ResizeHandle" Width="16" Height="16" Margin="0,0,-6,-6"
                                HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="SizeNWSE"
-                               ToolTip="{localization:Loc ResizeHandle}" Visibility="Collapsed">
+                               ToolTip="{localization:Loc ResizeHandle}"
+                               AutomationProperties.Name="{localization:Loc ResizeHandle}" Visibility="Collapsed">
                             <Thumb.Template>
                                 <ControlTemplate TargetType="Thumb">
                                     <Border Background="Transparent">

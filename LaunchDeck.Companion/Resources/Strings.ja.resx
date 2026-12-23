@@ -96,4 +96,11 @@
   <data name="MaxColumnsLabel" xml:space="preserve"><value>最大列数</value></data>
   <data name="CellSizeLabel" xml:space="preserve"><value>タイルのサイズ</value></data>
   <data name="GapLabel" xml:space="preserve"><value>タイルの間隔</value></data>
+  <data name="KeyCtrl" xml:space="preserve"><value>Ctrl</value></data>
+  <data name="KeyDelete" xml:space="preserve"><value>Del</value></data>
+  <data name="SizeHelp" xml:space="preserve"><value>列 × 行。Shift キーを押しながら方向キーを押すと、選択したタイルのサイズが 1 マスずつ変わります。</value></data>
+  <data name="SearchApps" xml:space="preserve"><value>アプリを検索</value></data>
+  <data name="AppsUnavailable" xml:space="preserve"><value>インストール済みアプリを一覧表示できませんでした。</value></data>
+  <data name="PageListWidth" xml:space="preserve"><value>ページ一覧の幅</value></data>
+  <data name="SettingsWidth" xml:space="preserve"><value>設定ペインの幅</value></data>
 </root>

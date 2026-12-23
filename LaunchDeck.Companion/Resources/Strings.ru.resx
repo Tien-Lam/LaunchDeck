@@ -19,7 +19,7 @@
   <data name="FocusLaunchedApps" xml:space="preserve"><value>Фокусировать запущенные приложения</value></data>
   <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>Переносит запущенные приложения, URL и приложения Store на передний план, когда Windows обнаруживает окно.</value></data>
   <data name="ImageFilter" xml:space="preserve"><value>Изображения (*.png;*.ico;*.jpg;*.bmp)|*.png;*.ico;*.jpg;*.bmp</value></data>
-  <data name="ItemCountMany" xml:space="preserve"><value>{0} элементов</value></data>
+  <data name="ItemCountMany" xml:space="preserve"><value>элементов: {0}</value></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} элемент</value></data>
   <data name="LoadingInstalledApps" xml:space="preserve"><value>Загрузка установленных приложений...</value></data>
   <data name="NameLabel" xml:space="preserve"><value>Имя</value></data>
@@ -96,4 +96,11 @@
   <data name="MaxColumnsLabel" xml:space="preserve"><value>Максимум столбцов</value></data>
   <data name="CellSizeLabel" xml:space="preserve"><value>Размер плитки</value></data>
   <data name="GapLabel" xml:space="preserve"><value>Расстояние между плитками</value></data>
+  <data name="KeyCtrl" xml:space="preserve"><value>Ctrl</value></data>
+  <data name="KeyDelete" xml:space="preserve"><value>Del</value></data>
+  <data name="SizeHelp" xml:space="preserve"><value>Столбцы × строки. Shift и клавиши со стрелками изменяют размер выбранной плитки на одну ячейку.</value></data>
+  <data name="SearchApps" xml:space="preserve"><value>Поиск приложений</value></data>
+  <data name="AppsUnavailable" xml:space="preserve"><value>Не удалось получить список установленных приложений.</value></data>
+  <data name="PageListWidth" xml:space="preserve"><value>Ширина списка страниц</value></data>
+  <data name="SettingsWidth" xml:space="preserve"><value>Ширина панели настроек</value></data>
 </root>
