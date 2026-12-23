@@ -23,6 +23,8 @@ public sealed partial class LaunchDeckWidget : Page
 {
     private bool _eventsSubscribed;
     private bool _released;
+    private bool _hidden;
+    private ToolTip? _lastToolTip;
     private XboxGameBarWidget? _subscribedWidget;
     private readonly object _ensureCompanionLock = new();
     private Task? _ensureCompanionTask;
@@ -45,7 +47,7 @@ public sealed partial class LaunchDeckWidget : Page
         LoadingState.Text = Localization.Get("LoadingText");
         EmptyStateTitle.Text = Localization.Get("EmptyNoAppsTitle");
         EmptyStateMessage.Text = Localization.Get("EmptyNoAppsMessage");
-        ToolTipService.SetToolTip(EditButton, Localization.Get("EditConfigurationToolTip"));
+        SetToolTip(EditButton, Localization.Get("EditConfigurationToolTip"));
         AutomationProperties.SetName(EditButton, Localization.Get("EditConfigurationToolTip"));
         AutomationProperties.SetName(IconProgress, Localization.Get("LoadingText"));
     }
@@ -106,6 +108,8 @@ public sealed partial class LaunchDeckWidget : Page
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
         _released = false;
+        // Before the first load, which can take a while, so that hiding the widget closes a tooltip.
+        SubscribeVisibleChanged();
 
         try
         {
@@ -129,8 +133,26 @@ public sealed partial class LaunchDeckWidget : Page
     internal void ReleaseForWidgetLifecycle()
     {
         _released = true;
+        // Showing the widget again is not reported after this.
+        _hidden = false;
         _state.CancelWork();
         UnsubscribeLifecycleEvents();
+    }
+
+    private void SubscribeVisibleChanged()
+    {
+        if (_subscribedWidget != null || App.Widget == null)
+            return;
+
+        try
+        {
+            App.Widget.VisibleChanged += OnWidgetVisibleChanged;
+            _subscribedWidget = App.Widget;
+        }
+        catch (Exception ex)
+        {
+            LogWidgetException("SubscribeVisibleChanged", ex);
+        }
     }
 
     private void SubscribeLifecycleEvents()
@@ -142,38 +164,25 @@ public sealed partial class LaunchDeckWidget : Page
         CompanionClient.ConfigUpdated += OnConfigUpdated;
         CompanionClient.CompanionConnected += OnCompanionConnected;
 
-        var widget = App.Widget;
+        var widget = _subscribedWidget;
         if (widget == null)
             return;
 
-        _subscribedWidget = widget;
+        // Honor Game Bar opacity setting for compact/pinned mode
         try
         {
-            widget.VisibleChanged += OnWidgetVisibleChanged;
-
-            // Honor Game Bar opacity setting for compact/pinned mode
-            try
-            {
-                ApplyBackgroundOpacity(widget.RequestedOpacity / 100.0);
-                widget.RequestedOpacityChanged += OnWidgetRequestedOpacityChanged;
-            }
-            catch (Exception ex)
-            {
-                // RequestedOpacity may not be available in all Game Bar versions.
-                LogWidgetException("SubscribeLifecycleEvents opacity", ex);
-            }
+            ApplyBackgroundOpacity(widget.RequestedOpacity / 100.0);
+            widget.RequestedOpacityChanged += OnWidgetRequestedOpacityChanged;
         }
         catch (Exception ex)
         {
-            LogWidgetException("SubscribeLifecycleEvents", ex);
+            // RequestedOpacity may not be available in all Game Bar versions.
+            LogWidgetException("SubscribeLifecycleEvents opacity", ex);
         }
     }
 
     private void UnsubscribeLifecycleEvents()
     {
-        if (!_eventsSubscribed)
-            return;
-
         _eventsSubscribed = false;
         CompanionClient.ConfigUpdated -= OnConfigUpdated;
         CompanionClient.CompanionConnected -= OnCompanionConnected;
@@ -202,10 +211,13 @@ public sealed partial class LaunchDeckWidget : Page
 
     private async void OnWidgetVisibleChanged(XboxGameBarWidget sender, object args)
     {
+        bool visible;
         try
         {
-            if (_released || !sender.Visible)
+            if (_released)
                 return;
+
+            visible = sender.Visible;
         }
         catch (Exception ex)
         {
@@ -213,7 +225,43 @@ public sealed partial class LaunchDeckWidget : Page
             return;
         }
 
-        await RunOnWidgetDispatcherAsync("VisibleChanged", () => LoadConfigAsync());
+        await RunOnWidgetDispatcherAsync("VisibleChanged", () =>
+        {
+            _hidden = !visible;
+            if (_hidden)
+                CloseToolTip();
+
+            // Until the other events are subscribed, the first load is still running or has failed.
+            return visible && _eventsSubscribed ? LoadConfigAsync() : Task.CompletedTask;
+        });
+    }
+
+    private void SetToolTip(DependencyObject owner, string text)
+    {
+        var toolTip = new ToolTip { Content = text };
+        toolTip.Opened += OnToolTipOpened;
+        ToolTipService.SetToolTip(owner, toolTip);
+    }
+
+    private void OnToolTipOpened(object sender, RoutedEventArgs e)
+    {
+        _lastToolTip = (ToolTip)sender;
+        // Its delay can end just after the widget was hidden.
+        if (_hidden)
+            CloseToolTip();
+    }
+
+    // A tooltip has its own window, which Game Bar leaves on the desktop when it hides the widget.
+    private void CloseToolTip()
+    {
+        if (_lastToolTip == null)
+            return;
+
+        _lastToolTip.IsOpen = false;
+        // The tooltip closes its popup after a fade, which may not run while the widget is hidden.
+        if (_lastToolTip.Parent is Popup popup)
+            popup.IsOpen = false;
+        _lastToolTip = null;
     }
 
     private async void OnWidgetRequestedOpacityChanged(XboxGameBarWidget sender, object args)
@@ -355,7 +403,7 @@ public sealed partial class LaunchDeckWidget : Page
             };
             // Long names are trimmed on the tab.
             AutomationProperties.SetName(tab, page.Name);
-            ToolTipService.SetToolTip(tab, page.Name);
+            SetToolTip(tab, page.Name);
             tab.Click += OnPageTabClick;
             tab.Loaded += OnPageTabLoaded;
             _pageTabs.Add(page.Id, tab);
@@ -687,93 +735,45 @@ public sealed partial class LaunchDeckWidget : Page
         var focusLaunchedApps = _state.Config?.FocusLaunchedApps ?? true;
 
         _launchGeneration++;
-        bool success;
-        bool dismissAfterCompanionLaunch = false;
-        var widget = App.Widget;
         var launchId = Guid.NewGuid().ToString("N");
-        var focusDelayMs = focusLaunchedApps ? FocusAfterCompanionLaunchDelayMs : 0;
         CompanionClient.RemoteLog($"widget-launch[{launchId}]: click type={item.Type} path={item.Path} argsPresent={!string.IsNullOrWhiteSpace(item.Args)} focusSetting={focusLaunchedApps}");
 
-        if (item.Type == "url" || item.Type == "store")
-        {
-            if ((item.Type == "url" || item.Type == "store") && focusLaunchedApps)
-            {
-                success = await CompanionClient.LaunchAsync(
-                    item.Type,
-                    item.Path,
-                    item.Args,
-                    focusLaunchedApp: true,
-                    launchId: launchId,
-                    focusDelayMs: FocusAfterCompanionLaunchDelayMs);
-                dismissAfterCompanionLaunch = success;
-            }
-            else
-            {
-                // Use Game Bar's built-in launcher so Game Bar owns overlay dismissal.
-                try
-                {
-                    CompanionClient.RemoteLog($"widget-launch[{launchId}]: using LaunchUriAsync");
-                    success = widget != null
-                        ? await widget.LaunchUriAsync(new Uri(item.Path))
-                        : await CompanionClient.LaunchAsync(item.Type, item.Path, item.Args, focusLaunchedApps, launchId, focusDelayMs);
-                    dismissAfterCompanionLaunch = widget == null && success;
-                }
-                catch
-                {
-                    CompanionClient.RemoteLog($"widget-launch[{launchId}]: LaunchUriAsync failed; falling back to companion");
-                    success = await CompanionClient.LaunchAsync(item.Type, item.Path, item.Args, focusLaunchedApps, launchId, focusDelayMs);
-                    dismissAfterCompanionLaunch = success;
-                }
-            }
-        }
-        else if (item.Type == "exe")
-        {
-            if (focusLaunchedApps)
-            {
-                success = await CompanionClient.LaunchAsync(
-                    item.Type,
-                    item.Path,
-                    item.Args,
-                    focusLaunchedApp: true,
-                    launchId: launchId,
-                    focusDelayMs: FocusAfterCompanionLaunchDelayMs);
-                dismissAfterCompanionLaunch = success;
-            }
-            // Try LaunchUriAsync with file: URI so Game Bar owns overlay dismissal.
-            // Falls back to companion Process.Start if it fails (e.g. exe with args)
-            else if (widget != null && string.IsNullOrEmpty(item.Args))
-            {
-                try
-                {
-                    CompanionClient.RemoteLog($"widget-launch[{launchId}]: using LaunchUriAsync");
-                    var fileUri = new Uri(item.Path);
-                    success = await widget.LaunchUriAsync(fileUri);
-                }
-                catch
-                {
-                    CompanionClient.RemoteLog($"widget-launch[{launchId}]: LaunchUriAsync failed; falling back to companion");
-                    success = await CompanionClient.LaunchAsync(item.Type, item.Path, item.Args, focusLaunchedApps, launchId, focusDelayMs);
-                    dismissAfterCompanionLaunch = success;
-                }
-            }
-            else
-            {
-                success = await CompanionClient.LaunchAsync(item.Type, item.Path, item.Args, focusLaunchedApps, launchId, focusDelayMs);
-                dismissAfterCompanionLaunch = success;
-            }
-        }
-        else
-        {
-            success = await CompanionClient.LaunchAsync(item.Type, item.Path, item.Args, focusLaunchedApps, launchId, focusDelayMs);
-            dismissAfterCompanionLaunch = success;
-        }
+        // Game Bar closes itself after its own launches, but not after the companion's.
+        var launchedByGameBar = LaunchRoute.PrefersGameBar(item.Type, item.Args, focusLaunchedApps)
+            && await TryLaunchWithGameBarAsync(item.Path, launchId);
+        var success = launchedByGameBar || await CompanionClient.LaunchAsync(
+            item.Type,
+            item.Path,
+            item.Args,
+            focusLaunchedApps,
+            launchId,
+            focusDelayMs: focusLaunchedApps ? FocusAfterCompanionLaunchDelayMs : 0);
 
         // Go through the resting state so that repeating the same result plays again.
         VisualStateManager.GoToState(tile, "NoLaunchFeedback", false);
         VisualStateManager.GoToState(tile, success ? "LaunchSucceeded" : "LaunchFailed", false);
 
-        if (dismissAfterCompanionLaunch)
+        if (success && !launchedByGameBar)
             await TryMinimizeAfterCompanionLaunchAsync(launchId);
+    }
+
+    private static async Task<bool> TryLaunchWithGameBarAsync(string path, string launchId)
+    {
+        var widget = App.Widget;
+        if (widget == null)
+            return false;
+
+        try
+        {
+            var launched = await widget.LaunchUriAsync(new Uri(path));
+            CompanionClient.RemoteLog($"widget-launch[{launchId}]: LaunchUriAsync returned {launched}");
+            return launched;
+        }
+        catch (Exception ex)
+        {
+            CompanionClient.RemoteLog($"widget-launch[{launchId}]: LaunchUriAsync failed {ex.GetType().Name}: {ex.Message}");
+            return false;
+        }
     }
 
     private static async Task TryMinimizeAfterCompanionLaunchAsync(string launchId)

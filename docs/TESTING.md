@@ -177,6 +177,12 @@ Tests the icon and label arrangement for each tile size, and that both fit every
 
 Source under test: `LaunchDeck.Shared/TileMetrics.cs`
 
+### LaunchRouteTests
+
+Tests which items go to Game Bar and which go to the companion, with `focusLaunchedApps` on and off.
+
+Source under test: `LaunchDeck.Shared/LaunchRoute.cs`
+
 ### LaunchHandlerTests (11 tests)
 
 Tests the companion process launch logic (`LaunchDeck.Companion.LaunchHandler`) -- `BuildProcessStartInfo` static method and `Launch` failure path.
@@ -508,8 +514,9 @@ environment, checklist results, and linked defects on that GitHub issue.
 - **Tile sizes and resizing:** Configure 1x1, 2x1 and 2x2 items. Resize the widget between 300 and 600 pixels wide and verify that tiles reflow without clipping, icons stay loaded, and the edit button never covers a tile.
 - **Pages:** Configure several pages, including an empty one and one with a long name. Verify that the tabs switch pages at 300 pixels wide, that hiding and showing the widget keeps the page, and that closing and reopening it returns to the default page.
 - **Keyboard and controller:** Using only arrow keys, then only a controller, verify that every tile, page tab and the edit button can be reached and activated, and that Up from a tab returns to the last focused tile.
+- **Tooltips:** Point at the edit button until its tooltip shows, then press Win+G. Verify the tooltip disappears with the widget and shows again after you reopen Game Bar. Repeat with a page tab that has a long name.
 - **EXE launch:** Click an EXE-type item. Verify the application starts.
-- **Focus behavior:** With the default `Focus launched apps` setting on, launch EXE, URL, and Store items from an active game. Verify EXE launches are foregrounded when Windows exposes a process/window, and verify Store apps still dismiss Game Bar consistently. Turn the setting off, save, then launch an EXE item again and verify LaunchDeck does not pull focus back after the target starts.
+- **Focus behavior:** With the default `Focus launched apps` setting on, launch EXE, URL, and Store items from an active game. Verify EXE launches are foregrounded when Windows exposes a process/window, and verify Store apps still dismiss Game Bar consistently. Turn the setting off, save, then launch an EXE, a URL and a Store item again. Verify each one opens once, and that LaunchDeck does not pull focus back after the target starts.
 - **URL launch:** Click a URL-type item. Verify the browser opens to the correct URL.
 - **Store app launch:** Click a store-type item. Verify the store app launches.
 - **Editor comes to the front:** With another program in front, open Game Bar and click the gear button. Verify the editor appears in front of that program. Repeat with the editor already open behind it, and with a maximized editor, which must stay maximized.

@@ -92,7 +92,7 @@ Property names match in any casing. Every field is optional except a page's `nam
 | Field               | Type    | Default | Description |
 |---------------------|---------|---------|-------------|
 | `schemaVersion`     | integer | `1`     | Format version. Saving always writes `2`. Versions above 2 are rejected. |
-| `focusLaunchedApps` | boolean | `true`  | When enabled, EXE launches use the companion path and call foreground focus APIs after `Process.Start` when a process/window can be identified. Set to `false` to leave foreground ownership to Windows, Game Bar, and the launched app. |
+| `focusLaunchedApps` | boolean | `true`  | When enabled, the companion launches every item and brings the app to the front when it can identify its window. Set to `false` to leave foreground ownership to Windows, Game Bar, and the launched app. |
 | `defaultPageId`     | string  | first page | ID of the page shown first. |
 | `layout`            | object  | see below | Grid settings shared by every page. |
 | `pages`             | array   | one empty Home page | Pages in display order. |

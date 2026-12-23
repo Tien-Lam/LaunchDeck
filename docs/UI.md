@@ -168,12 +168,11 @@ The states animate the opacity of layers inside each tile rather than a brush, b
 
 On `Click`, the widget launches the target app and dismisses the Game Bar overlay:
 
-1. **URL and Store items** use `XboxGameBarWidget.LaunchUriAsync(uri)` so Game Bar owns overlay dismissal.
-2. **EXE items without arguments** also use `LaunchUriAsync` with the file path as a URI (guarded by `widget != null`).
-3. `focusLaunchedApps` defaults to enabled. When enabled, EXE items use the companion `launch` IPC action so the companion can foreground the launched process when possible. The widget sends a launch correlation id and a short focus delay so Game Bar can finish dismissing the overlay before the companion calls foreground APIs. URL and Store items continue to prefer `LaunchUriAsync` because Game Bar handles activation, focus, and overlay dismissal for them.
-4. **EXE items with arguments**, or when the widget reference is null, or if `LaunchUriAsync` fails, fall back to the companion process via the `launch` IPC action. The companion starts the target with `Process.Start`.
-5. Successful companion launches minimize the widget when it is not pinned, matching the dismiss behavior users expect from launch actions without removing the widget from Game Bar.
-6. When the widget is pinned, no overlay dismissal occurs — the widget stays visible.
+1. With `focusLaunchedApps` on, which is the default, the companion launches every item through the `launch` IPC action and then brings the app to the front when it can identify its window. The widget sends a correlation ID and a short focus delay, so Game Bar can finish closing first.
+2. With `focusLaunchedApps` off, URL items and EXE items without arguments go to `XboxGameBarWidget.LaunchUriAsync`, so Game Bar closes itself. `LaunchRoute.PrefersGameBar` makes this choice.
+3. The companion launches Store items and EXE items with arguments in both cases, because Game Bar cannot. It also launches an item when `LaunchUriAsync` returns `false` or throws, or when there is no widget object. The log has the result of `LaunchUriAsync`.
+4. After a successful companion launch, the widget is minimized when it is not pinned.
+5. When the widget is pinned, no overlay dismissal occurs — the widget stays visible.
 
 ### Click Feedback
 
@@ -464,9 +463,9 @@ After initial load, the widget re-invokes `LoadConfigAsync()` on three events:
 
 - **`CompanionClient.ConfigUpdated`** — fired when the companion notifies that config was saved (e.g., after the editor closes).
 - **`CompanionClient.CompanionConnected`** — fired when a new App Service connection is established (see `OnBackgroundActivated`), ensuring config is loaded even if the companion restarted.
-- **`widget.VisibleChanged`** — fired when the Game Bar overlay becomes visible. Only reloads if `Visible` is true. Catches saves that were missed while the widget was suspended.
+- **`widget.VisibleChanged`** — fired when the Game Bar overlay is shown or hidden. Only reloads when it is shown. Catches saves that were missed while the widget was suspended. When the widget is hidden instead, it closes any open tooltip, because Game Bar would leave it on the desktop.
 
-These subscriptions are registered once in `OnLoaded` (guarded by `_eventsSubscribed`).
+These subscriptions are registered once in `OnLoaded` (guarded by `_eventsSubscribed`). `VisibleChanged` is registered before the first load, so tooltips also close while it runs, but it only reloads once the others are registered.
 
 ### OnSuspending
 
@@ -518,6 +517,7 @@ In `LoadIconsAsync()`, icons are resolved per item in priority order:
 | `LaunchDeck.Widget\App.xaml.cs`                | Activation, App Service, lifecycle       |
 | `LaunchDeck.Shared\WidgetState.cs`            | What the widget shows: status, page, layout, focus |
 | `LaunchDeck.Shared\FocusNavigator.cs`         | Arrow-key and controller navigation, focus after a redraw |
+| `LaunchDeck.Shared\LaunchRoute.cs`            | Whether Game Bar or the companion launches an item |
 | `LaunchDeck.Shared\WidgetDiagnostics.cs`      | Layout description for the log |
 | `LaunchDeck.Shared\TileMetrics.cs`            | Icon and label arrangement per tile size |
 | `LaunchDeck.Widget\Models\LaunchItem.cs`       | Tile data model with INotifyPropertyChanged |

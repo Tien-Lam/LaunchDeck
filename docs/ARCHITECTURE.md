@@ -97,8 +97,8 @@ All communication uses `ValueSet` messages over `AppServiceConnection`. Every re
 
 ### Game Bar Integration
 - Widget registered as `microsoft.gameBarUIExtension` in `LaunchDeck.Package/Package.appxmanifest` (not the UWP project's own manifest)
-- Hardcoded dark theme (`#202020` background, `RequestedTheme="Dark"`) -- subscribes to Game Bar `RequestedOpacityChanged` and `VisibleChanged` events (opacity adjusts background alpha; visibility triggers config reload) but not theme events
-- Launches use `XboxGameBarWidget.LaunchUriAsync` where possible so Game Bar owns overlay dismissal. Foreground forcing is enabled by default via `focusLaunchedApps`; when enabled, EXE launches use the companion `Process.Start` path so it can foreground the launched process when possible. Focused EXE launches carry a correlation id in logs and use a short delay before the companion foregrounds the app, which lets Game Bar finish dismissing its overlay first. Successful companion fallback launches minimize the widget when it is not pinned.
+- Hardcoded dark theme (`#202020` background, `RequestedTheme="Dark"`) -- subscribes to Game Bar `RequestedOpacityChanged` and `VisibleChanged` events (opacity adjusts background alpha; showing the widget reloads the config, hiding it closes any open tooltip) but not theme events
+- The companion launches items and, with `focusLaunchedApps` on (the default), brings the launched app to the front when possible. It waits briefly first, so Game Bar can close its overlay. With the setting off, URL items and EXE items without arguments go through `XboxGameBarWidget.LaunchUriAsync` instead, so Game Bar closes itself; the companion is the fallback. Launches carry a correlation ID in the log. Successful companion launches minimize the widget when it is not pinned. See [Launch and Dismiss](UI.md#launch-and-dismiss).
 - User-facing package, widget, and editor strings are resource-backed. The package and UWP widget use `Strings\<language>\Resources.resw`; the WPF companion editor uses `Resources\Strings*.resx`.
 - Deploy via `deploy.ps1` (`Add-AppxPackage -Register`) or VS (F5)
 
