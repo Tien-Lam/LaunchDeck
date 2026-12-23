@@ -20,7 +20,7 @@ Arrange your launcher the way you want it, with pages, larger tiles and a new ed
 
 LaunchDeck reads your current config without changing it, and shows it as one page. The file is rewritten in the new format the first time you save in the editor, and the old one is kept as `config.json.bak` until the next save.
 
-Version 1.1.6 and earlier cannot read the new format. If you may want to go back, copy `config.json` somewhere safe before your first save, and put it back after you install the older version. See [where the files are](https://github.com/Tien-Lam/LaunchDeck/blob/main/docs/CONFIG.md#private-copy-for-the-installed-app) and [how to recover](https://github.com/Tien-Lam/LaunchDeck/blob/main/docs/CONFIG.md#saving-backup-and-recovery).
+Version 1.1.6 and earlier cannot read the new format. If you may want to go back, copy `config.json` somewhere safe before your first save, and follow the steps for [going back](https://github.com/Tien-Lam/LaunchDeck/blob/main/docs/CONFIG.md#going-back-to-version-116-or-earlier). See also [where the files are](https://github.com/Tien-Lam/LaunchDeck/blob/main/docs/CONFIG.md#private-copy-for-the-installed-app) and [how to recover](https://github.com/Tien-Lam/LaunchDeck/blob/main/docs/CONFIG.md#saving-backup-and-recovery).
 
 ## Known limitations
 
@@ -30,7 +30,7 @@ Version 1.1.6 and earlier cannot read the new format. If you may want to go back
 - After some launches, the widget is minimized the next time you open Game Bar. Select LaunchDeck in the bar to show it ([#100](https://github.com/Tien-Lam/LaunchDeck/issues/100)).
 - Updating while LaunchDeck is running takes about 30 seconds longer than it should ([#103](https://github.com/Tien-Lam/LaunchDeck/issues/103)).
 
-Tested by hand on one x64 Windows 11 PC at 200% scaling in English. Touch, controllers, ARM64 PCs, widgets other than 400 pixels wide, other scaling levels, other languages and what screen readers say were not tested by hand. Automated tests cover the layout at 300, 400 and 600 pixels, and that every language has every text.
+Tested by hand on one x64 Windows 11 PC at 200% scaling in English. Touch, controllers, ARM64 PCs, widgets other than 400 pixels wide, other scaling levels, other languages, what screen readers say, and using the widget after the PC sleeps ([#95](https://github.com/Tien-Lam/LaunchDeck/issues/95)) were not tested by hand. Automated tests cover the layout at 300, 400 and 600 pixels, and that every language has every text.
 
 ## Install or update
 

@@ -482,7 +482,7 @@ Widget Process                          Companion Process
      |  OnBackgroundActivated                 |
      |  Stores AppServiceConnection    <------+
      |  Sets App.CompanionConnection          |
-     |                                  Blocks on ManualResetEvent
+     |                                  Waits for close, exit or reconnect
      |                                        |
      |  (widget UI ready, connection live)    |
 ```

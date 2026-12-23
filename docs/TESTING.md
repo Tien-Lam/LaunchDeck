@@ -105,7 +105,7 @@ No mocking framework is used. All tests are direct unit tests against concrete i
 
 ## Test Coverage by Area
 
-### ConfigModelsTests (11 tests)
+### ConfigModelsTests
 
 Tests loading version 1 files and saving through `ConfigLoader`.
 
@@ -193,7 +193,7 @@ Tests which items go to Game Bar and which go to the companion, with `focusLaunc
 
 Source under test: `LaunchDeck.Shared/LaunchRoute.cs`
 
-### LaunchHandlerTests (11 tests)
+### LaunchHandlerTests
 
 Tests the companion process launch logic (`LaunchDeck.Companion.LaunchHandler`) -- `BuildProcessStartInfo` static method and `Launch` failure path.
 
@@ -207,10 +207,16 @@ Tests the companion process launch logic (`LaunchDeck.Companion.LaunchHandler`) 
 | `Launch_InvalidPath_ReturnsFailureWithError` | Launching a nonexistent EXE returns `success = false` with a non-null error message |
 | `BuildProcessStartInfo_IsCaseInsensitive` (Theory, 4 cases) | Type string matching is case-insensitive (`"EXE"`, `"Exe"`, `"URL"`, `"Store"`) |
 | `BuildProcessStartInfo_UrlAndStore_IgnoresArgs` (Theory, 2 cases) | URL and Store types ignore the `args` parameter (empty `Arguments`) |
+| `TryExtractStoreAumid_FromAppsFolderPath_ReturnsAumid` | The app ID is read from a `shell:AppsFolder\...` path |
+| `TryExtractStoreAumid_FromBareAumid_ReturnsAumid` | An app ID without the prefix is accepted as it is |
 
 Source under test: `LaunchDeck.Companion/LaunchHandler.cs`
 
-### LaunchDiagnosticsTests (3 tests)
+### FocusTargetResolverTests
+
+Tests how the companion decides which process to bring to the front (`LaunchDeck.Companion.FocusTargetResolver`): the process name of an EXE item, and the browser's path in the registered open command for a URL.
+
+### LaunchDiagnosticsTests
 
 Tests the diagnostic command-line parser for companion launch/focus investigations.
 
@@ -239,7 +245,7 @@ Tests companion editor resource lookup and culture fallback.
 
 Source under test: `LaunchDeck.Companion/Localization/Strings.cs`
 
-### IconExtractorTests (5 tests)
+### IconExtractorTests
 
 Tests icon caching and extraction utilities (`LaunchDeck.Companion.IconExtractor`).
 
@@ -297,7 +303,7 @@ Opens the real editor window off-screen and checks tile positions, selection and
 
 Source under test: `LaunchDeck.Companion/Editor/EditorWindow.xaml`, `EditorTheme.xaml`
 
-### ConfigLoaderPathTests (4 tests)
+### ConfigLoaderPathTests
 
 Tests `ConfigLoader.GetDefaultConfigPath` and `ConfigLoader.StripPackagePath` -- the path resolution logic that ensures the UWP widget and Win32 companion resolve the same config file.
 
@@ -310,7 +316,7 @@ Tests `ConfigLoader.GetDefaultConfigPath` and `ConfigLoader.StripPackagePath` --
 
 Source under test: `LaunchDeck.Shared/ConfigLoader.cs`
 
-### ConfigParseTests (17 tests)
+### ConfigParseTests
 
 Tests `ConfigLoader.ParseJson` -- the manual `JsonDocument` parser that the widget and companion both use instead of `JsonSerializer.Deserialize`. .NET Native's AOT compiler silently ignores `[JsonPropertyName]` attributes, so config is read with this hand-written parser instead.
 
@@ -336,7 +342,7 @@ Tests `ConfigLoader.ParseJson` -- the manual `JsonDocument` parser that the widg
 
 Source under test: `LaunchDeck.Shared/ConfigLoader.cs`
 
-### IconExtractorCacheTests (5 tests)
+### IconExtractorCacheTests
 
 Tests the icon cache hit/stale/miss behavior for both EXE icons and favicons (`LaunchDeck.Companion.IconExtractor`).
 
@@ -352,7 +358,7 @@ Source under test: `LaunchDeck.Companion/IconExtractor.cs`
 
 Note: EXE cache tests depend on `C:\Windows\notepad.exe`. Favicon tests use temp directories with synthetic cache files.
 
-### IconExtractorCustomIconTests (4 tests)
+### IconExtractorCustomIconTests
 
 Tests `IconExtractor.LoadCustomIcon` -- loading user-selected icon files (PNG, ICO) and converting them to PNG bytes for IPC transport.
 
@@ -367,7 +373,7 @@ Source under test: `LaunchDeck.Companion/IconExtractor.cs`
 
 Note: `LoadCustomIcon_IcoFile_ConvertsToPngBytes` extracts an icon from `C:\Windows\notepad.exe` to create the test ICO file.
 
-### IconExtractorStoreTests (3 tests)
+### IconExtractorStoreTests
 
 Tests `IconExtractor.ExtractStoreAppIcon` -- extracting icons from installed Store apps by AUMID.
 
@@ -381,7 +387,7 @@ Source under test: `LaunchDeck.Companion/IconExtractor.cs`
 
 Note: `ExtractStoreAppIcon_KnownApp_ReturnsIconData` uses `StoreAppEnumerator` to find a real installed app, so it is environment-dependent and will skip if no apps have resolvable icons.
 
-### StoreAppEnumeratorTests (7 tests)
+### StoreAppEnumeratorTests
 
 Tests `StoreAppEnumerator.GetInstalledApps` and `GetPackageFamilyName` -- enumerating installed Store/UWP apps and parsing AUMIDs.
 
