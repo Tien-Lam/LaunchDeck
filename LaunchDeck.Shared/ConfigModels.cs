@@ -103,7 +103,7 @@ public class LaunchItemConfig
     [JsonPropertyName("icon")]
     public string? Icon { get; set; }
 
-    /// <summary>Grid columns covered, from 1 to the layout's maxColumns.</summary>
+    /// <summary>Grid columns covered, from 1 to the layout's maxColumns. Narrowed to fit when fewer columns are shown.</summary>
     [JsonPropertyName("columnSpan")]
     public int ColumnSpan { get; set; } = 1;
 

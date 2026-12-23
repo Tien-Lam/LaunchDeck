@@ -139,6 +139,8 @@ public class ConfigSchemaV2Tests
     [InlineData("""{"layout":{"gap":1.5}}""", "layout.gap must be a whole number")]
     [InlineData("""{"focusLaunchedApps":"no"}""", "focusLaunchedApps must be true or false")]
     [InlineData("""{"items":[{"name":5}]}""", "items[0].name must be a string")]
+    [InlineData("""{"items":[{"name":"\ud800"}]}""", "UTF-16")]
+    [InlineData("""{"\ud800":1}""", "UTF-16")]
     [InlineData("""{"items":[{"type":"exee"}]}""", "items[0].type must be")]
     [InlineData("""{"items":[{"type":9}]}""", "items[0].type must be")]
     [InlineData("""{"pages":[{"name":"A","items":[{},{"rowSpan":"2"}]}]}""", "pages[0].items[1].rowSpan must be a whole number")]

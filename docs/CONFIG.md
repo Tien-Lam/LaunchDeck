@@ -116,7 +116,7 @@ Sizes are device-independent pixels. The ranges are the constants in `ConfigLimi
 | `path`       | string  | `""`      | Target to launch. Meaning depends on `type` (see below). |
 | `args`       | string? | `null`    | Command-line arguments. Only meaningful for `type: "exe"`. |
 | `icon`       | string? | `null`    | Absolute path to a custom icon image file. When set, bypasses all automatic icon resolution. |
-| `columnSpan` | integer | `1`       | Columns covered, from 1 to `layout.maxColumns`. |
+| `columnSpan` | integer | `1`       | Columns covered, from 1 to `layout.maxColumns`. When a narrow window shows fewer columns, the tile is narrowed to fit and the stored span is kept. |
 | `rowSpan`    | integer | `1`       | Rows covered, from 1 to 4. |
 
 The tile presets are 1x1, 2x1 (`columnSpan` 2) and 2x2.
@@ -141,7 +141,7 @@ LaunchDeck 1.1.6 and earlier cannot read pages and would show a version 2 file a
 
 ### Saving, Backup and Recovery
 
-A save writes `config.json.tmp` in the same directory, flushes it, reads it back, keeps the previous file, and then replaces `config.json` in one step. If any step fails, `config.json` is unchanged, the editor shows the reason and stays open with the changes, and `config-updated` is not sent.
+A save writes `config.json.tmp` in the same directory, flushes it, reads it back, keeps the previous file, and then renames the new file over `config.json` in one step. If any step fails, `config.json` is unchanged, the editor shows the reason and stays open with the changes, and `config-updated` is not sent.
 
 | File | Contents |
 |------|----------|

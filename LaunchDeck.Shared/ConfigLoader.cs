@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 
@@ -108,13 +110,25 @@ public static class ConfigLoader
         replaceFile(backupTempPath, keepPath);
     }
 
+    /// <summary>
+    /// Renames over the destination in one step, so a failure leaves the destination as it was.
+    /// File.Replace can delete the destination and then fail, and .NET Standard 2.0 has no
+    /// overwriting File.Move, so this calls the same Windows API that File.Move uses.
+    /// </summary>
     private static void ReplaceFile(string source, string destination)
     {
-        if (File.Exists(destination))
-            File.Replace(source, destination, null, ignoreMetadataErrors: true);
-        else
-            File.Move(source, destination);
+        const int replaceExisting = 0x1;
+        const int writeThrough = 0x8;
+        if (!MoveFileEx(source, destination, replaceExisting | writeThrough))
+        {
+            var error = new Win32Exception(Marshal.GetLastWin32Error());
+            throw new IOException(error.Message, error);
+        }
     }
+
+    [DllImport("kernel32.dll", EntryPoint = "MoveFileExW", CharSet = CharSet.Unicode, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool MoveFileEx(string existingFileName, string newFileName, int flags);
 
     private static void TryDelete(string path)
     {
@@ -154,6 +168,19 @@ public static class ConfigLoader
     /// <exception cref="JsonException">The text is not JSON, or a field has the wrong type.</exception>
     /// <exception cref="ConfigValidationException">The config breaks a rule.</exception>
     public static LaunchDeckConfig ParseJson(string json)
+    {
+        try
+        {
+            return ReadConfig(json);
+        }
+        catch (InvalidOperationException ex)
+        {
+            // JsonElement throws this for text that is not valid Unicode, such as a lone "\ud800".
+            throw new JsonException(ex.Message, ex);
+        }
+    }
+
+    private static LaunchDeckConfig ReadConfig(string json)
     {
         using var doc = JsonDocument.Parse(json);
         var root = doc.RootElement;

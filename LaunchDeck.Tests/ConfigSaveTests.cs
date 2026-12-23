@@ -93,6 +93,20 @@ public sealed class ConfigSaveTests : IDisposable
     }
 
     [Fact]
+    public void Save_WhileAnotherProcessHoldsTheConfig_FailsAndLeavesItIntact()
+    {
+        // Uses the real Windows replace, which cannot rename over a file opened without delete sharing.
+        File.WriteAllText(_path, V1);
+        using (new FileStream(_path, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            Assert.Throws<ConfigSaveException>(() => ConfigLoader.Save(_path, ConfigWith("New")));
+        }
+
+        Assert.Equal(V1, File.ReadAllText(_path));
+        Assert.DoesNotContain(FileNames(), n => n.EndsWith(".tmp"));
+    }
+
+    [Fact]
     public void Save_IgnoresLeftoverTempFileFromACrash()
     {
         File.WriteAllText(_path, V1);
