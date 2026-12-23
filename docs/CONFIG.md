@@ -24,7 +24,11 @@ LaunchDeck is an MSIX package. On Windows 10 1903 and later, Windows [redirects 
 
 A config saved by the editor, and its backups, can therefore be in that folder instead of the one above. LaunchDeck sees both as one folder, and Windows opens the private copy first when both exist. When editing, backing up or restoring by hand, look in the private folder first. Uninstalling LaunchDeck deletes it, so copy your config elsewhere before you uninstall.
 
-The exact result of saving over a file that you created by hand in the normal folder has not been confirmed on an installed package. That check is part of [#26](https://github.com/Tien-Lam/LaunchDeck/issues/26).
+Which `config.json` is used depends on what is there first:
+
+- If neither folder has one, as on a new installation, the editor saves it in the private folder.
+- If you create `config.json` in the normal folder and there is no private copy, LaunchDeck reads it, and the editor saves over it there.
+- If both folders have one, the private one is used and the other is ignored.
 
 ### UWP Virtualized Path Problem
 
@@ -157,7 +161,7 @@ A save writes `config.json.tmp` in the same directory, flushes it, reads it back
 
 | File | Contents |
 |------|----------|
-| `config.json.bak` | The previous valid config. Replaced on each save. |
+| `config.json.bak` | The previous valid config. Replaced on each save. A save that fails at the last step also replaces it, with a copy of the current config. |
 | `config.json.invalid` | An existing `config.json` that could not be read when the editor saved over it. The last good `.bak` is left alone. |
 
 To recover, close the editor, copy `config.json.bak` over `config.json` in the folder where you find it, and reopen the widget. For the installed app that is usually the [private folder](#private-copy-for-the-installed-app).
@@ -169,6 +173,8 @@ To recover, close the editor, copy `config.json.bak` over `config.json` in the f
 ### `exe` -- Launch a Win32 Executable
 
 The `path` field is the absolute filesystem path to an `.exe` file. The optional `args` field provides command-line arguments.
+
+Some programs, such as `calc.exe`, only start another app and then close. With `focusLaunchedApps` on, LaunchDeck cannot bring that app to the front if its process has a different name, so it opens behind Game Bar. If it is a Store app, add it as a `store` item instead.
 
 ```json
 {
@@ -411,8 +417,8 @@ This is [`config.sample.json`](../config.sample.json), which the tests check aga
         {
           "id": "calculator",
           "name": "Calculator",
-          "type": "exe",
-          "path": "C:\\Windows\\System32\\calc.exe",
+          "type": "store",
+          "path": "shell:AppsFolder\\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App",
           "args": null,
           "icon": null,
           "columnSpan": 1,
