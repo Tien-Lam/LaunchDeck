@@ -75,4 +75,25 @@
   <data name="SizeLabel" xml:space="preserve"><value>Размер</value></data>
   <data name="ResizeHandle" xml:space="preserve"><value>Перетащите, чтобы изменить размер</value></data>
   <data name="UseSuggestedName" xml:space="preserve"><value>Использовать «{0}»</value></data>
+  <data name="AddPage" xml:space="preserve"><value>+ Добавить страницу</value></data>
+  <data name="NewPage" xml:space="preserve"><value>Новая страница</value></data>
+  <data name="PageCopyName" xml:space="preserve"><value>{0} (копия)</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>Дублировать</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Вверх</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Вниз</value></data>
+  <data name="OpensFirst" xml:space="preserve"><value>открывается первой</value></data>
+  <data name="OpenFirst" xml:space="preserve"><value>Открывать эту страницу первой</value></data>
+  <data name="DeletePageTitle" xml:space="preserve"><value>Удаление страницы</value></data>
+  <data name="DeletePageMessage" xml:space="preserve"><value>Удалить «{0}» ({1})?</value></data>
+  <data name="DeletePageNewDefault" xml:space="preserve"><value>После этого виджет будет первой открывать страницу «{0}».</value></data>
+  <data name="MoveToPage" xml:space="preserve"><value>Переместить на страницу</value></data>
+  <data name="MoveToPageToolTip" xml:space="preserve"><value>Элемент добавится в конец этой страницы</value></data>
+  <data name="AllPages" xml:space="preserve"><value>Все страницы</value></data>
+  <data name="MaxColumnsLabel" xml:space="preserve"><value>МАКСИМУМ СТОЛБЦОВ</value></data>
+  <data name="MaxColumnsToolTip" xml:space="preserve"><value>В узких окнах их меньше. Более широкие плитки сужаются до этого числа столбцов.</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>РАЗМЕР ПЛИТКИ</value></data>
+  <data name="GapLabel" xml:space="preserve"><value>РАССТОЯНИЕ МЕЖДУ ПЛИТКАМИ</value></data>
+  <data name="ShowLabels" xml:space="preserve"><value>Показывать названия на плитках</value></data>
+  <data name="WindowWidth" xml:space="preserve"><value>Ширина виджета</value></data>
+  <data name="ColumnsShown" xml:space="preserve"><value>Столбцов: {0}</value></data>
 </root>

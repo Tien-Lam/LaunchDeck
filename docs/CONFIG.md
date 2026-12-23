@@ -83,7 +83,7 @@ This is schema version 2. LaunchDeck still reads version 1 files; see [Upgrading
 }
 ```
 
-> **Current limits:** the editor edits items and their spans on every page, but cannot yet add or change pages or `layout`. The widget shows all of them.
+The editor can change everything here except `layout.padding`, IDs and an existing item's `type`.
 
 Property names match in any casing. Every field is optional except a page's `name`: a missing or `null` field takes its default. A field of the wrong type is an error that names the field, for example `pages[0].items[1].rowSpan must be a whole number.`
 

@@ -75,4 +75,25 @@
   <data name="SizeLabel" xml:space="preserve"><value>GRÖSSE</value></data>
   <data name="ResizeHandle" xml:space="preserve"><value>Zum Ändern der Größe ziehen</value></data>
   <data name="UseSuggestedName" xml:space="preserve"><value>„{0}“ verwenden</value></data>
+  <data name="AddPage" xml:space="preserve"><value>+ Seite hinzufügen</value></data>
+  <data name="NewPage" xml:space="preserve"><value>Neue Seite</value></data>
+  <data name="PageCopyName" xml:space="preserve"><value>{0} (Kopie)</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>Duplizieren</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Nach oben</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Nach unten</value></data>
+  <data name="OpensFirst" xml:space="preserve"><value>wird zuerst geöffnet</value></data>
+  <data name="OpenFirst" xml:space="preserve"><value>Diese Seite zuerst öffnen</value></data>
+  <data name="DeletePageTitle" xml:space="preserve"><value>Seite löschen</value></data>
+  <data name="DeletePageMessage" xml:space="preserve"><value>„{0}“ ({1}) löschen?</value></data>
+  <data name="DeletePageNewDefault" xml:space="preserve"><value>Das Widget öffnet dann zuerst „{0}“.</value></data>
+  <data name="MoveToPage" xml:space="preserve"><value>Auf Seite verschieben</value></data>
+  <data name="MoveToPageToolTip" xml:space="preserve"><value>Fügt das Element am Ende dieser Seite ein</value></data>
+  <data name="AllPages" xml:space="preserve"><value>Alle Seiten</value></data>
+  <data name="MaxColumnsLabel" xml:space="preserve"><value>MAXIMALE SPALTEN</value></data>
+  <data name="MaxColumnsToolTip" xml:space="preserve"><value>Schmale Fenster zeigen weniger. Breitere Kacheln werden auf diese Spaltenzahl verkleinert.</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>KACHELGRÖSSE</value></data>
+  <data name="GapLabel" xml:space="preserve"><value>ABSTAND ZWISCHEN KACHELN</value></data>
+  <data name="ShowLabels" xml:space="preserve"><value>Namen auf Kacheln anzeigen</value></data>
+  <data name="WindowWidth" xml:space="preserve"><value>Breite des Widgets</value></data>
+  <data name="ColumnsShown" xml:space="preserve"><value>Spalten: {0}</value></data>
 </root>

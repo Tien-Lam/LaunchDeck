@@ -133,6 +133,45 @@ public sealed class EditorWindowTests : IDisposable
     });
 
     [Fact]
+    public void Opening_ShowsTheLayoutSettingsWithoutChangingThem() => WithWindow((window, vm) =>
+    {
+        // A slider that gets its value before its range would clamp it, and could write that back.
+        Assert.Equal([80.0, 8.0], FindAll<Slider>(window).Select(s => s.Value));
+        Assert.False(vm.IsDirty);
+    });
+
+    [Fact]
+    public void MoveToPageMenus_ListTheOtherPagesAndMoveTheTile() => WithWindow((window, vm) =>
+    {
+        vm.SelectedTile = vm.Tiles[0];
+        Pump();
+        var menu = FindAll<MenuItem>(window).Single(m => m.IsVisible && m.Items.OfType<PageViewModel>().Any());
+        menu.IsSubmenuOpen = true;
+        Pump();
+
+        var target = (MenuItem)menu.ItemContainerGenerator.ContainerFromIndex(0);
+        Assert.Equal("Games", target.Header);
+        target.Command.Execute(target.CommandParameter);
+        menu.IsSubmenuOpen = false;
+
+        Assert.Equal(["b"], vm.Tiles.Select(t => t.Id));
+        Assert.Equal("1", vm.Pages[1].ItemCountText.Split(' ')[0]);
+    });
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AddingOrDeletingAPage_HighlightsThePageShown(bool add) => WithWindow((window, vm) =>
+    {
+        vm.ConfirmAction = (_, _) => true;
+        (add ? vm.AddPageCommand : vm.DeletePageCommand).Execute(null);
+        Pump();
+
+        Assert.True(Container(window, "PageList", vm.SelectedPage!).IsSelected);
+        Assert.Equal(add ? 1 : 0, FindAll<TextBox>((ListBox)window.FindName("PageList")).Count(b => b.IsVisible));
+    });
+
+    [Fact]
     public void AddingToALongPage_ScrollsToTheNewTile() => WithWindow((window, vm) =>
     {
         for (var i = 0; i < 60; i++)

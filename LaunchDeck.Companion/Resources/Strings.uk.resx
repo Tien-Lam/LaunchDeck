@@ -75,4 +75,25 @@
   <data name="SizeLabel" xml:space="preserve"><value>Розмір</value></data>
   <data name="ResizeHandle" xml:space="preserve"><value>Перетягніть, щоб змінити розмір</value></data>
   <data name="UseSuggestedName" xml:space="preserve"><value>Використати «{0}»</value></data>
+  <data name="AddPage" xml:space="preserve"><value>+ Додати сторінку</value></data>
+  <data name="NewPage" xml:space="preserve"><value>Нова сторінка</value></data>
+  <data name="PageCopyName" xml:space="preserve"><value>{0} (копія)</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>Дублювати</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Вгору</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Вниз</value></data>
+  <data name="OpensFirst" xml:space="preserve"><value>відкривається першою</value></data>
+  <data name="OpenFirst" xml:space="preserve"><value>Відкривати цю сторінку першою</value></data>
+  <data name="DeletePageTitle" xml:space="preserve"><value>Видалення сторінки</value></data>
+  <data name="DeletePageMessage" xml:space="preserve"><value>Видалити «{0}» ({1})?</value></data>
+  <data name="DeletePageNewDefault" xml:space="preserve"><value>Після цього віджет першою відкриватиме сторінку «{0}».</value></data>
+  <data name="MoveToPage" xml:space="preserve"><value>Перемістити на сторінку</value></data>
+  <data name="MoveToPageToolTip" xml:space="preserve"><value>Елемент буде додано в кінець цієї сторінки</value></data>
+  <data name="AllPages" xml:space="preserve"><value>Усі сторінки</value></data>
+  <data name="MaxColumnsLabel" xml:space="preserve"><value>МАКСИМУМ СТОВПЦІВ</value></data>
+  <data name="MaxColumnsToolTip" xml:space="preserve"><value>У вузьких вікнах їх менше. Ширші плитки звужуються до цієї кількості стовпців.</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>РОЗМІР ПЛИТКИ</value></data>
+  <data name="GapLabel" xml:space="preserve"><value>ВІДСТАНЬ МІЖ ПЛИТКАМИ</value></data>
+  <data name="ShowLabels" xml:space="preserve"><value>Показувати назви на плитках</value></data>
+  <data name="WindowWidth" xml:space="preserve"><value>Ширина віджета</value></data>
+  <data name="ColumnsShown" xml:space="preserve"><value>Стовпців: {0}</value></data>
 </root>

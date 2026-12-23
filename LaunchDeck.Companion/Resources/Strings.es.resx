@@ -75,4 +75,25 @@
   <data name="SizeLabel" xml:space="preserve"><value>TAMAÑO</value></data>
   <data name="ResizeHandle" xml:space="preserve"><value>Arrastra para cambiar el tamaño</value></data>
   <data name="UseSuggestedName" xml:space="preserve"><value>Usar «{0}»</value></data>
+  <data name="AddPage" xml:space="preserve"><value>+ Agregar página</value></data>
+  <data name="NewPage" xml:space="preserve"><value>Página nueva</value></data>
+  <data name="PageCopyName" xml:space="preserve"><value>{0} (copia)</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>Duplicar</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Subir</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Bajar</value></data>
+  <data name="OpensFirst" xml:space="preserve"><value>se abre primero</value></data>
+  <data name="OpenFirst" xml:space="preserve"><value>Abrir esta página primero</value></data>
+  <data name="DeletePageTitle" xml:space="preserve"><value>Eliminar página</value></data>
+  <data name="DeletePageMessage" xml:space="preserve"><value>¿Eliminar «{0}» ({1})?</value></data>
+  <data name="DeletePageNewDefault" xml:space="preserve"><value>El widget abrirá primero «{0}».</value></data>
+  <data name="MoveToPage" xml:space="preserve"><value>Mover a página</value></data>
+  <data name="MoveToPageToolTip" xml:space="preserve"><value>Coloca el elemento al final de esa página</value></data>
+  <data name="AllPages" xml:space="preserve"><value>Todas las páginas</value></data>
+  <data name="MaxColumnsLabel" xml:space="preserve"><value>MÁXIMO DE COLUMNAS</value></data>
+  <data name="MaxColumnsToolTip" xml:space="preserve"><value>Las ventanas estrechas muestran menos. Los mosaicos más anchos se reducen a este número de columnas.</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>TAMAÑO DE LOS MOSAICOS</value></data>
+  <data name="GapLabel" xml:space="preserve"><value>ESPACIO ENTRE MOSAICOS</value></data>
+  <data name="ShowLabels" xml:space="preserve"><value>Mostrar nombres en los mosaicos</value></data>
+  <data name="WindowWidth" xml:space="preserve"><value>Ancho del widget</value></data>
+  <data name="ColumnsShown" xml:space="preserve"><value>Columnas: {0}</value></data>
 </root>

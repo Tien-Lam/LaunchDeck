@@ -51,6 +51,9 @@ public partial class EditorWindow : Window
             ViewModel.SelectedTile = null;
     }
 
+    /// <summary>Dragging a slider again is a new undo step.</summary>
+    private void OnSliderReleased(object sender, DragCompletedEventArgs e) => ViewModel.EndTyping();
+
     private void OnFieldLostFocus(object sender, KeyboardFocusChangedEventArgs e) => ViewModel.EndTyping();
 
     private void OnBrowsePathClick(object sender, RoutedEventArgs e)
@@ -89,7 +92,7 @@ public partial class EditorWindow : Window
 
     private void OnWindowClosing(object? sender, CancelEventArgs e)
     {
-        // A name still being typed on a tile counts as a change.
+        // A name still being typed on a tile or page counts as a change.
         ViewModel.CommitRename();
         if (!ViewModel.IsDirty) return;
 

@@ -75,4 +75,25 @@
   <data name="SizeLabel" xml:space="preserve"><value>大小</value></data>
   <data name="ResizeHandle" xml:space="preserve"><value>拖曳以調整大小</value></data>
   <data name="UseSuggestedName" xml:space="preserve"><value>使用「{0}」</value></data>
+  <data name="AddPage" xml:space="preserve"><value>+ 新增頁面</value></data>
+  <data name="NewPage" xml:space="preserve"><value>新頁面</value></data>
+  <data name="PageCopyName" xml:space="preserve"><value>{0}（複本）</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>複製</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>上移</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>下移</value></data>
+  <data name="OpensFirst" xml:space="preserve"><value>優先開啟</value></data>
+  <data name="OpenFirst" xml:space="preserve"><value>優先開啟此頁面</value></data>
+  <data name="DeletePageTitle" xml:space="preserve"><value>刪除頁面</value></data>
+  <data name="DeletePageMessage" xml:space="preserve"><value>要刪除「{0}」（{1}）嗎？</value></data>
+  <data name="DeletePageNewDefault" xml:space="preserve"><value>之後小工具會優先開啟「{0}」。</value></data>
+  <data name="MoveToPage" xml:space="preserve"><value>移至頁面</value></data>
+  <data name="MoveToPageToolTip" xml:space="preserve"><value>將項目新增到該頁面結尾</value></data>
+  <data name="AllPages" xml:space="preserve"><value>所有頁面</value></data>
+  <data name="MaxColumnsLabel" xml:space="preserve"><value>最大欄數</value></data>
+  <data name="MaxColumnsToolTip" xml:space="preserve"><value>較窄的視窗顯示的欄較少。更寬的磚會縮小至此欄數。</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>磚大小</value></data>
+  <data name="GapLabel" xml:space="preserve"><value>磚間距</value></data>
+  <data name="ShowLabels" xml:space="preserve"><value>在磚上顯示名稱</value></data>
+  <data name="WindowWidth" xml:space="preserve"><value>小工具寬度</value></data>
+  <data name="ColumnsShown" xml:space="preserve"><value>欄數：{0}</value></data>
 </root>

@@ -75,4 +75,25 @@
   <data name="SizeLabel" xml:space="preserve"><value>大小</value></data>
   <data name="ResizeHandle" xml:space="preserve"><value>拖动以调整大小</value></data>
   <data name="UseSuggestedName" xml:space="preserve"><value>使用“{0}”</value></data>
+  <data name="AddPage" xml:space="preserve"><value>+ 添加页面</value></data>
+  <data name="NewPage" xml:space="preserve"><value>新页面</value></data>
+  <data name="PageCopyName" xml:space="preserve"><value>{0}（副本）</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>复制</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>上移</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>下移</value></data>
+  <data name="OpensFirst" xml:space="preserve"><value>首先打开</value></data>
+  <data name="OpenFirst" xml:space="preserve"><value>首先打开此页面</value></data>
+  <data name="DeletePageTitle" xml:space="preserve"><value>删除页面</value></data>
+  <data name="DeletePageMessage" xml:space="preserve"><value>删除“{0}”（{1}）吗？</value></data>
+  <data name="DeletePageNewDefault" xml:space="preserve"><value>之后小组件将首先打开“{0}”。</value></data>
+  <data name="MoveToPage" xml:space="preserve"><value>移动到页面</value></data>
+  <data name="MoveToPageToolTip" xml:space="preserve"><value>将项目添加到该页面末尾</value></data>
+  <data name="AllPages" xml:space="preserve"><value>所有页面</value></data>
+  <data name="MaxColumnsLabel" xml:space="preserve"><value>最大列数</value></data>
+  <data name="MaxColumnsToolTip" xml:space="preserve"><value>较窄的窗口显示的列更少。更宽的磁贴会缩小到此列数。</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>磁贴大小</value></data>
+  <data name="GapLabel" xml:space="preserve"><value>磁贴间距</value></data>
+  <data name="ShowLabels" xml:space="preserve"><value>在磁贴上显示名称</value></data>
+  <data name="WindowWidth" xml:space="preserve"><value>小组件宽度</value></data>
+  <data name="ColumnsShown" xml:space="preserve"><value>列数：{0}</value></data>
 </root>

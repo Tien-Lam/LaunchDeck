@@ -75,4 +75,25 @@
   <data name="SizeLabel" xml:space="preserve"><value>SIZE</value></data>
   <data name="ResizeHandle" xml:space="preserve"><value>Drag to resize</value></data>
   <data name="UseSuggestedName" xml:space="preserve"><value>Use “{0}”</value></data>
+  <data name="AddPage" xml:space="preserve"><value>+ Add page</value></data>
+  <data name="NewPage" xml:space="preserve"><value>New page</value></data>
+  <data name="PageCopyName" xml:space="preserve"><value>{0} (copy)</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="OpensFirst" xml:space="preserve"><value>opens first</value></data>
+  <data name="OpenFirst" xml:space="preserve"><value>Open this page first</value></data>
+  <data name="DeletePageTitle" xml:space="preserve"><value>Delete page</value></data>
+  <data name="DeletePageMessage" xml:space="preserve"><value>Delete “{0}” ({1})?</value></data>
+  <data name="DeletePageNewDefault" xml:space="preserve"><value>The widget will then open “{0}” first.</value></data>
+  <data name="MoveToPage" xml:space="preserve"><value>Move to page</value></data>
+  <data name="MoveToPageToolTip" xml:space="preserve"><value>Adds the item at the end of that page</value></data>
+  <data name="AllPages" xml:space="preserve"><value>All pages</value></data>
+  <data name="MaxColumnsLabel" xml:space="preserve"><value>MOST COLUMNS</value></data>
+  <data name="MaxColumnsToolTip" xml:space="preserve"><value>Narrow windows show fewer. Wider tiles are narrowed to this many columns.</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>TILE SIZE</value></data>
+  <data name="GapLabel" xml:space="preserve"><value>SPACE BETWEEN TILES</value></data>
+  <data name="ShowLabels" xml:space="preserve"><value>Show names on tiles</value></data>
+  <data name="WindowWidth" xml:space="preserve"><value>Widget width</value></data>
+  <data name="ColumnsShown" xml:space="preserve"><value>Columns: {0}</value></data>
 </root>
