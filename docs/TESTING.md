@@ -500,6 +500,7 @@ environment, checklist results, and linked defects on that GitHub issue.
 - **Tile sizes and resizing:** Configure 1x1, 2x1 and 2x2 items. Resize the widget between 300 and 600 pixels wide and verify that tiles reflow without clipping, icons stay loaded, and the edit button never covers a tile.
 - **Pages:** Configure several pages, including an empty one and one with a long name. Verify that the tabs switch pages at 300 pixels wide, that hiding and showing the widget keeps the page, and that closing and reopening it returns to the default page.
 - **Keyboard and controller:** Using only arrow keys, then only a controller, verify that every tile, page tab and the edit button can be reached and activated, and that Up from a tab returns to the last focused tile.
+- **Tooltips:** Point at the edit button until its tooltip shows, then press Win+G. Verify the tooltip disappears with the widget and shows again after you reopen Game Bar. Repeat with a page tab that has a long name.
 - **EXE launch:** Click an EXE-type item. Verify the application starts.
 - **Focus behavior:** With the default `Focus launched apps` setting on, launch EXE, URL, and Store items from an active game. Verify EXE launches are foregrounded when Windows exposes a process/window, and verify Store apps still dismiss Game Bar consistently. Turn the setting off, save, then launch an EXE item again and verify LaunchDeck does not pull focus back after the target starts.
 - **URL launch:** Click a URL-type item. Verify the browser opens to the correct URL.
