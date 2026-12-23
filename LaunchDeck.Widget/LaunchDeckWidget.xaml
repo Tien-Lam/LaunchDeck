@@ -132,9 +132,83 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <Style x:Key="PageTabStyle" TargetType="ToggleButton">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#C5FFFFFF"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="MinWidth" Value="40"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="UseSystemFocusVisuals" Value="True"/>
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" MaxWidth="110" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Grid Background="{TemplateBinding Background}">
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal"/>
+                                    <VisualState x:Name="PointerOver">
+                                        <VisualState.Setters>
+                                            <Setter Target="TabFill.Background" Value="{StaticResource TileBackgroundHover}"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed">
+                                        <VisualState.Setters>
+                                            <Setter Target="TabFill.Background" Value="{StaticResource TileBackgroundPressed}"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Disabled"/>
+                                    <VisualState x:Name="Checked">
+                                        <VisualState.Setters>
+                                            <Setter Target="TabFill.Background" Value="{StaticResource TileBackground}"/>
+                                            <Setter Target="TabLine.Opacity" Value="1"/>
+                                            <Setter Target="TabContent.Foreground" Value="White"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="CheckedPointerOver">
+                                        <VisualState.Setters>
+                                            <Setter Target="TabFill.Background" Value="{StaticResource TileBackgroundHover}"/>
+                                            <Setter Target="TabLine.Opacity" Value="1"/>
+                                            <Setter Target="TabContent.Foreground" Value="White"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="CheckedPressed">
+                                        <VisualState.Setters>
+                                            <Setter Target="TabFill.Background" Value="{StaticResource TileBackgroundPressed}"/>
+                                            <Setter Target="TabLine.Opacity" Value="1"/>
+                                            <Setter Target="TabContent.Foreground" Value="White"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                            <Border x:Name="TabFill" CornerRadius="4"/>
+                            <ContentPresenter x:Name="TabContent"
+                                              Margin="{TemplateBinding Padding}"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Foreground="{TemplateBinding Foreground}"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                            <Border x:Name="TabLine" Opacity="0" Height="2" CornerRadius="1" Margin="10,0"
+                                    VerticalAlignment="Bottom" Background="White"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Page.Resources>
 
-    <Grid x:Name="RootGrid" SizeChanged="OnRootSizeChanged">
+    <Grid x:Name="RootGrid"
+          SizeChanged="OnRootSizeChanged"
+          PreviewKeyDown="OnPreviewKeyDown">
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
@@ -147,21 +221,38 @@
             <Canvas x:Name="TileCanvas"
                     HorizontalAlignment="Left"
                     VerticalAlignment="Top"
-                    XYFocusKeyboardNavigation="Enabled"
-                    TabFocusNavigation="Once"/>
+                    TabFocusNavigation="Once"
+                    GettingFocus="OnTilesGettingFocus"/>
         </ScrollViewer>
 
-        <!-- Has its own row, so it never covers a tile. -->
-        <StackPanel Grid.Row="1"
-                    Orientation="Horizontal"
-                    HorizontalAlignment="Right"
-                    Spacing="8"
-                    Padding="8,4">
+        <!-- Has its own row, so it never covers a tile. The tabs are hidden when there is only one page. -->
+        <Grid Grid.Row="1" Padding="8,4" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <ScrollViewer x:Name="PageTabsScroller"
+                          Visibility="Collapsed"
+                          VerticalAlignment="Center"
+                          HorizontalScrollMode="Auto"
+                          HorizontalScrollBarVisibility="Hidden"
+                          VerticalScrollMode="Disabled"
+                          VerticalScrollBarVisibility="Disabled">
+                <StackPanel x:Name="PageTabs"
+                            Orientation="Horizontal"
+                            Spacing="4"
+                            Padding="3"
+                            TabFocusNavigation="Once"
+                            GettingFocus="OnPageTabsGettingFocus"/>
+            </ScrollViewer>
             <ProgressRing x:Name="IconProgress"
+                          Grid.Column="1"
                           Width="20" Height="20"
                           VerticalAlignment="Center"
                           IsActive="False" />
             <Button x:Name="EditButton"
+                    Grid.Column="2"
                     Content="&#xE713;"
                     FontFamily="Segoe MDL2 Assets"
                     FontSize="16"
@@ -169,7 +260,7 @@
                     CornerRadius="20"
                     Click="OnEditClick"
                     ToolTipService.ToolTip="Edit configuration" />
-        </StackPanel>
+        </Grid>
 
         <!-- First load, before there is anything else to show -->
         <TextBlock x:Name="LoadingState"
