@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
+using System.Windows.Threading;
 
 namespace LaunchDeck.Companion.Editor;
 
@@ -23,7 +24,9 @@ public static class LiveRegion
         var element = (TextBlock)d;
         element.Text = (string?)e.NewValue ?? "";
         AutomationProperties.SetLiveSetting(element, AutomationLiveSetting.Polite);
-        if (element.Text.Length > 0 && AutomationPeer.ListenerExists(AutomationEvents.LiveRegionChanged))
-            UIElementAutomationPeer.CreatePeerForElement(element)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        if (element.Text.Length == 0 || !AutomationPeer.ListenerExists(AutomationEvents.LiveRegionChanged)) return;
+        // The text can still be hidden here, because it appears together with its first content.
+        element.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+            UIElementAutomationPeer.CreatePeerForElement(element)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged));
     }
 }

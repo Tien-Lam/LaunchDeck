@@ -380,7 +380,7 @@ Widget requests the companion to open the WPF config editor window.
 |----------|--------|-----------|----------------------|
 | `status` | string | always    | `"ok"` or `"error"`  |
 
-If the editor is already open, the companion focuses the existing window instead of opening a second one.
+If the editor is already open, the companion focuses the existing window instead of opening a second one. In both cases it then brings the editor in front of the window in use, trying for up to 3 seconds after it has answered, and logs the result.
 
 **Example request:**
 

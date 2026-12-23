@@ -48,6 +48,9 @@ internal static class NativeMethods
     [DllImport("user32.dll")]
     private static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
 
+    [DllImport("user32.dll")]
+    private static extern nint GetLastActivePopup(nint hWnd);
+
     private const int SW_RESTORE = 9;
 
     internal static ForegroundObservation GetForegroundObservation()
@@ -166,6 +169,37 @@ internal static class NativeMethods
             launchedProcessId,
             launchedProcessName,
             targetWindow,
+            events);
+    }
+
+    /// <summary>
+    /// Brings one of our own windows, or the dialog open on it, in front of other programs. Windows
+    /// ignores a plain Activate while another program, such as Game Bar, is in the foreground.
+    /// </summary>
+    internal static async Task<FocusResult> FocusOwnWindowAsync(nint hWnd, int timeoutMs = 3000, int intervalMs = 100)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        using var process = Process.GetCurrentProcess();
+        string[] processNames = [process.ProcessName];
+        var events = new List<string>();
+        var attempts = 0;
+        var success = false;
+        // The window can be closed in the meantime.
+        while (!success && stopwatch.ElapsedMilliseconds < timeoutMs && IsWindowVisible(hWnd))
+        {
+            if (attempts++ > 0) await Task.Delay(intervalMs);
+            success = await TryFocusWindowAsync(GetLastActivePopup(hWnd), processNames, events, "own-window", restore: false);
+        }
+
+        return BuildFocusResult(
+            success,
+            success ? "focused own window" : "window closed or timed out",
+            attempts,
+            stopwatch,
+            processNames,
+            process.Id,
+            process.ProcessName,
+            GetWindowSnapshot(hWnd),
             events);
     }
 
@@ -353,7 +387,8 @@ internal static class NativeMethods
         nint hWnd,
         string[] expectedProcessNames,
         List<string> events,
-        string source)
+        string source,
+        bool restore = true)
     {
         if (hWnd == nint.Zero)
             return false;
@@ -381,7 +416,8 @@ internal static class NativeMethods
         var lastError = 0;
         try
         {
-            ShowWindow(hWnd, SW_RESTORE);
+            // Also shrinks a maximized window.
+            if (restore) ShowWindow(hWnd, SW_RESTORE);
             BringWindowToTop(hWnd);
             SetFocus(hWnd);
             setForeground = SetForegroundWindow(hWnd);

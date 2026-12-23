@@ -1,6 +1,8 @@
 using System;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Interop;
 
 namespace LaunchDeck.Companion;
 
@@ -55,6 +57,7 @@ public static class EditorManager
                 if (_editorWindow.WindowState == WindowState.Minimized)
                     _editorWindow.WindowState = WindowState.Normal;
                 _editorWindow.Activate();
+                _ = BringToFrontAsync(_editorWindow);
                 return;
             }
 
@@ -67,6 +70,22 @@ public static class EditorManager
                     _editorWindow = null;
             };
             _editorWindow.Show();
+            _ = BringToFrontAsync(_editorWindow);
         });
+    }
+
+    private static async Task BringToFrontAsync(Window window)
+    {
+        try
+        {
+            var hWnd = new WindowInteropHelper(window).Handle;
+            // Not on the window's own thread, which must keep responding while this waits.
+            var focus = await Task.Run(() => NativeMethods.FocusOwnWindowAsync(hWnd));
+            Log.Write($"EditorManager: focus complete success={focus.Success} reason={focus.Reason} attempts={focus.Attempts} elapsedMs={focus.ElapsedMs} foreground={focus.ForegroundWindow}");
+        }
+        catch (Exception ex)
+        {
+            Log.Write($"EditorManager: focus failed — {Log.Describe(ex)}");
+        }
     }
 }

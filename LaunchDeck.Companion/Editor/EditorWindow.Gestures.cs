@@ -237,6 +237,8 @@ public partial class EditorWindow
         // Changing the text from outside puts the cursor at its start.
         else if (command != ViewModel.SaveCommand && Keyboard.FocusedElement is TextBox field)
             field.CaretIndex = field.Text.Length;
+        else
+            Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, FocusIfLost);
         e.Handled = true;
     }
 
@@ -345,6 +347,15 @@ public partial class EditorWindow
     private void OnInspectorFocused(object sender, KeyboardFocusChangedEventArgs e)
     {
         if (e.OriginalSource == sender && Mouse.LeftButton == MouseButtonState.Released)
+            FocusSelectedTileOrPage();
+    }
+
+    /// <summary>
+    /// The window itself gets the focus when undo hides a menu that had it, because a menu is its own focus scope.
+    /// </summary>
+    private void FocusIfLost()
+    {
+        if (Keyboard.FocusedElement == this)
             FocusSelectedTileOrPage();
     }
 

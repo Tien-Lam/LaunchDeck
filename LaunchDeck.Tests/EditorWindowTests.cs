@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
@@ -10,6 +11,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using LaunchDeck.Companion.Editor;
+using LaunchDeck.Companion.Localization;
 
 namespace LaunchDeck.Tests;
 
@@ -340,6 +342,35 @@ public sealed class EditorWindowTests : IDisposable
 
         Assert.Same(vm.Tiles[1], vm.SelectedTile);
     });
+
+    [Fact]
+    public void UndoingAnItemAwayFromItsPageMenu_PassesTheFocusOn() => WithWindow((window, vm) =>
+    {
+        vm.AddExeCommand.Execute(null);
+        Pump();
+        var menu = FindAll<MenuItem>(window).Single(m => Equals(m.Header, Strings.Get("MoveToPage")));
+        menu.Focus();
+        Assert.Same(menu, Keyboard.FocusedElement);
+
+        var keys = new byte[256];
+        keys[KeyInterop.VirtualKeyFromKey(Key.LeftCtrl)] = 0x80;
+        SetKeyboardState(keys);
+        try
+        {
+            Press(menu, Key.Z);
+        }
+        finally
+        {
+            SetKeyboardState(new byte[256]);
+        }
+
+        Pump();
+        Assert.False(vm.HasSelection);
+        Assert.Same(Container(window, "PageList", vm.SelectedPage!), Keyboard.FocusedElement);
+    });
+
+    [DllImport("user32.dll")]
+    private static extern bool SetKeyboardState(byte[] keys);
 
     private static void Press(UIElement target, Key key) => target.RaiseEvent(
         new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(target)!, 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
