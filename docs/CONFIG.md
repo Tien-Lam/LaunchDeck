@@ -157,7 +157,7 @@ A version 1 file has a top-level `items` array and no pages. It is read as one H
 
 LaunchDeck 1.1.6 and earlier cannot read pages and would show a version 2 file as empty. Windows also does not install an older version over a newer one, and uninstalling LaunchDeck deletes its config. To go back:
 
-1. Copy your version 1 file to a folder outside LaunchDeck's. That is `config.json` if you have not saved in the new editor yet, or `config.json.bak` if you have saved once. After a second save, only a copy you made earlier is left.
+1. Copy your version 1 file to a folder outside LaunchDeck's. Look in the [private folder](#private-copy-for-the-installed-app) first, then in `%LOCALAPPDATA%\LaunchDeck`. The file is `config.json` if you have not saved in the new editor yet, or `config.json.bak` if you have saved once. After a second save, only a copy you made earlier is left.
 2. Uninstall LaunchDeck and install the older version.
 3. Before you open the widget, put the file back as `%LOCALAPPDATA%\LaunchDeck\config.json`. Create the folder if it is missing.
 
