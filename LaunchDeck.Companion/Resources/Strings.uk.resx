@@ -101,4 +101,6 @@
   <data name="SizeHelp" xml:space="preserve"><value>Стовпці × рядки. Shift і клавіші зі стрілками змінюють розмір вибраної плитки на одну клітинку.</value></data>
   <data name="SearchApps" xml:space="preserve"><value>Пошук програм</value></data>
   <data name="AppsUnavailable" xml:space="preserve"><value>Не вдалося отримати список установлених програм.</value></data>
+  <data name="PageListWidth" xml:space="preserve"><value>Ширина списку сторінок</value></data>
+  <data name="SettingsWidth" xml:space="preserve"><value>Ширина панелі налаштувань</value></data>
 </root>

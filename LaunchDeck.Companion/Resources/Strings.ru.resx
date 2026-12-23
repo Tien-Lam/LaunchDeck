@@ -101,4 +101,6 @@
   <data name="SizeHelp" xml:space="preserve"><value>Столбцы × строки. Shift и клавиши со стрелками изменяют размер выбранной плитки на одну ячейку.</value></data>
   <data name="SearchApps" xml:space="preserve"><value>Поиск приложений</value></data>
   <data name="AppsUnavailable" xml:space="preserve"><value>Не удалось получить список установленных приложений.</value></data>
+  <data name="PageListWidth" xml:space="preserve"><value>Ширина списка страниц</value></data>
+  <data name="SettingsWidth" xml:space="preserve"><value>Ширина панели настроек</value></data>
 </root>

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
@@ -237,7 +238,7 @@ public sealed class EditorWindowTests : IDisposable
     {
         var controls = FindAll<Control>(root).Where(c =>
             c is ButtonBase or TextBoxBase or RangeBase or Selector or ListBoxItem or Thumb or MenuItem &&
-            include(c) && c is not (ScrollBar or GridSplitter) &&
+            include(c) && c is not ScrollBar &&
             // Parts of a named control, such as a slider's thumb, are not separate controls. Our own templates name theirs.
             (c.TemplatedParent == null || c.Name is "RenameBox" or "ResizeHandle")).ToList();
         Assert.True(controls.Count >= atLeast, $"Only {controls.Count} controls found.");
@@ -323,6 +324,21 @@ public sealed class EditorWindowTests : IDisposable
         Assert.True(vm.Tiles[1].IsRenaming);
         Assert.Same(vm.Tiles[1], vm.SelectedTile);
         Press(container, Key.Escape);
+    });
+
+    [Fact]
+    public void TheMenuKey_SelectsATileThatOnlyHasTheFocus() => WithWindow((window, vm) =>
+    {
+        var container = Container(window, "TileList", vm.Tiles[1]);
+        container.Focus();
+        Assert.False(vm.HasSelection);
+
+        // WPF raises this before it shows the menu, but only WPF can create its arguments.
+        var opening = (RoutedEventArgs)Activator.CreateInstance(
+            typeof(ContextMenuEventArgs), BindingFlags.Instance | BindingFlags.NonPublic, null, [container, true], null)!;
+        container.RaiseEvent(opening);
+
+        Assert.Same(vm.Tiles[1], vm.SelectedTile);
     });
 
     private static void Press(UIElement target, Key key) => target.RaiseEvent(

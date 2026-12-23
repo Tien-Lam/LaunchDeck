@@ -101,4 +101,6 @@
   <data name="SizeHelp" xml:space="preserve"><value>Columns × rows. Shift with the arrow keys changes the selected tile's size by one cell.</value></data>
   <data name="SearchApps" xml:space="preserve"><value>Search apps</value></data>
   <data name="AppsUnavailable" xml:space="preserve"><value>Could not list the installed apps.</value></data>
+  <data name="PageListWidth" xml:space="preserve"><value>Page list width</value></data>
+  <data name="SettingsWidth" xml:space="preserve"><value>Settings pane width</value></data>
 </root>

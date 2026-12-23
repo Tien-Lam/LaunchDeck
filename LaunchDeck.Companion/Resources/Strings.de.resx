@@ -101,4 +101,6 @@
   <data name="SizeHelp" xml:space="preserve"><value>Spalten × Zeilen. Umschalttaste und Pfeiltasten ändern die Größe der ausgewählten Kachel um eine Zelle.</value></data>
   <data name="SearchApps" xml:space="preserve"><value>Apps suchen</value></data>
   <data name="AppsUnavailable" xml:space="preserve"><value>Die installierten Apps konnten nicht aufgelistet werden.</value></data>
+  <data name="PageListWidth" xml:space="preserve"><value>Breite der Seitenliste</value></data>
+  <data name="SettingsWidth" xml:space="preserve"><value>Breite des Einstellungsbereichs</value></data>
 </root>

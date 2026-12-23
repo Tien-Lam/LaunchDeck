@@ -101,4 +101,6 @@
   <data name="SizeHelp" xml:space="preserve"><value>列 × 行。按住 Shift 并按方向键，可将所选磁贴的大小更改一个单元格。</value></data>
   <data name="SearchApps" xml:space="preserve"><value>搜索应用</value></data>
   <data name="AppsUnavailable" xml:space="preserve"><value>无法列出已安装的应用。</value></data>
+  <data name="PageListWidth" xml:space="preserve"><value>页面列表宽度</value></data>
+  <data name="SettingsWidth" xml:space="preserve"><value>设置窗格宽度</value></data>
 </root>

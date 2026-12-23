@@ -121,7 +121,7 @@
                 </ListBox>
             </DockPanel>
 
-            <GridSplitter Grid.Column="1" Style="{StaticResource PaneSplitter}"/>
+            <GridSplitter Grid.Column="1" Style="{StaticResource PaneSplitter}" AutomationProperties.Name="{localization:Loc PageListWidth}"/>
 
             <!-- Live preview. Drawn from the same placements as the widget. -->
             <Border Grid.Column="2" Background="{StaticResource PreviewBackdrop}" CornerRadius="8">
@@ -187,7 +187,7 @@
                 </DockPanel>
             </Border>
 
-            <GridSplitter Grid.Column="3" Style="{StaticResource PaneSplitter}"/>
+            <GridSplitter Grid.Column="3" Style="{StaticResource PaneSplitter}" AutomationProperties.Name="{localization:Loc SettingsWidth}"/>
 
             <!-- Inspector -->
             <ScrollViewer Grid.Column="4" GotKeyboardFocus="OnInspectorFocused" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"

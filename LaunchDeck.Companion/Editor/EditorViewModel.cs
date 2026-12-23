@@ -229,8 +229,9 @@ public class EditorViewModel : ObservableObject
     /// <summary>Tells the user when the existing config was unreadable, before they save over it.</summary>
     public void ShowLoadError()
     {
-        if (_model.LoadError != null)
-            ShowErrorAction?.Invoke(Strings.Format("LoadFailedMessage", _model.LoadError), Strings.Get("LoadFailedTitle"));
+        if (_model.LoadError == null) return;
+        Log.Write("Editor: the config is not valid and was not loaded");
+        ShowErrorAction?.Invoke(Strings.Format("LoadFailedMessage", _model.LoadError), Strings.Get("LoadFailedTitle"));
     }
 
     /// <summary>Fills in the app chosen in the Store picker.</summary>

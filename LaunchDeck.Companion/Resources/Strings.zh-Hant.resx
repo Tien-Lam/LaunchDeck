@@ -101,4 +101,6 @@
   <data name="SizeHelp" xml:space="preserve"><value>欄 × 列。按住 Shift 並按方向鍵，可將所選磚的大小變更一個儲存格。</value></data>
   <data name="SearchApps" xml:space="preserve"><value>搜尋應用程式</value></data>
   <data name="AppsUnavailable" xml:space="preserve"><value>無法列出已安裝的應用程式。</value></data>
+  <data name="PageListWidth" xml:space="preserve"><value>頁面清單寬度</value></data>
+  <data name="SettingsWidth" xml:space="preserve"><value>設定窗格寬度</value></data>
 </root>
