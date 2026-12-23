@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Threading;
 using LaunchDeck.Companion.Editor;
@@ -62,22 +63,73 @@ public sealed class EditorWindowTests : IDisposable
     });
 
     [Fact]
-    public void Undo_InAField_CannotBringBackAnotherTilesText() => WithWindow((window, vm) =>
+    public void InspectorFields_LeaveUndoToTheEditor() => WithWindow((window, vm) =>
     {
         vm.SelectedTile = vm.Tiles[0];
         Pump();
-        var args = FindAll<TextBox>(window).Single(b => b.GetBindingExpression(TextBox.TextProperty)?.ResolvedSourcePropertyName == "Args");
-        // Unlike setting Text, this records undo history as typing does.
-        args.SelectedText = "secret";
-        args.SelectAll();
-        args.SelectedText = "";
-        Assert.True(args.CanUndo);
+        var fields = FindAll<TextBox>(window).Where(b => b.IsVisible).ToList();
 
+        // A box with its own undo history could bring one tile's text into another.
+        Assert.Equal(4, fields.Count);
+        Assert.All(fields, field => Assert.False(field.IsUndoEnabled));
+    });
+
+    [Fact]
+    public void Renaming_ShowsABoxOnThatTileOnly() => WithWindow((window, vm) =>
+    {
         vm.SelectedTile = vm.Tiles[1];
+        vm.RenameCommand.Execute(null);
         Pump();
-        args.Undo();
 
-        Assert.Equal("", vm.Tiles[1].Args);
+        var list = (ListBox)window.FindName("TileList");
+        var box = Assert.Single(FindAll<TextBox>(list), b => b.IsVisible);
+        Assert.Equal("B", box.Text);
+        box.Text = "Typed";
+        vm.CommitRename(vm.Tiles[1]);
+        Assert.Equal("Typed", vm.Tiles[1].Name);
+    });
+
+    [Fact]
+    public void OnlyTheSelectedTile_HasAResizeHandle() => WithWindow((window, vm) =>
+    {
+        vm.SelectedTile = vm.Tiles[0];
+        Pump();
+
+        var handle = Assert.Single(FindAll<Thumb>((ListBox)window.FindName("TileList")), t => t.IsVisible);
+        Assert.Same(vm.Tiles[0], handle.DataContext);
+    });
+
+    [Fact]
+    public void Save_IncludesTheNameBeingTypedOnATile() => WithWindow((window, vm) =>
+    {
+        vm.SelectedTile = vm.Tiles[1];
+        vm.RenameCommand.Execute(null);
+        vm.SelectedTile.RenameText = "Typed";
+
+        vm.SaveCommand.Execute(null);
+
+        Assert.False(vm.IsDirty);
+        Assert.False(vm.SelectedTile.IsRenaming);
+        Assert.Contains("\"Typed\"", File.ReadAllText(Path.Combine(_dir, "config.json")));
+    });
+
+    [Fact]
+    public void UndoDuringAResize_EndsIt() => WithWindow((window, vm) =>
+    {
+        var tile = vm.SelectedTile = vm.Tiles[1];
+        vm.ResizeCommand.Execute(TileSize.Wide);
+        Pump();
+        var handle = Assert.Single(FindAll<Thumb>((ListBox)window.FindName("TileList")), t => t.IsVisible);
+
+        handle.RaiseEvent(new DragStartedEventArgs(0, 0));
+        Assert.Same(tile, vm.GestureTile);
+        vm.UndoCommand.Execute(null);
+        handle.RaiseEvent(new DragDeltaEventArgs(1, 1));
+        handle.RaiseEvent(new DragCompletedEventArgs(1, 1, canceled: false));
+
+        Assert.Equal(TileSize.Small, tile.Size);
+        Assert.False(vm.IsDirty);
+        Assert.True(vm.RedoCommand.CanExecute(null));
     });
 
     [Fact]

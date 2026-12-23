@@ -249,6 +249,18 @@ Tests that the preview matches the shared layout engine, that a tile keeps its i
 
 Source under test: `LaunchDeck.Companion/Editor/EditorViewModel.cs`, `TileViewModel.cs`, `TileIconLoader.cs`, `IconSource.cs`
 
+### EditorHistoryTests
+
+Tests that every kind of edit can be undone and redone, by comparing the saved file. Also covers typing as one step, the clean point after a save, what is selected after an undo, the 100-step limit, and that the copies include every config field.
+
+Source under test: `LaunchDeck.Companion/Editor/EditorHistory.cs`, `EditorModel.cs`
+
+### EditorGestureTests
+
+Tests what drags, resizes, shortcuts, renames and name suggestions do, by calling the view model as the window does. A drag must preview exactly what dropping gives, and canceling must change nothing.
+
+Source under test: `LaunchDeck.Companion/Editor/EditorViewModel.cs`, `TileSize.cs`, `NameSuggestion.cs`, `AutoScroll.cs`
+
 ### EditorWindowTests
 
 Opens the real editor window off-screen and checks tile positions, selection and the minimum window size. Any WPF binding error fails the test, because a mistyped binding compiles and only shows up at run time. Window tests share one WPF thread (`WpfThread`), since a process can only have one WPF `Application`.
@@ -488,6 +500,7 @@ environment, checklist results, and linked defects on that GitHub issue.
 - **Store app launch:** Click a store-type item. Verify the store app launches.
 - **Add EXE via editor:** Open the editor (gear button), click "+ Add item" > "EXE Application". Verify a new tile is added and selected. Set a name and browse for an EXE, then click "Save and Refresh". Verify the item appears in the widget grid.
 - **Add Store App via editor:** Click "+ Add item" > "Store App". Verify a new tile is added and selected. Click Browse in the inspector to open the Store App Picker. Select an app and verify Name and Path are populated. Save and verify the item appears.
+- **Drag and resize:** Drag a tile to another place and drag its corner handle. Verify the preview shows the result before you release, Escape cancels, and the preview scrolls near its edges.
 - **Unsaved changes prompt:** Make a change (add, edit, delete, or reorder), then close the window. Verify a themed dialog appears with Save / Don't Save / Cancel options.
 - **Store App Picker scrolling:** Open the Store App Picker and verify smooth scrolling with touch, keyboard arrows, and mouse wheel.
 - **Icon display:** Verify EXE items show extracted icons and URL items show favicons.

@@ -69,4 +69,10 @@
   <data name="IssueUrlScheme" xml:space="preserve"><value>URL は http:// または https:// で始まる必要があります。</value></data>
   <data name="IssueStorePrefix" xml:space="preserve"><value>パスは shell:AppsFolder\ で始まる必要があります。</value></data>
   <data name="ValidationOnPage" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Undo" xml:space="preserve"><value>元に戻す</value></data>
+  <data name="Redo" xml:space="preserve"><value>やり直し</value></data>
+  <data name="Rename" xml:space="preserve"><value>名前の変更</value></data>
+  <data name="SizeLabel" xml:space="preserve"><value>サイズ</value></data>
+  <data name="ResizeHandle" xml:space="preserve"><value>ドラッグしてサイズを変更</value></data>
+  <data name="UseSuggestedName" xml:space="preserve"><value>「{0}」を使用</value></data>
 </root>

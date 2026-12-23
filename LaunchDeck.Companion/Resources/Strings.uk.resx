@@ -69,4 +69,10 @@
   <data name="IssueUrlScheme" xml:space="preserve"><value>URL має починатися з http:// або https://.</value></data>
   <data name="IssueStorePrefix" xml:space="preserve"><value>Шлях має починатися з shell:AppsFolder\.</value></data>
   <data name="ValidationOnPage" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Undo" xml:space="preserve"><value>Скасувати</value></data>
+  <data name="Redo" xml:space="preserve"><value>Повторити</value></data>
+  <data name="Rename" xml:space="preserve"><value>Перейменувати</value></data>
+  <data name="SizeLabel" xml:space="preserve"><value>Розмір</value></data>
+  <data name="ResizeHandle" xml:space="preserve"><value>Перетягніть, щоб змінити розмір</value></data>
+  <data name="UseSuggestedName" xml:space="preserve"><value>Використати «{0}»</value></data>
 </root>
