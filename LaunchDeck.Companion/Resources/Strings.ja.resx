@@ -75,4 +75,25 @@
   <data name="SizeLabel" xml:space="preserve"><value>サイズ</value></data>
   <data name="ResizeHandle" xml:space="preserve"><value>ドラッグしてサイズを変更</value></data>
   <data name="UseSuggestedName" xml:space="preserve"><value>「{0}」を使用</value></data>
+  <data name="AddPage" xml:space="preserve"><value>+ ページを追加</value></data>
+  <data name="NewPage" xml:space="preserve"><value>新しいページ</value></data>
+  <data name="PageCopyName" xml:space="preserve"><value>{0} (コピー)</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>複製</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>上へ移動</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>下へ移動</value></data>
+  <data name="OpensFirst" xml:space="preserve"><value>最初に表示</value></data>
+  <data name="OpenFirst" xml:space="preserve"><value>このページを最初に表示</value></data>
+  <data name="DeletePageTitle" xml:space="preserve"><value>ページを削除</value></data>
+  <data name="DeletePageMessage" xml:space="preserve"><value>「{0}」({1}) を削除しますか?</value></data>
+  <data name="DeletePageNewDefault" xml:space="preserve"><value>以後、ウィジェットは最初に「{0}」を表示します。</value></data>
+  <data name="MoveToPage" xml:space="preserve"><value>ページへ移動</value></data>
+  <data name="MoveToPageToolTip" xml:space="preserve"><value>そのページの末尾に項目を追加します</value></data>
+  <data name="AllPages" xml:space="preserve"><value>すべてのページ</value></data>
+  <data name="MaxColumnsToolTip" xml:space="preserve"><value>幅の狭いウィンドウでは少なくなります。これより幅の広いタイルはこの列数に縮小されます。</value></data>
+  <data name="ShowLabels" xml:space="preserve"><value>タイルに名前を表示</value></data>
+  <data name="WindowWidth" xml:space="preserve"><value>ウィジェットの幅</value></data>
+  <data name="ColumnsShown" xml:space="preserve"><value>列数: {0}</value></data>
+  <data name="MaxColumnsLabel" xml:space="preserve"><value>最大列数</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>タイルのサイズ</value></data>
+  <data name="GapLabel" xml:space="preserve"><value>タイルの間隔</value></data>
 </root>

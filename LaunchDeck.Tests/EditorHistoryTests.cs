@@ -20,7 +20,18 @@ public sealed class EditorHistoryTests : IDisposable
         ["rename"] = m => m.Rename("a", "Renamed"),
         ["reorder"] = m => m.MoveTo("a", 3),
         ["resize"] = m => m.Resize("a", 2, 2),
-        ["setting"] = m => m.FocusLaunchedApps = false
+        ["setting"] = m => m.FocusLaunchedApps = false,
+        ["move to page"] = m => m.MoveToPage("a", "games"),
+        ["add page"] = m => m.AddPage("New"),
+        ["duplicate page"] = m => m.DuplicatePage("home", "Copy"),
+        ["rename page"] = m => m.RenamePage("home", "Renamed"),
+        ["move page"] = m => m.MovePage("home", 1),
+        ["default page"] = m => m.SetDefaultPage("games"),
+        ["delete page"] = m => m.RemovePage("home"),
+        ["columns"] = m => m.SetMaxColumns(2),
+        ["cell size"] = m => m.SetCellSize(100),
+        ["gap"] = m => m.SetGap(0),
+        ["labels"] = m => m.SetShowLabels(false)
     };
 
     [Theory]

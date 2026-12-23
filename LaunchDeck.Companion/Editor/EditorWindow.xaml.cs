@@ -51,6 +51,22 @@ public partial class EditorWindow : Window
             ViewModel.SelectedTile = null;
     }
 
+    private void OnMoveToPageClick(object sender, RoutedEventArgs e) =>
+        ViewModel.MoveToPageCommand.Execute(((MenuItem)sender).DataContext);
+
+    /// <summary>
+    /// Starts a new undo step for a drag or click on a slider, even after using its keys. Also focuses it,
+    /// which a click on the track doesn't do. The slider marks the click as handled, so this is on the panel around it.
+    /// </summary>
+    private void OnSettingsPressed(object sender, MouseButtonEventArgs e)
+    {
+        ViewModel.EndTyping();
+        FindAncestor<Slider>(e.OriginalSource as DependencyObject)?.Focus();
+    }
+
+    /// <summary>The next drag or click is a new undo step.</summary>
+    private void OnSliderReleased(object sender, MouseButtonEventArgs e) => ViewModel.EndTyping();
+
     private void OnFieldLostFocus(object sender, KeyboardFocusChangedEventArgs e) => ViewModel.EndTyping();
 
     private void OnBrowsePathClick(object sender, RoutedEventArgs e)
@@ -89,7 +105,7 @@ public partial class EditorWindow : Window
 
     private void OnWindowClosing(object? sender, CancelEventArgs e)
     {
-        // A name still being typed on a tile counts as a change.
+        // A name still being typed on a tile or page counts as a change.
         ViewModel.CommitRename();
         if (!ViewModel.IsDirty) return;
 

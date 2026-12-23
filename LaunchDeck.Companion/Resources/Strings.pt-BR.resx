@@ -75,4 +75,25 @@
   <data name="SizeLabel" xml:space="preserve"><value>Tamanho</value></data>
   <data name="ResizeHandle" xml:space="preserve"><value>Arraste para redimensionar</value></data>
   <data name="UseSuggestedName" xml:space="preserve"><value>Usar “{0}”</value></data>
+  <data name="AddPage" xml:space="preserve"><value>+ Adicionar página</value></data>
+  <data name="NewPage" xml:space="preserve"><value>Nova página</value></data>
+  <data name="PageCopyName" xml:space="preserve"><value>{0} (cópia)</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>Duplicar</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Mover para cima</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Mover para baixo</value></data>
+  <data name="OpensFirst" xml:space="preserve"><value>abre primeiro</value></data>
+  <data name="OpenFirst" xml:space="preserve"><value>Abrir esta página primeiro</value></data>
+  <data name="DeletePageTitle" xml:space="preserve"><value>Excluir página</value></data>
+  <data name="DeletePageMessage" xml:space="preserve"><value>Excluir “{0}” ({1})?</value></data>
+  <data name="DeletePageNewDefault" xml:space="preserve"><value>O widget passará a abrir “{0}” primeiro.</value></data>
+  <data name="MoveToPage" xml:space="preserve"><value>Mover para a página</value></data>
+  <data name="MoveToPageToolTip" xml:space="preserve"><value>Coloca o item no fim dessa página</value></data>
+  <data name="AllPages" xml:space="preserve"><value>Todas as páginas</value></data>
+  <data name="MaxColumnsToolTip" xml:space="preserve"><value>Janelas estreitas mostram menos. Blocos mais largos são reduzidos a este número de colunas.</value></data>
+  <data name="ShowLabels" xml:space="preserve"><value>Mostrar nomes nos blocos</value></data>
+  <data name="WindowWidth" xml:space="preserve"><value>Largura do widget</value></data>
+  <data name="ColumnsShown" xml:space="preserve"><value>Colunas: {0}</value></data>
+  <data name="MaxColumnsLabel" xml:space="preserve"><value>Máximo de colunas</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>Tamanho dos blocos</value></data>
+  <data name="GapLabel" xml:space="preserve"><value>Espaço entre blocos</value></data>
 </root>

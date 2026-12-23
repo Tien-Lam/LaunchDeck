@@ -8,7 +8,7 @@ using System.Windows.Threading;
 namespace LaunchDeck.Companion.Editor;
 
 /// <summary>
-/// Mouse and keyboard input on the preview. What a drag or resize results in is decided by
+/// Mouse and keyboard input on the preview and the page list. What a drag or resize results in is decided by
 /// <see cref="EditorViewModel"/>; this only follows the pointer.
 /// </summary>
 public partial class EditorWindow
@@ -107,11 +107,20 @@ public partial class EditorWindow
             var onPage = Mouse.GetPosition(PreviewSurface);
             ViewModel.DragTo(_pressed!, onPage.X, onPage.Y);
         }
+        else if (GetPageUnderMouse() is { } page)
+        {
+            ViewModel.DragToPage(_pressed!, page);
+        }
         else
         {
             ViewModel.DragOutside(_pressed!);
         }
     }
+
+    private PageViewModel? GetPageUnderMouse() =>
+        PageList.InputHitTest(Mouse.GetPosition(PageList)) is DependencyObject hit
+            ? FindAncestor<ListBoxItem>(hit)?.DataContext as PageViewModel
+            : null;
 
     private void OnAutoScroll(object? sender, EventArgs e)
     {
@@ -214,14 +223,17 @@ public partial class EditorWindow
             _ => null
         };
         if (command == null) return;
-        // A name being typed on a tile isn't in the model yet, so its own undo applies.
-        if (ViewModel.SelectedTile?.IsRenaming == true && command != ViewModel.SaveCommand) return;
+        // A name being typed on a tile or page isn't in the model yet, so its own undo applies.
+        if (ViewModel.Renaming != null && command != ViewModel.SaveCommand) return;
 
         var tilesHadFocus = TileList.IsKeyboardFocusWithin;
+        var pagesHadFocus = PageList.IsKeyboardFocusWithin;
         if (command.CanExecute(null))
             command.Execute(null);
         if (tilesHadFocus)
             FocusSelectedTile();
+        else if (pagesHadFocus)
+            FocusSelectedPage();
         // Changing the text from outside puts the cursor at its start.
         else if (command != ViewModel.SaveCommand && Keyboard.FocusedElement is TextBox field)
             field.CaretIndex = field.Text.Length;
@@ -242,23 +254,53 @@ public partial class EditorWindow
         e.Handled = true;
     }
 
+    private void OnPageKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.OriginalSource is TextBox)
+        {
+            OnRenameKeyDown(e);
+            return;
+        }
+
+        if (ViewModel.GetPageShortcut(e.Key, Keyboard.Modifiers) is not { } command) return;
+        if (command.CanExecute(null))
+            command.Execute(null);
+        FocusSelectedPage();
+        e.Handled = true;
+    }
+
+    private void OnPageDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton != MouseButton.Left || e.OriginalSource is not DependencyObject source ||
+            FindAncestor<TextBoxBase>(source) != null || FindAncestor<ListBoxItem>(source) == null)
+            return;
+        ViewModel.RenamePageCommand.Execute(null);
+        FocusSelectedPage();
+        e.Handled = true;
+    }
+
     private void OnRenameKeyDown(KeyEventArgs e)
     {
-        if (ViewModel.SelectedTile is not { } tile || e.Key is not (Key.Enter or Key.Escape)) return;
+        if (ViewModel.Renaming is not { } renamed || e.Key is not (Key.Enter or Key.Escape)) return;
         if (e.Key == Key.Enter)
-            ViewModel.CommitRename(tile);
+            ViewModel.CommitRename(renamed);
         else
-            tile.EndRename();
-        FocusSelectedTile();
+            renamed.EndRename();
+        if (renamed is PageViewModel)
+            FocusSelectedPage();
+        else
+            FocusSelectedTile();
         e.Handled = true;
     }
 
     private void OnRenameLostFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
         // The box gets the focus back when its Cut, Copy and Paste menu closes.
-        if (e.NewFocus is DependencyObject focused && FindAncestor<ContextMenu>(focused) != null) return;
-        if (e.OriginalSource is TextBox { DataContext: TileViewModel tile })
-            ViewModel.CommitRename(tile);
+        if (e.NewFocus is DependencyObject focused &&
+            FindAncestor<ContextMenu>(focused) is { PlacementTarget: TextBox })
+            return;
+        if (e.OriginalSource is TextBox { DataContext: RenamableViewModel renamed })
+            ViewModel.CommitRename(renamed);
     }
 
     private void OnTileMenuClosed(object sender, RoutedEventArgs e) => FocusSelectedTile();
@@ -266,19 +308,31 @@ public partial class EditorWindow
     // The button hides itself.
     private void OnUseSuggestedNameClick(object sender, RoutedEventArgs e) => NameField.Focus();
 
+    private void OnPageMenuClosed(object sender, RoutedEventArgs e) => FocusSelectedPage();
+
+    private void OnPageButtonClick(object sender, RoutedEventArgs e) => FocusSelectedPage();
+
     private void OnDeleteClick(object sender, RoutedEventArgs e) => FocusSelectedTile();
 
+    private void FocusSelectedTile() => FocusSelected(TileList, () => ViewModel.SelectedTile);
+
+    private void FocusSelectedPage() => FocusSelected(PageList, () => ViewModel.SelectedPage);
+
     /// <summary>
-    /// Focuses the selected tile, or its name while renaming. A moved tile gets a new container, which
-    /// would otherwise lose the keyboard focus. Waits for that container to exist.
+    /// Focuses the selected tile or page, or its name while renaming. A moved one gets a new container,
+    /// which would otherwise lose the keyboard focus. Scrolls to it if needed. Waits for that container to exist.
     /// </summary>
-    private void FocusSelectedTile() => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+    private void FocusSelected(ListBox list, Func<RenamableViewModel?> getSelected) => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
     {
-        if (TileList.ItemContainerGenerator.ContainerFromItem(ViewModel.SelectedTile) is not ListBoxItem container)
+        var selected = getSelected();
+        if (selected == null || list.ItemContainerGenerator.ContainerFromItem(selected) is not ListBoxItem container)
         {
-            TileList.Focus();
+            list.Focus();
+            return;
         }
-        else if (ViewModel.SelectedTile!.IsRenaming && container.Template.FindName("RenameBox", container) is TextBox box)
+
+        container.BringIntoView();
+        if (selected.IsRenaming && container.Template.FindName("RenameBox", container) is TextBox box)
         {
             box.Focus();
             box.SelectAll();

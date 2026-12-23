@@ -75,4 +75,25 @@
   <data name="SizeLabel" xml:space="preserve"><value>TAILLE</value></data>
   <data name="ResizeHandle" xml:space="preserve"><value>Faites glisser pour redimensionner</value></data>
   <data name="UseSuggestedName" xml:space="preserve"><value>Utiliser « {0} »</value></data>
+  <data name="AddPage" xml:space="preserve"><value>+ Ajouter une page</value></data>
+  <data name="NewPage" xml:space="preserve"><value>Nouvelle page</value></data>
+  <data name="PageCopyName" xml:space="preserve"><value>{0} (copie)</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>Dupliquer</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Monter</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Descendre</value></data>
+  <data name="OpensFirst" xml:space="preserve"><value>ouverte en premier</value></data>
+  <data name="OpenFirst" xml:space="preserve"><value>Ouvrir cette page en premier</value></data>
+  <data name="DeletePageTitle" xml:space="preserve"><value>Supprimer la page</value></data>
+  <data name="DeletePageMessage" xml:space="preserve"><value>Supprimer « {0} » ({1}) ?</value></data>
+  <data name="DeletePageNewDefault" xml:space="preserve"><value>Le widget ouvrira alors « {0} » en premier.</value></data>
+  <data name="MoveToPage" xml:space="preserve"><value>Déplacer vers la page</value></data>
+  <data name="MoveToPageToolTip" xml:space="preserve"><value>Place l'élément à la fin de cette page</value></data>
+  <data name="AllPages" xml:space="preserve"><value>Toutes les pages</value></data>
+  <data name="MaxColumnsToolTip" xml:space="preserve"><value>Les fenêtres étroites en affichent moins. Les vignettes plus larges sont réduites à ce nombre de colonnes.</value></data>
+  <data name="ShowLabels" xml:space="preserve"><value>Afficher les noms sur les vignettes</value></data>
+  <data name="WindowWidth" xml:space="preserve"><value>Largeur du widget</value></data>
+  <data name="ColumnsShown" xml:space="preserve"><value>Colonnes : {0}</value></data>
+  <data name="MaxColumnsLabel" xml:space="preserve"><value>COLONNES MAXIMUM</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>TAILLE DES VIGNETTES</value></data>
+  <data name="GapLabel" xml:space="preserve"><value>ESPACE ENTRE LES VIGNETTES</value></data>
 </root>

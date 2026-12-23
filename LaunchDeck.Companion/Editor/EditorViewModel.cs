@@ -14,8 +14,19 @@ namespace LaunchDeck.Companion.Editor;
 /// </summary>
 public class EditorViewModel : ObservableObject
 {
-    /// <summary>The widget's default window width, from the package manifest.</summary>
-    internal const double DefaultPreviewWidth = 400;
+    /// <summary>The widget's smallest, default and largest window width, from the package manifest.</summary>
+    public static IReadOnlyList<int> WindowWidths { get; } = [300, 400, 600];
+
+    public static IReadOnlyList<int> ColumnChoices { get; } = Enumerable
+        .Range(ConfigLimits.MinColumns, ConfigLimits.MaxColumns - ConfigLimits.MinColumns + 1).ToList();
+
+    /// <summary>Properties that read the model, and so may change with any edit.</summary>
+    private static readonly string[] ModelProperties =
+    [
+        nameof(IsDirty), nameof(SelectedPage), nameof(OtherPages), nameof(IsDefaultPage),
+        nameof(CanSetDefaultPage), nameof(IsPageEmpty), nameof(PreviewWidth), nameof(PreviewHeight), nameof(WindowWidth),
+        nameof(ColumnsShown), nameof(MaxColumns), nameof(CellSize), nameof(Gap), nameof(ShowLabels), nameof(FocusLaunchedApps)
+    ];
 
     private static readonly TimeSpan IconEditDelay = TimeSpan.FromMilliseconds(400);
 
@@ -24,6 +35,7 @@ public class EditorViewModel : ObservableObject
     private readonly Action? _onSaved;
     private readonly TileIconLoader _icons;
     private PageLayout _layout;
+    private int _windowWidth = 400;
     private bool _refreshing;
     private Gesture? _gesture;
 
@@ -44,7 +56,7 @@ public class EditorViewModel : ObservableObject
         _icons = new TileIconLoader(loadIcon, iconEditDelay);
 
         _model.Load(configPath);
-        _layout = _model.Arrange(DefaultPreviewWidth);
+        _layout = _model.Arrange(_windowWidth);
         Refresh();
 
         SaveCommand = new RelayCommand(() => TrySave());
@@ -59,6 +71,14 @@ public class EditorViewModel : ObservableObject
         RenameCommand = new RelayCommand(() => SelectedTile?.BeginRename(), () => SelectedTile != null);
         UseSuggestedNameCommand = new RelayCommand(UseSuggestedName, () => SelectedTile?.HasSuggestedName == true);
         ResizeCommand = new RelayCommand<TileSize>(size => ResizeSelected(size), _ => SelectedTile != null);
+        MoveToPageCommand = new RelayCommand<PageViewModel>(MoveSelectedToPage, _ => SelectedTile != null);
+
+        AddPageCommand = new RelayCommand(AddPage);
+        RenamePageCommand = new RelayCommand(() => SelectedPage?.BeginRename());
+        DuplicatePageCommand = new RelayCommand(DuplicatePage);
+        DeletePageCommand = new RelayCommand(DeletePage, () => Pages.Count > 1);
+        MovePageUpCommand = new RelayCommand(() => MovePage(-1), () => _model.CanMovePage(_model.CurrentPage.Id, -1));
+        MovePageDownCommand = new RelayCommand(() => MovePage(1), () => _model.CanMovePage(_model.CurrentPage.Id, 1));
     }
 
     public Func<string, string, bool>? ConfirmAction { get; set; }
@@ -80,6 +100,16 @@ public class EditorViewModel : ObservableObject
     public ICommand UseSuggestedNameCommand { get; }
     /// <summary>Takes the new <see cref="TileSize"/> as its parameter.</summary>
     public ICommand ResizeCommand { get; }
+    /// <summary>Takes the destination <see cref="PageViewModel"/> as its parameter.</summary>
+    public ICommand MoveToPageCommand { get; }
+
+    // These act on the current page.
+    public ICommand AddPageCommand { get; }
+    public ICommand RenamePageCommand { get; }
+    public ICommand DuplicatePageCommand { get; }
+    public ICommand DeletePageCommand { get; }
+    public ICommand MovePageUpCommand { get; }
+    public ICommand MovePageDownCommand { get; }
 
     /// <summary>Pages in display order.</summary>
     public ObservableCollection<PageViewModel> Pages { get; } = new();
@@ -113,6 +143,63 @@ public class EditorViewModel : ObservableObject
     }
 
     public bool HasSelection => SelectedTile != null;
+
+    /// <summary>Pages that the selected tile can be moved to. The same list until they change, so that menus keep their items.</summary>
+    public IReadOnlyList<PageViewModel> OtherPages { get; private set; } = [];
+
+    public bool CanMoveToPage => HasSelection && OtherPages.Count > 0;
+
+    /// <summary>Can only be turned on. Another page has to take over for it to turn off.</summary>
+    public bool IsDefaultPage
+    {
+        get => _model.CurrentPage.Id == _model.DefaultPageId;
+        set
+        {
+            if (value && _model.SetDefaultPage(_model.CurrentPage.Id))
+                Refresh();
+        }
+    }
+
+    public bool CanSetDefaultPage => !IsDefaultPage;
+
+    /// <summary>The window width to preview, one of <see cref="WindowWidths"/>. Not part of the config.</summary>
+    public int WindowWidth
+    {
+        get => _windowWidth;
+        set
+        {
+            if (_windowWidth == value) return;
+            _windowWidth = value;
+            Refresh();
+        }
+    }
+
+    /// <summary>How many columns fit at the previewed width, which can be fewer than the most allowed.</summary>
+    public string ColumnsShown => Strings.Format("ColumnsShown", _layout.Grid.Columns);
+
+    public int MaxColumns
+    {
+        get => _model.Layout.MaxColumns;
+        set => RefreshIf(_model.SetMaxColumns(value));
+    }
+
+    public int CellSize
+    {
+        get => _model.Layout.CellSize;
+        set => RefreshIf(_model.SetCellSize(value));
+    }
+
+    public int Gap
+    {
+        get => _model.Layout.Gap;
+        set => RefreshIf(_model.SetGap(value));
+    }
+
+    public bool ShowLabels
+    {
+        get => _model.Layout.ShowLabels;
+        set => RefreshIf(_model.SetShowLabels(value));
+    }
 
     public bool IsPageEmpty => Tiles.Count == 0;
 
@@ -192,19 +279,26 @@ public class EditorViewModel : ObservableObject
             Rename(tile, name);
     }
 
-    /// <summary>Applies the name typed on a tile. A blank name keeps the old one.</summary>
-    internal void CommitRename(TileViewModel tile)
+    /// <summary>Applies the name typed on a tile or page. A blank name keeps the old one.</summary>
+    internal void CommitRename(RenamableViewModel renamed)
     {
-        if (tile.EndRename() is { } name)
+        if (renamed.EndRename() is not { } name) return;
+        if (renamed is TileViewModel tile)
             Rename(tile, name);
+        else if (renamed is PageViewModel page)
+            RefreshIf(_model.RenamePage(page.Id, name));
     }
 
-    /// <summary>Applies a name still being typed on a tile, before something that depends on it.</summary>
+    /// <summary>Applies a name still being typed on a tile or page, before something that depends on it.</summary>
     internal void CommitRename()
     {
-        if (SelectedTile is { IsRenaming: true } tile)
-            CommitRename(tile);
+        if (Renaming is { } renamed)
+            CommitRename(renamed);
     }
+
+    /// <summary>What is being renamed in place, or null.</summary>
+    internal RenamableViewModel? Renaming =>
+        Tiles.Cast<RenamableViewModel>().Concat(Pages).FirstOrDefault(r => r.IsRenaming);
 
     private void Rename(TileViewModel tile, string name)
     {
@@ -223,12 +317,21 @@ public class EditorViewModel : ObservableObject
         // room under the pointer would change the result again and the preview would flicker.
         var index = _layout.GetInsertionIndex(x, y);
         ShowGesture(tile, $"move {index}", isDrag: true,
-            () => _model.PreviewMove(tile.Id, index, DefaultPreviewWidth), () => _model.MoveTo(tile.Id, index));
+            () => _model.PreviewMove(tile.Id, index, _windowWidth), () => _model.MoveTo(tile.Id, index));
     }
 
     /// <summary>The tile was dragged to where it can't be dropped. Shows the page unchanged.</summary>
     internal void DragOutside(TileViewModel tile) =>
         ShowGesture(tile, "outside", isDrag: true, () => _layout, () => false);
+
+    /// <summary>Previews moving the tile to the end of another page. This page is shown unchanged.</summary>
+    internal void DragToPage(TileViewModel tile, PageViewModel page)
+    {
+        if (page.Id == _model.CurrentPage.Id)
+            DragOutside(tile);
+        else
+            ShowGesture(tile, $"page {page.Id}", isDrag: true, () => _layout, () => _model.MoveToPage(tile.Id, page.Id), page);
+    }
 
     /// <summary>Previews the size nearest to the dragged handle, without changing anything.</summary>
     internal void ResizeTo(TileViewModel tile, double width, double height)
@@ -237,7 +340,7 @@ public class EditorViewModel : ObservableObject
         if (index < 0) return;
         var size = TileSize.Snap(_layout.Grid, _layout.Placements[index], tile.Size, width, height);
         ShowGesture(tile, $"size {size.Text}", isDrag: false,
-            () => _model.PreviewResize(tile.Id, size.Columns, size.Rows, DefaultPreviewWidth),
+            () => _model.PreviewResize(tile.Id, size.Columns, size.Rows, _windowWidth),
             () => _model.Resize(tile.Id, size.Columns, size.Rows));
     }
 
@@ -257,13 +360,16 @@ public class EditorViewModel : ObservableObject
             Refresh();
     }
 
-    private void ShowGesture(TileViewModel tile, string result, bool isDrag, Func<PageLayout?> preview, Func<bool> commit)
+    private void ShowGesture(TileViewModel tile, string result, bool isDrag, Func<PageLayout?> preview, Func<bool> commit,
+        PageViewModel? target = null)
     {
         if (_gesture?.Result == result && _gesture.Tile == tile) return;
         if (!Tiles.Contains(tile) || preview() is not { } layout) return;
 
         _gesture = new Gesture(tile, result, layout, commit);
         tile.IsDragged = isDrag;
+        foreach (var page in Pages)
+            page.IsDropTarget = page == target;
         var items = _model.Items.ToDictionary(i => i.Id);
         var tiles = Tiles.ToDictionary(t => t.Id);
         foreach (var placement in layout.Placements)
@@ -290,6 +396,16 @@ public class EditorViewModel : ObservableObject
             _ => null
         };
     }
+
+    /// <summary>What a keyboard shortcut does while the page list has focus, or null if it isn't one.</summary>
+    internal ICommand? GetPageShortcut(Key key, ModifierKeys modifiers) => (modifiers, key) switch
+    {
+        (ModifierKeys.None, Key.F2) => RenamePageCommand,
+        (ModifierKeys.None, Key.Delete) => DeletePageCommand,
+        (ModifierKeys.Control, Key.Up) => MovePageUpCommand,
+        (ModifierKeys.Control, Key.Down) => MovePageDownCommand,
+        _ => null
+    };
 
     /// <summary>Saves the config. Returns false, still dirty, if the user declined or the save failed.</summary>
     public bool TrySave()
@@ -323,6 +439,41 @@ public class EditorViewModel : ObservableObject
         _automaticNames.Add((item.Id, item.Name));
         Refresh();
         SelectionMoved?.Invoke();
+    }
+
+    private void AddPage()
+    {
+        _model.AddPage(Strings.Get("NewPage"));
+        Refresh();
+        SelectedPage!.BeginRename();
+    }
+
+    private void DuplicatePage()
+    {
+        _model.DuplicatePage(_model.CurrentPage.Id, Strings.Format("PageCopyName", _model.CurrentPage.Name));
+        Refresh();
+    }
+
+    /// <summary>Asks first, unless the page is empty and isn't the one that opens first.</summary>
+    private void DeletePage()
+    {
+        if (SelectedPage is not { } page || _model.GetReplacement(page.Id) is not { } replacement) return;
+        if (!IsPageEmpty || page.IsDefault)
+        {
+            var message = Strings.Format("DeletePageMessage", page.Name, page.ItemCountText);
+            if (page.IsDefault)
+                message += "\n\n" + Strings.Format("DeletePageNewDefault", replacement.Name);
+            if (ConfirmAction?.Invoke(message, Strings.Get("DeletePageTitle")) != true) return;
+        }
+        RefreshIf(_model.RemovePage(page.Id));
+    }
+
+    private void MovePage(int direction) => RefreshIf(_model.MovePage(_model.CurrentPage.Id, direction));
+
+    private void MoveSelectedToPage(PageViewModel page)
+    {
+        if (_model.SelectedItemId != null)
+            RefreshIf(_model.MoveToPage(_model.SelectedItemId, page.Id));
     }
 
     private void DeleteSelected()
@@ -370,6 +521,11 @@ public class EditorViewModel : ObservableObject
         SelectionMoved?.Invoke();
     }
 
+    private void RefreshIf(bool changed)
+    {
+        if (changed) Refresh();
+    }
+
     /// <summary>Brings everything on screen in line with the model.</summary>
     private void Refresh()
     {
@@ -377,6 +533,8 @@ public class EditorViewModel : ObservableObject
         if (_gesture != null)
         {
             _gesture.Tile.IsDragged = false;
+            foreach (var page in Pages)
+                page.IsDropTarget = false;
             _gesture = null;
         }
 
@@ -385,11 +543,18 @@ public class EditorViewModel : ObservableObject
         {
             // A list box loses track of its selection if the selected item is removed while the
             // binding already points at another one, so move the selection first.
+            OnPropertyChanged(nameof(SelectedPage));
             OnPropertyChanged(nameof(SelectedTile));
 
-            Sync(Pages, _model.Pages, p => p.Id, p => p.Id, (p, _) => new PageViewModel(p.Id), (vm, p, _) => vm.Update(p));
+            Sync(Pages, _model.Pages, p => p.Id, p => p.Id,
+                (page, _) => new PageViewModel(page.Id),
+                (view, page, _) => view.Update(page, page.Id == _model.DefaultPageId));
 
-            _layout = _model.Arrange(DefaultPreviewWidth);
+            var otherPages = Pages.Where(p => p.Id != _model.CurrentPage.Id).ToList();
+            if (!otherPages.SequenceEqual(OtherPages))
+                OtherPages = otherPages;
+
+            _layout = _model.Arrange(_windowWidth);
             var showLabels = _model.Layout.ShowLabels;
             var removed = Sync(Tiles, _model.Items, t => t.Id, i => i.Id,
                 (item, index) => new TileViewModel(item, _layout.Placements[index], showLabels, EditItem, TypePath, ResizeItem),
@@ -405,12 +570,8 @@ public class EditorViewModel : ObservableObject
             _refreshing = false;
         }
 
-        OnPropertyChanged(nameof(IsDirty));
-        OnPropertyChanged(nameof(SelectedPage));
-        OnPropertyChanged(nameof(IsPageEmpty));
-        OnPropertyChanged(nameof(PreviewWidth));
-        OnPropertyChanged(nameof(PreviewHeight));
-        OnPropertyChanged(nameof(FocusLaunchedApps));
+        foreach (var property in ModelProperties)
+            OnPropertyChanged(property);
         OnSelectionChanged();
     }
 
@@ -421,6 +582,7 @@ public class EditorViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(SelectedTile));
         OnPropertyChanged(nameof(HasSelection));
+        OnPropertyChanged(nameof(CanMoveToPage));
         CommandManager.InvalidateRequerySuggested();
     }
 

@@ -74,18 +74,30 @@
     <Style x:Key="SidebarItem" TargetType="ListBoxItem">
         <Setter Property="Margin" Value="0,0,0,2"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource RoundedFocus}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
                     <Grid>
-                        <Border x:Name="Fill" CornerRadius="4" Background="Transparent"/>
+                        <Border x:Name="Fill" CornerRadius="4" Background="Transparent" BorderBrush="{StaticResource TileSelection}"/>
                         <Border x:Name="Marker" Width="3" Height="16" CornerRadius="1.5"
                                 HorizontalAlignment="Left" VerticalAlignment="Center"
                                 Background="{StaticResource TileSelection}" Visibility="Collapsed"/>
                         <ContentPresenter Margin="12,8"/>
+                        <!-- The box itself is translucent, so the border hides the label behind it. -->
+                        <Border VerticalAlignment="Center" Margin="6,2" CornerRadius="4" Background="{StaticResource PageBackground}"
+                                Visibility="{Binding IsRenaming, Converter={StaticResource BoolToVis}}">
+                            <TextBox x:Name="RenameBox" MinWidth="0" FontSize="14"
+                                     Text="{Binding RenameText, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="{localization:Loc Rename}"/>
+                        </Border>
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsDropTarget}" Value="True">
+                            <Setter TargetName="Fill" Property="Background" Value="{StaticResource TileBackgroundHover}"/>
+                            <Setter TargetName="Fill" Property="BorderThickness" Value="2"/>
+                        </DataTrigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Fill" Property="Background" Value="{StaticResource CardBackground}"/>
                         </Trigger>
@@ -113,6 +125,15 @@
     <!-- Text box whose edits go straight to the model. The window undoes them, not the box. -->
     <Style x:Key="InspectorField" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
         <Setter Property="IsUndoEnabled" Value="False"/>
+    </Style>
+
+    <!-- Slider for a layout setting in whole pixels -->
+    <Style x:Key="LayoutSlider" TargetType="Slider" BasedOn="{StaticResource {x:Type Slider}}">
+        <Setter Property="IsSnapToTickEnabled" Value="True"/>
+        <Setter Property="TickFrequency" Value="1"/>
+        <Setter Property="SmallChange" Value="1"/>
+        <Setter Property="IsMoveToPointEnabled" Value="True"/>
+        <Setter Property="Margin" Value="0,0,0,12"/>
     </Style>
 
     <!-- One choice in a row of tile sizes, drawn as a button -->
@@ -176,6 +197,9 @@
     </DataTemplate>
 
     <Style x:Key="PreviewTile" TargetType="ListBoxItem">
+        <!-- Unused by this template, but the default style looks them up on a list that a removed tile has left. -->
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Canvas.Left" Value="{Binding X}"/>
         <Setter Property="Canvas.Top" Value="{Binding Y}"/>
         <Setter Property="Width" Value="{Binding Width}"/>

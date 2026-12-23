@@ -13,15 +13,13 @@ namespace LaunchDeck.Companion.Editor;
 /// One tile in the preview, and the inspector's fields while it is selected. Edits go to the
 /// tile they were typed for by ID, so changing the selection can't redirect them.
 /// </summary>
-public sealed class TileViewModel : ObservableObject
+public sealed class TileViewModel : RenamableViewModel
 {
     private readonly Action<string, Action<LaunchItemConfig>, string> _edit;
     private readonly Action<TileViewModel, string> _typePath;
     private readonly Action<string, TileSize> _resize;
     private Snapshot _shown;
     private ImageSource? _icon;
-    private bool _isRenaming;
-    private string _renameText = "";
     private (string Path, string? Name) _suggestion = ("", null);
     private bool _isDragged;
 
@@ -89,18 +87,7 @@ public sealed class TileViewModel : ObservableObject
         set => SetSize(value, TileSize.Large);
     }
 
-    /// <summary>Whether the name is being edited on the tile itself.</summary>
-    public bool IsRenaming
-    {
-        get => _isRenaming;
-        private set => SetProperty(ref _isRenaming, value);
-    }
-
-    public string RenameText
-    {
-        get => _renameText;
-        set => SetProperty(ref _renameText, value);
-    }
+    protected override string CurrentName => Name;
 
     /// <summary>A name taken from the path, or null once the path is a different one, for example after an undo.</summary>
     public string? SuggestedName => _suggestion.Path == Path ? _suggestion.Name : null;
@@ -192,20 +179,6 @@ public sealed class TileViewModel : ObservableObject
         OnPropertyChanged(nameof(SuggestedName));
         OnPropertyChanged(nameof(HasSuggestedName));
         OnPropertyChanged(nameof(UseSuggestedNameText));
-    }
-
-    internal void BeginRename()
-    {
-        RenameText = Name;
-        IsRenaming = true;
-    }
-
-    /// <summary>Stops renaming and returns the text, or null when no rename was in progress.</summary>
-    internal string? EndRename()
-    {
-        if (!IsRenaming) return null;
-        IsRenaming = false;
-        return RenameText;
     }
 
     private void Edit(string current, string value, Action<LaunchItemConfig> change, [CallerMemberName] string field = "")

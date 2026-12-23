@@ -1,6 +1,9 @@
 using System.Windows;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using LaunchDeck.Companion.Editor;
@@ -133,6 +136,91 @@ public sealed class EditorWindowTests : IDisposable
     });
 
     [Fact]
+    public void Opening_ShowsTheLayoutSettingsWithoutChangingThem() => WithWindow((window, vm) =>
+    {
+        // A slider that gets its value before its range would clamp it, and could write that back.
+        Assert.Equal([80.0, 8.0], FindAll<Slider>(window).Select(s => s.Value));
+        Assert.False(vm.IsDirty);
+
+        vm.CellSize = 120;
+        Pump();
+        Assert.Contains(FindAll<TextBlock>(window), t => t.IsVisible && t.Text == "120 px");
+        Assert.Contains(FindAll<TextBlock>(window), t => t.IsVisible && t.Text == vm.ColumnsShown);
+        Assert.EndsWith("3", vm.ColumnsShown);
+    });
+
+    [Fact]
+    public void PressingAndReleasingASlider_SeparatesUndoSteps() => WithWindow((window, vm) =>
+    {
+        var slider = FindAll<Slider>(window).First();
+        vm.CellSize = 83;
+        RaiseMouse(slider, Mouse.PreviewMouseDownEvent);
+        vm.CellSize = 100;
+        RaiseMouse(slider, Mouse.PreviewMouseUpEvent);
+        vm.CellSize = 110;
+
+        vm.UndoCommand.Execute(null);
+        Assert.Equal(100, vm.CellSize);
+        vm.UndoCommand.Execute(null);
+        Assert.Equal(83, vm.CellSize);
+    });
+
+    [Fact]
+    public void MoveToPageMenus_ListTheOtherPagesAndMoveTheTile() => WithWindow((window, vm) =>
+    {
+        vm.SelectedPage = vm.Pages[1];
+        vm.RenamePageCommand.Execute(null);
+        vm.SelectedPage.RenameText = "My_Games";
+        vm.CommitRename();
+        vm.SelectedPage = vm.Pages[0];
+        vm.SelectedTile = vm.Tiles[0];
+        Pump();
+        var menu = FindAll<MenuItem>(window).Single(m => m.IsVisible && m.Items.OfType<PageViewModel>().Any());
+        menu.IsSubmenuOpen = true;
+        Pump();
+
+        var target = (MenuItem)menu.ItemContainerGenerator.ContainerFromIndex(0);
+        // Shown as it is, not with the underscore taken for an access key.
+        Assert.Contains(FindAll<TextBlock>(target), t => t.Text == "My_Games");
+        Assert.Empty(FindAll<AccessText>(target));
+        target.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        menu.IsSubmenuOpen = false;
+
+        Assert.Equal(["b"], vm.Tiles.Select(t => t.Id));
+        Assert.Equal("1", vm.Pages[1].ItemCountText.Split(' ')[0]);
+    });
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AddingOrDeletingAPage_HighlightsThePageShown(bool add) => WithWindow((window, vm) =>
+    {
+        vm.ConfirmAction = (_, _) => true;
+        (add ? vm.AddPageCommand : vm.DeletePageCommand).Execute(null);
+        Pump();
+
+        Assert.True(Container(window, "PageList", vm.SelectedPage!).IsSelected);
+        Assert.Equal(add ? 1 : 0, FindAll<TextBox>((ListBox)window.FindName("PageList")).Count(b => b.IsVisible));
+    });
+
+    [Fact]
+    public void AddingAPageToALongList_ScrollsToItsNameBox() => WithWindow((window, vm) =>
+    {
+        for (var i = 0; i < 30; i++)
+            vm.DuplicatePageCommand.Execute(null);
+        vm.SelectedPage = vm.Pages[0];
+        Pump();
+        var button = FindAll<Button>(window).Single(b => b.Command == vm.AddPageCommand);
+        ((IInvokeProvider)new ButtonAutomationPeer(button)).Invoke();
+        Pump();
+
+        var list = (ListBox)window.FindName("PageList");
+        var box = Assert.Single(FindAll<TextBox>(list), b => b.IsVisible);
+        Assert.Same(vm.Pages[^1], box.DataContext);
+        Assert.InRange(box.TranslatePoint(new Point(), list).Y, 0, list.ActualHeight);
+    });
+
+    [Fact]
     public void AddingToALongPage_ScrollsToTheNewTile() => WithWindow((window, vm) =>
     {
         for (var i = 0; i < 60; i++)
@@ -187,7 +275,7 @@ public sealed class EditorWindowTests : IDisposable
                 window.Show();
                 Pump();
                 test(window, (EditorViewModel)window.DataContext);
-                Assert.Empty(bindingErrors.Messages);
+                Assert.True(bindingErrors.Messages.Count == 0, string.Join("\n", bindingErrors.Messages.Take(3)));
             }
             finally
             {
@@ -202,6 +290,9 @@ public sealed class EditorWindowTests : IDisposable
 
     private static ListBoxItem Container(Window window, string list, object item) =>
         (ListBoxItem)((ListBox)window.FindName(list)).ItemContainerGenerator.ContainerFromItem(item);
+
+    private static void RaiseMouse(UIElement target, RoutedEvent routedEvent) =>
+        target.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = routedEvent });
 
     /// <summary>Lets layout and binding work finish.</summary>
     private static void Pump() => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);

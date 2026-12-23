@@ -230,7 +230,7 @@ The config editor (`EditorWindow`) is a WPF window with three resizable panes: p
 - **EditorModel** — the config being edited, the current page and the selected item ID. Has no UI types, and makes every change.
 - **EditorViewModel** — shows the model. Every command changes the model and then calls `Refresh`, which updates the pages, tiles and commands. Tiles and pages keep their view models, matched by ID, so selection and loaded icons survive a reflow.
 - **TileViewModel** — one tile, and the inspector's fields while it is selected. Edits are sent to the model by item ID, so an edit can only reach the item it was typed for.
-- **PageViewModel** — one page in the sidebar.
+- **PageViewModel** — one page in the sidebar. Shares renaming in place with tiles through `RenamableViewModel`.
 - **TileIconLoader**, **IconSource** — icon loading, see [Editor Icons](#editor-icons).
 - **EditorTheme.xaml** — shared resource dictionary with all colors, brushes, and styles (merged by both editor and picker windows)
 
@@ -241,9 +241,9 @@ The window's code-behind only follows the mouse and keyboard and opens dialogs. 
 ### Layout
 
 - **Header**: title and "Save and Refresh". It is outside the panes, so it is always visible.
-- **Pages** (left): every page with its item count. Selecting one shows it in the preview. The "+ Add item" menu (EXE Application / URL / Store App) is below.
-- **Preview** (center): the current page at the widget's default width of 400 pixels. Click a tile to select it, or the background to select nothing. An empty page says so.
-- **Inspector** (right): the selected item's fields, or the page and app settings when nothing is selected.
+- **Pages** (left): every page with its item count and which one opens first. Selecting one shows it in the preview. "+ Add page" and the "+ Add item" menu (EXE Application / URL / Store App) are below.
+- **Preview** (center): the current page at the widget's smallest, default or largest width (300, 400 or 600 pixels), and how many columns fit. The choice is not saved. Click a tile to select it, or the background to select nothing. An empty page says so.
+- **Inspector** (right): the selected item's fields, or the [page and layout settings](#pages-and-layout-settings) when nothing is selected.
 
 The window opens at 1120x700 and can shrink to 820x480. The panes shrink with it and scroll when needed.
 
@@ -253,11 +253,33 @@ The window opens at 1120x700 and can shrink to 820x480. The panes shrink with it
 - Browse for EXE opens a file picker. Browse for Store opens the Store App Picker and fills in both Name and Path.
 - Problems that would stop the item from launching are listed at the top.
 - Size offers 1 × 1, 2 × 1 and 2 × 2. None is marked when the tile has another size.
-- Buttons move the item earlier or later in the page, or delete it.
+- "Move to page" moves the item to the end of another page. Buttons move it earlier or later in its own page, or delete it.
 - Adding an item puts it at the end of the page and selects it.
-- With nothing selected, `Focus launched apps` sets the top-level `focusLaunchedApps` option, which is on by default.
 
 Nothing is written to disk until "Save and Refresh".
+
+### Pages and Layout Settings
+
+Pages are managed from the page list, with its right-click menu, or from the inspector while no tile is selected.
+
+| Action | Mouse | Keyboard in the page list |
+|--------|-------|----------|
+| Rename | Double-click | F2 |
+| Move up / down | Right-click menu | Ctrl+Up / Ctrl+Down |
+| Delete | Right-click menu | Delete |
+| Duplicate, open first | Right-click menu | Menu key |
+
+- A new page is added at the end, and its name can be typed right away. A copy goes after the original, and it and its items get new IDs.
+- There is always at least one page. Deleting a page that has items or that opens first asks for confirmation. The next page, or the previous one at the end, is then shown, and also opens first if the deleted page did.
+- "Open this page first" sets `defaultPageId`. It is turned off by choosing another page.
+
+The settings under "All pages" change `layout`, and the preview follows at once. They only offer the ranges in [Config](CONFIG.md).
+
+- **Most columns** sets `maxColumns`. Choosing fewer narrows wider tiles on every page to that many columns, because the config does not allow wider ones. Undo restores them, but choosing more columns again does not.
+- **Tile size**, **Space between tiles** and **Show names on tiles** set `cellSize`, `gap` and `showLabels`. One drag of a slider is one undo step.
+- **Focus launched apps** sets the top-level `focusLaunchedApps` option, which is on by default.
+
+`layout.padding` can only be changed in the file.
 
 ### Moving, Resizing and Renaming
 
@@ -269,21 +291,22 @@ Every mouse action has a keyboard shortcut. The shortcuts work while a tile has 
 | Rename on the tile | Double-click | F2 |
 | Move earlier / later | Drag | Ctrl+Left or Up / Ctrl+Right or Down |
 | Change size | Drag the handle on the selected tile's corner | Shift+arrow, one cell at a time |
+| Move to the end of another page | Drag onto it in the page list | Right-click menu or inspector |
 | Delete | Right-click menu | Delete |
 | Undo / redo | Header buttons | Ctrl+Z / Ctrl+Y or Ctrl+Shift+Z |
 | Save | "Save and Refresh" | Ctrl+S |
 
-**Dragging.** The other tiles move to where they would end up, and the dragged tile's faded copy marks its new place. A small tile can fill an earlier hole, so that place can be before the pointer. The preview scrolls when the pointer is near its edge. Pressing Escape, dropping outside the preview, losing the mouse to another window or switching pages cancels the drag. The change is made with `LayoutEditor`, the same as with the keyboard.
+**Dragging.** The other tiles move to where they would end up, and the dragged tile's faded copy marks its new place. A small tile can fill an earlier hole, so that place can be before the pointer. The preview scrolls when the pointer is near its edge. Dropping on another page in the page list moves the tile to the end of that page, with everything about it unchanged. The current page stays open. Pressing Escape, dropping anywhere else, losing the mouse to another window or switching pages cancels the drag. The change is made with `LayoutEditor`, the same as with the keyboard.
 
 **Resizing.** The handle snaps to whole cells, up to the visible columns and 4 rows, and shows the result while dragging. Sizes that the config does not allow are rejected.
 
-**Renaming.** Enter or clicking elsewhere keeps the new name, and Escape restores the old one. Spaces around the name are removed, and a blank name is ignored. Two items can have the same name.
+**Renaming.** This also applies to pages. Enter or clicking elsewhere keeps the new name, and Escape restores the old one. Spaces around the name are removed, and a blank name is ignored. Two items or two pages can have the same name.
 
 **Suggested names.** As a path is typed or chosen, the editor suggests the URL's host without `www.`, the Store app's name, or the EXE's file name. An EXE chosen with Browse uses the description inside the file if it has one. The suggestion replaces a blank name or one that the editor chose itself, in the same undo step as the path. If you chose the name, a button under the path offers the suggestion instead.
 
 ### Undo
 
-Undo covers every change to the config: adding, deleting, editing, renaming, moving, resizing and settings. It also returns to the page and item that changed. Typing in one field is one step. The last 100 steps are kept, each as a copy of the config's settings and text. Icons are never part of it. Undoing back to the last save means there is nothing to save.
+Undo covers every change to the config: items, pages and settings. It also returns to the page and item that changed. Typing in one field is one step. The last 100 steps are kept, each as a copy of the config's settings and text. Icons are never part of it. Undoing back to the last save means there is nothing to save.
 
 ### Editor Icons
 
@@ -291,7 +314,7 @@ Only icons on the current page are loaded, at most four local icons and four fav
 
 ### Unsaved Changes
 
-Closing the editor with unsaved changes shows a themed confirmation dialog (Save / Don't Save / Cancel). Any item add, edit, delete or reorder, or a changed setting, counts as a change. Selecting items and switching pages does not. Saving clears the dirty flag. If a save fails, or the user declines "Save anyway?", the editor stays open with the changes.
+Closing the editor with unsaved changes shows a themed confirmation dialog (Save / Don't Save / Cancel). Every change to an item, page or setting counts. Selecting items, switching pages and changing the previewed width do not. Saving clears the dirty flag. If a save fails, or the user declines "Save anyway?", the editor stays open with the changes.
 
 If the existing config cannot be read, the editor starts empty and an error dialog shows why. Saving then keeps the unreadable file as `config.json.invalid`.
 

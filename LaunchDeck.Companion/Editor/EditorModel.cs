@@ -39,7 +39,7 @@ public class EditorModel
 
     public LayoutConfig Layout => _config.Layout;
 
-    public LaunchPageConfig CurrentPage => _config.Pages.Find(p => p.Id == _currentPageId) ?? _config.DefaultPage;
+    public LaunchPageConfig CurrentPage => FindPage(_currentPageId) ?? _config.DefaultPage;
 
     /// <summary>Items on the current page.</summary>
     public IReadOnlyList<LaunchItemConfig> Items => CurrentPage.Items;
@@ -89,7 +89,7 @@ public class EditorModel
     /// <summary>Shows another page and clears the selection.</summary>
     public bool SelectPage(string pageId)
     {
-        if (pageId == CurrentPage.Id || !_config.Pages.Exists(p => p.Id == pageId)) return false;
+        if (pageId == CurrentPage.Id || FindPage(pageId) == null) return false;
         _currentPageId = pageId;
         SelectItem(null);
         return true;
@@ -100,6 +100,156 @@ public class EditorModel
     {
         SelectedItemId = itemId != null && Find(itemId) != null ? itemId : null;
         EndTyping();
+    }
+
+    /// <summary>Adds an empty page at the end and shows it.</summary>
+    public LaunchPageConfig AddPage(string name) =>
+        InsertPage(_config.Pages.Count, new LaunchPageConfig { Id = LaunchItemConfig.NewId(), Name = name });
+
+    /// <summary>Copies a page and its items, with new IDs, to just after the original and shows the copy.</summary>
+    public LaunchPageConfig? DuplicatePage(string pageId, string name)
+    {
+        var index = _config.Pages.FindIndex(p => p.Id == pageId);
+        if (index < 0) return null;
+
+        var copy = new LaunchPageConfig { Id = LaunchItemConfig.NewId(), Name = name };
+        foreach (var item in _config.Pages[index].Items)
+        {
+            var itemCopy = EditorHistory.Copy(item);
+            itemCopy.Id = LaunchItemConfig.NewId();
+            copy.Items.Add(itemCopy);
+        }
+        return InsertPage(index + 1, copy);
+    }
+
+    private LaunchPageConfig InsertPage(int index, LaunchPageConfig page)
+    {
+        Change(() =>
+        {
+            _config.Pages.Insert(index, page);
+            _currentPageId = page.Id;
+            SelectedItemId = null;
+        });
+        return page;
+    }
+
+    /// <summary>Renames a page. A blank name is rejected, because the config doesn't allow one.</summary>
+    public bool RenamePage(string pageId, string name)
+    {
+        name = name.Trim();
+        if (name.Length == 0 || FindPage(pageId) is not { } page || page.Name == name) return false;
+        Change(() => page.Name = name);
+        return true;
+    }
+
+    /// <summary>Moves a page one place earlier (-1) or later (1).</summary>
+    public bool MovePage(string pageId, int direction)
+    {
+        if (!CanMovePage(pageId, direction)) return false;
+        var index = _config.Pages.FindIndex(p => p.Id == pageId);
+        Change(() => _config.Pages.Reverse(Math.Min(index, index + direction), 2));
+        return true;
+    }
+
+    public bool CanMovePage(string pageId, int direction)
+    {
+        var index = _config.Pages.FindIndex(p => p.Id == pageId);
+        return index >= 0 && index + direction >= 0 && index + direction < Pages.Count;
+    }
+
+    /// <summary>Makes a page the one that the widget opens first.</summary>
+    public bool SetDefaultPage(string pageId)
+    {
+        if (pageId == DefaultPageId || FindPage(pageId) == null) return false;
+        Change(() => _config.DefaultPageId = pageId);
+        return true;
+    }
+
+    /// <summary>
+    /// The page that takes over when this one is removed: the next one, or the previous one at the end.
+    /// Null when it is the only page, which can't be removed.
+    /// </summary>
+    public LaunchPageConfig? GetReplacement(string pageId)
+    {
+        var index = _config.Pages.FindIndex(p => p.Id == pageId);
+        if (index < 0 || Pages.Count == 1) return null;
+        return Pages[index + 1 < Pages.Count ? index + 1 : index - 1];
+    }
+
+    /// <summary>
+    /// Removes a page and its items. If it was shown or opened first, <see cref="GetReplacement"/> is instead.
+    /// </summary>
+    public bool RemovePage(string pageId)
+    {
+        if (GetReplacement(pageId) is not { } replacement) return false;
+        Change(() =>
+        {
+            if (CurrentPage.Id == pageId)
+            {
+                _currentPageId = replacement.Id;
+                SelectedItemId = null;
+            }
+            if (DefaultPageId == pageId)
+                _config.DefaultPageId = replacement.Id;
+            _config.Pages.RemoveAll(p => p.Id == pageId);
+        });
+        return true;
+    }
+
+    /// <summary>
+    /// Moves an item from the current page to the end of another one, which is not shown.
+    /// If it was selected, the item that takes its place is selected instead.
+    /// </summary>
+    public bool MoveToPage(string itemId, string pageId)
+    {
+        var index = CurrentPage.Items.FindIndex(i => i.Id == itemId);
+        if (index < 0 || pageId == CurrentPage.Id || FindPage(pageId) is not { } target) return false;
+        return Apply(LayoutEditor.PlanMove(_config, itemId, pageId, target.Items.Count), () => SelectNeighbor(itemId, index));
+    }
+
+    /// <summary>
+    /// Sets the most columns to use. Items wider than that are narrowed in the same change, on every
+    /// page, because the config doesn't allow them.
+    /// </summary>
+    public bool SetMaxColumns(int columns)
+    {
+        columns = Math.Clamp(columns, ConfigLimits.MinColumns, ConfigLimits.MaxColumns);
+        if (columns == Layout.MaxColumns) return false;
+        Change(() =>
+        {
+            Layout.MaxColumns = columns;
+            foreach (var page in _config.Pages)
+            {
+                foreach (var item in page.Items)
+                    item.ColumnSpan = Math.Min(item.ColumnSpan, columns);
+            }
+        });
+        return true;
+    }
+
+    /// <summary>Sets the size of a 1x1 tile. Dragging a slider through several sizes is one undo step.</summary>
+    public bool SetCellSize(int size)
+    {
+        size = Math.Clamp(size, ConfigLimits.MinCellSize, ConfigLimits.MaxCellSize);
+        if (size == Layout.CellSize) return false;
+        Change(() => Layout.CellSize = size, "layout/cellSize");
+        return true;
+    }
+
+    /// <inheritdoc cref="SetCellSize"/>
+    public bool SetGap(int gap)
+    {
+        gap = Math.Clamp(gap, ConfigLimits.MinGap, ConfigLimits.MaxGap);
+        if (gap == Layout.Gap) return false;
+        Change(() => Layout.Gap = gap, "layout/gap");
+        return true;
+    }
+
+    public bool SetShowLabels(bool show)
+    {
+        if (show == Layout.ShowLabels) return false;
+        Change(() => Layout.ShowLabels = show);
+        return true;
     }
 
     /// <summary>Adds an item to the end of the current page and selects it.</summary>
@@ -147,10 +297,16 @@ public class EditorModel
         Change(() =>
         {
             items.RemoveAt(index);
-            if (SelectedItemId == itemId)
-                SelectedItemId = items.Count == 0 ? null : items[Math.Min(index, items.Count - 1)].Id;
+            SelectNeighbor(itemId, index);
         });
         return true;
+    }
+
+    /// <summary>After an item left the page, selects the one that took its place if it was selected.</summary>
+    private void SelectNeighbor(string leftId, int index)
+    {
+        if (SelectedItemId == leftId)
+            SelectedItemId = Items.Count == 0 ? null : Items[Math.Min(index, Items.Count - 1)].Id;
     }
 
     /// <summary>Moves an item one place earlier (-1) or later (1) in the page's order.</summary>
@@ -188,7 +344,7 @@ public class EditorModel
         return index >= 0 && (direction < 0 ? index > 0 : index < Items.Count - 1);
     }
 
-    private bool Apply(LayoutEditResult plan)
+    private bool Apply(LayoutEditResult plan, Action? select = null)
     {
         if (plan.Change == null || plan.Change.IsEmpty) return false;
         Change(() =>
@@ -196,6 +352,7 @@ public class EditorModel
             var error = LayoutEditor.Apply(_config, plan.Change);
             if (error != LayoutEditError.None)
                 throw new InvalidOperationException($"A change planned for this config was rejected: {error}");
+            select?.Invoke();
         });
         return true;
     }
@@ -307,6 +464,8 @@ public class EditorModel
         _savedRevision = _revision;
         onSaved?.Invoke();
     }
+
+    private LaunchPageConfig? FindPage(string pageId) => _config.Pages.Find(p => p.Id == pageId);
 
     private LaunchItemConfig? Find(string itemId) => CurrentPage.Items.Find(i => i.Id == itemId);
 }

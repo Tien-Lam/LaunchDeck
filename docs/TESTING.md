@@ -261,6 +261,12 @@ Tests what drags, resizes, shortcuts, renames and name suggestions do, by callin
 
 Source under test: `LaunchDeck.Companion/Editor/EditorViewModel.cs`, `TileSize.cs`, `NameSuggestion.cs`, `AutoScroll.cs`
 
+### EditorPageTests
+
+Tests adding, renaming, duplicating, reordering and deleting pages, the page that opens first, moving items between pages, and the layout settings. After every kind of move, each item must be on exactly one page. The previewed widths must match the package manifest.
+
+Source under test: `LaunchDeck.Companion/Editor/EditorModel.cs`, `EditorViewModel.cs`, `PageViewModel.cs`
+
 ### EditorWindowTests
 
 Opens the real editor window off-screen and checks tile positions, selection and the minimum window size. Any WPF binding error fails the test, because a mistyped binding compiles and only shows up at run time. Window tests share one WPF thread (`WpfThread`), since a process can only have one WPF `Application`.
