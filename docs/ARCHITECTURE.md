@@ -20,7 +20,7 @@ LaunchDeck is an Xbox Game Bar widget (Win+G) that launches apps from a configur
 +---------------------------+                                   |    EditorWindow, EditorViewModel  |
               |                                                 |    EditorModel, EditorManager     |
               |  references                                     |    StoreAppPickerWindow           |
-              v                                                 |    MessageDialog, ItemViewModel   |
+              v                                                 |    MessageDialog, TileViewModel   |
 +---------------------------+                                   |    RelayCommand, EditorTheme.xaml |
 |  LaunchDeck.Shared         |                                   +----------------------------------+
 |  (.NET Standard 2.0)      |                                                    |  references
@@ -112,7 +112,7 @@ Three item types: `exe` (local executables), `url` (web URLs), `store` (UWP/Stor
 
 ## Tile Layout
 
-`GridLayout` and `LayoutEditor` in `LaunchDeck.Shared` decide where tiles go. They use no UI framework types, so the widget (UWP) and the editor (WPF) can render the same result. The widget renders from `GridLayout`; the editor does not use them yet.
+`GridLayout` and `LayoutEditor` in `LaunchDeck.Shared` decide where tiles go. They use no UI framework types, so the widget (UWP) and the editor (WPF) can render the same result. Both render from `GridLayout`, and the editor moves items with `LayoutEditor`.
 
 **Columns.** `GridLayout.Measure` uses as many columns as fit in `viewport width - 2 * padding`, from two up to `maxColumns`. The full column count is centered, so tiles do not shift as items are added. A window too narrow for two columns still gets two, and `ContentWidth` then exceeds the window. Settings outside `ConfigLimits` are rejected with the same errors as config validation. With the default settings:
 

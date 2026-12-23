@@ -12,8 +12,6 @@
   <data name="CustomIconLabel" xml:space="preserve"><value>自定义图标</value></data>
   <data name="Delete" xml:space="preserve"><value>删除</value></data>
   <data name="DontSave" xml:space="preserve"><value>不保存</value></data>
-  <data name="Edit" xml:space="preserve"><value>编辑</value></data>
-  <data name="EditItem" xml:space="preserve"><value>编辑项目</value></data>
   <data name="EditorSubtitle" xml:space="preserve"><value>配置你的启动项目</value></data>
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - 配置编辑器</value></data>
   <data name="ExeApplication" xml:space="preserve"><value>EXE 应用程序</value></data>
@@ -24,8 +22,6 @@
   <data name="ItemCountMany" xml:space="preserve"><value>{0} 个项目</value></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} 个项目</value></data>
   <data name="LoadingInstalledApps" xml:space="preserve"><value>正在加载已安装的应用...</value></data>
-  <data name="MoveDown" xml:space="preserve"><value>下移</value></data>
-  <data name="MoveUp" xml:space="preserve"><value>上移</value></data>
   <data name="NameLabel" xml:space="preserve"><value>名称</value></data>
   <data name="NewApp" xml:space="preserve"><value>新应用</value></data>
   <data name="NewStoreApp" xml:space="preserve"><value>新 Store 应用</value></data>
@@ -61,4 +57,16 @@
   <data name="ValidationUrlScheme" xml:space="preserve"><value>项目 {0} '{1}' 的 URL 必须以 http:// 或 https:// 开头。</value></data>
   <data name="ValidationWarningsTitle" xml:space="preserve"><value>验证警告</value></data>
   <data name="Yes" xml:space="preserve"><value>是</value></data>
+  <data name="Pages" xml:space="preserve"><value>页面</value></data>
+  <data name="Preview" xml:space="preserve"><value>预览</value></data>
+  <data name="EmptyPage" xml:space="preserve"><value>此页面为空。请添加项目。</value></data>
+  <data name="ItemSettings" xml:space="preserve"><value>项目</value></data>
+  <data name="SelectTileHint" xml:space="preserve"><value>选择一个磁贴进行编辑。</value></data>
+  <data name="MoveEarlier" xml:space="preserve"><value>前移</value></data>
+  <data name="MoveLater" xml:space="preserve"><value>后移</value></data>
+  <data name="IssueEmptyName" xml:space="preserve"><value>请输入名称。</value></data>
+  <data name="IssueEmptyPath" xml:space="preserve"><value>请输入路径。</value></data>
+  <data name="IssueUrlScheme" xml:space="preserve"><value>URL 必须以 http:// 或 https:// 开头。</value></data>
+  <data name="IssueStorePrefix" xml:space="preserve"><value>路径必须以 shell:AppsFolder\ 开头。</value></data>
+  <data name="ValidationOnPage" xml:space="preserve"><value>{0}:{1}</value></data>
 </root>

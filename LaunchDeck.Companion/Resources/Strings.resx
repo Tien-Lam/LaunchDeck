@@ -12,8 +12,6 @@
   <data name="CustomIconLabel" xml:space="preserve"><value>CUSTOM ICON</value></data>
   <data name="Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="DontSave" xml:space="preserve"><value>Don't Save</value></data>
-  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
-  <data name="EditItem" xml:space="preserve"><value>Edit Item</value></data>
   <data name="EditorSubtitle" xml:space="preserve"><value>Configure your launch items</value></data>
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - Config Editor</value></data>
   <data name="ExeApplication" xml:space="preserve"><value>EXE Application</value></data>
@@ -24,8 +22,6 @@
   <data name="ItemCountMany" xml:space="preserve"><value>{0} items</value></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} item</value></data>
   <data name="LoadingInstalledApps" xml:space="preserve"><value>Loading installed apps...</value></data>
-  <data name="MoveDown" xml:space="preserve"><value>Move down</value></data>
-  <data name="MoveUp" xml:space="preserve"><value>Move up</value></data>
   <data name="NameLabel" xml:space="preserve"><value>NAME</value></data>
   <data name="NewApp" xml:space="preserve"><value>New App</value></data>
   <data name="NewStoreApp" xml:space="preserve"><value>New Store App</value></data>
@@ -61,4 +57,16 @@
   <data name="ValidationUrlScheme" xml:space="preserve"><value>Item {0} '{1}' URL must start with http:// or https://</value></data>
   <data name="ValidationWarningsTitle" xml:space="preserve"><value>Validation warnings</value></data>
   <data name="Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="Pages" xml:space="preserve"><value>Pages</value></data>
+  <data name="Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="EmptyPage" xml:space="preserve"><value>This page is empty. Add an item to get started.</value></data>
+  <data name="ItemSettings" xml:space="preserve"><value>Item</value></data>
+  <data name="SelectTileHint" xml:space="preserve"><value>Select a tile to edit it.</value></data>
+  <data name="MoveEarlier" xml:space="preserve"><value>Move earlier</value></data>
+  <data name="MoveLater" xml:space="preserve"><value>Move later</value></data>
+  <data name="IssueEmptyName" xml:space="preserve"><value>Enter a name.</value></data>
+  <data name="IssueEmptyPath" xml:space="preserve"><value>Enter a path.</value></data>
+  <data name="IssueUrlScheme" xml:space="preserve"><value>The URL must start with http:// or https://.</value></data>
+  <data name="IssueStorePrefix" xml:space="preserve"><value>The path must start with shell:AppsFolder\.</value></data>
+  <data name="ValidationOnPage" xml:space="preserve"><value>{0}: {1}</value></data>
 </root>

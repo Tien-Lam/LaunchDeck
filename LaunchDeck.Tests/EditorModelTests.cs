@@ -1,367 +1,209 @@
-using System.IO;
 using LaunchDeck.Companion.Editor;
 using LaunchDeck.Shared;
 
 namespace LaunchDeck.Tests;
 
-public class EditorModelTests
+public sealed class EditorModelTests : IDisposable
 {
-    [Fact]
-    public void AddExe_AppendsItemAndSelectsIt()
-    {
-        var model = new EditorModel();
-        model.AddExe(@"C:\app.exe", "My App");
+    private const string TwoPages = """
+        {"schemaVersion":2,"defaultPageId":"home","pages":[
+          {"id":"home","name":"Home","items":[
+            {"id":"a","name":"A","path":"a.exe"},
+            {"id":"b","name":"B","path":"b.exe","columnSpan":2},
+            {"id":"c","name":"C","path":"c.exe"}]},
+          {"id":"games","name":"Games","items":[{"id":"d","name":"D","path":"d.exe"}]}]}
+        """;
 
-        Assert.Single(model.Items);
-        Assert.Equal("My App", model.Items[0].Name);
-        Assert.Equal(LaunchItemType.Exe, model.Items[0].Type);
-        Assert.Equal(@"C:\app.exe", model.Items[0].Path);
-        Assert.Equal(0, model.SelectedIndex);
+    private readonly string _dir = Directory.CreateTempSubdirectory("launchdeck-model-").FullName;
+
+    public void Dispose() => Directory.Delete(_dir, recursive: true);
+
+    [Fact]
+    public void Load_ShowsTheDefaultPageWithNothingSelected()
+    {
+        var model = Load(TwoPages.Replace("\"defaultPageId\":\"home\"", "\"defaultPageId\":\"games\""));
+
+        Assert.Equal("games", model.CurrentPage.Id);
+        Assert.Equal(["d"], Ids(model));
+        Assert.Null(model.SelectedItem);
+        Assert.False(model.IsDirty);
     }
 
     [Fact]
-    public void AddExe_NoArgs_CreatesPlaceholderItem()
+    public void Load_MissingFile_StartsWithOneEmptyPage()
     {
         var model = new EditorModel();
-        model.AddExe();
+        model.Load(Path.Combine(_dir, "missing.json"));
 
-        Assert.Single(model.Items);
-        Assert.Equal("New App", model.Items[0].Name);
-        Assert.Equal(LaunchItemType.Exe, model.Items[0].Type);
-        Assert.Equal("", model.Items[0].Path);
-        Assert.Equal(0, model.SelectedIndex);
-    }
-
-    [Fact]
-    public void AddUrl_AppendsDefaultUrlItem()
-    {
-        var model = new EditorModel();
-        model.AddUrl();
-
-        Assert.Single(model.Items);
-        Assert.Equal("New URL", model.Items[0].Name);
-        Assert.Equal(LaunchItemType.Url, model.Items[0].Type);
-        Assert.Equal("https://", model.Items[0].Path);
-        Assert.Equal(0, model.SelectedIndex);
-    }
-
-    [Fact]
-    public void AddStore_NoArgs_CreatesPlaceholderItem()
-    {
-        var model = new EditorModel();
-        model.AddStore();
-
-        Assert.Single(model.Items);
-        Assert.Equal("New Store App", model.Items[0].Name);
-        Assert.Equal(LaunchItemType.Store, model.Items[0].Type);
-        Assert.Equal("", model.Items[0].Path);
-        Assert.Equal(0, model.SelectedIndex);
-    }
-
-    [Fact]
-    public void AddStore_AppendsStoreItemAndSelectsIt()
-    {
-        var model = new EditorModel();
-        model.AddStore("Spotify", @"shell:AppsFolder\SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify");
-
-        Assert.Single(model.Items);
-        Assert.Equal("Spotify", model.Items[0].Name);
-        Assert.Equal(LaunchItemType.Store, model.Items[0].Type);
-        Assert.Equal(@"shell:AppsFolder\SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify", model.Items[0].Path);
-        Assert.Equal(0, model.SelectedIndex);
-    }
-
-    [Fact]
-    public void AddMultiple_SelectsLastAdded()
-    {
-        var model = new EditorModel();
-        model.AddExe(@"C:\first.exe", "First");
-        model.AddExe(@"C:\second.exe", "Second");
-
-        Assert.Equal(2, model.Items.Count);
-        Assert.Equal(1, model.SelectedIndex);
-    }
-
-    [Fact]
-    public void Remove_MiddleItem_ClampsSelection()
-    {
-        var model = new EditorModel();
-        model.AddExe(@"C:\a.exe", "A");
-        model.AddExe(@"C:\b.exe", "B");
-        model.AddExe(@"C:\c.exe", "C");
-
-        var result = model.Remove(1);
-
-        Assert.True(result);
-        Assert.Equal(2, model.Items.Count);
-        Assert.Equal("A", model.Items[0].Name);
-        Assert.Equal("C", model.Items[1].Name);
-        Assert.Equal(1, model.SelectedIndex);
-    }
-
-    [Fact]
-    public void Remove_LastItem_SelectsPrevious()
-    {
-        var model = new EditorModel();
-        model.AddExe(@"C:\a.exe", "A");
-        model.AddExe(@"C:\b.exe", "B");
-
-        model.Remove(1);
-
-        Assert.Single(model.Items);
-        Assert.Equal(0, model.SelectedIndex);
-    }
-
-    [Fact]
-    public void Remove_OnlyItem_SetsSelectionToNegativeOne()
-    {
-        var model = new EditorModel();
-        model.AddExe(@"C:\a.exe", "A");
-
-        model.Remove(0);
-
-        Assert.Empty(model.Items);
-        Assert.Equal(-1, model.SelectedIndex);
-    }
-
-    [Fact]
-    public void Remove_InvalidIndex_ReturnsFalse()
-    {
-        var model = new EditorModel();
-        model.AddExe(@"C:\a.exe", "A");
-
-        Assert.False(model.Remove(-1));
-        Assert.False(model.Remove(5));
-        Assert.Single(model.Items);
-    }
-
-    [Fact]
-    public void MoveUp_SwapsWithPrevious()
-    {
-        var model = new EditorModel();
-        model.AddExe(@"C:\a.exe", "A");
-        model.AddExe(@"C:\b.exe", "B");
-        model.AddExe(@"C:\c.exe", "C");
-
-        var result = model.MoveUp(2);
-
-        Assert.True(result);
-        Assert.Equal("A", model.Items[0].Name);
-        Assert.Equal("C", model.Items[1].Name);
-        Assert.Equal("B", model.Items[2].Name);
-        Assert.Equal(1, model.SelectedIndex);
-    }
-
-    [Fact]
-    public void MoveUp_FirstItem_ReturnsFalse()
-    {
-        var model = new EditorModel();
-        model.AddExe(@"C:\a.exe", "A");
-        model.AddExe(@"C:\b.exe", "B");
-
-        Assert.False(model.MoveUp(0));
-        Assert.Equal("A", model.Items[0].Name);
-    }
-
-    [Fact]
-    public void MoveDown_SwapsWithNext()
-    {
-        var model = new EditorModel();
-        model.AddExe(@"C:\a.exe", "A");
-        model.AddExe(@"C:\b.exe", "B");
-        model.AddExe(@"C:\c.exe", "C");
-
-        var result = model.MoveDown(0);
-
-        Assert.True(result);
-        Assert.Equal("B", model.Items[0].Name);
-        Assert.Equal("A", model.Items[1].Name);
-        Assert.Equal("C", model.Items[2].Name);
-        Assert.Equal(1, model.SelectedIndex);
-    }
-
-    [Fact]
-    public void MoveDown_LastItem_ReturnsFalse()
-    {
-        var model = new EditorModel();
-        model.AddExe(@"C:\a.exe", "A");
-        model.AddExe(@"C:\b.exe", "B");
-
-        Assert.False(model.MoveDown(1));
-        Assert.Equal("B", model.Items[1].Name);
-    }
-
-    [Fact]
-    public void Load_ReadsConfigFile()
-    {
-        var tempFile = Path.GetTempFileName();
-        File.WriteAllText(tempFile, """{ "focusLaunchedApps": true, "items": [{ "name": "Test", "type": "exe", "path": "test.exe" }] }""");
-
-        try
-        {
-            var model = new EditorModel();
-            model.Load(tempFile);
-
-            Assert.Single(model.Items);
-            Assert.True(model.FocusLaunchedApps);
-            Assert.Equal("Test", model.Items[0].Name);
-            Assert.Equal(0, model.SelectedIndex);
-        }
-        finally
-        {
-            File.Delete(tempFile);
-        }
-    }
-
-    [Fact]
-    public void Load_MissingFile_StartsEmpty()
-    {
-        var model = new EditorModel();
-        model.Load(@"C:\nonexistent\config.json");
-
+        Assert.Single(model.Pages);
         Assert.Empty(model.Items);
         Assert.True(model.FocusLaunchedApps);
-        Assert.Equal(-1, model.SelectedIndex);
     }
 
     [Fact]
-    public void Save_WritesConfigAndCallsCallback()
+    public void Add_AppendsToTheCurrentPageAndSelects()
     {
-        var tempFile = Path.GetTempFileName();
-        var callbackCalled = false;
+        var model = Load(TwoPages);
+        model.SelectPage("games");
 
-        try
-        {
-            var model = new EditorModel();
-            model.FocusLaunchedApps = true;
-            model.AddExe(@"C:\app.exe", "App");
-            model.AddUrl();
-            model.Save(tempFile, () => callbackCalled = true);
+        var item = model.Add(LaunchItemType.Url, "Site", "https://example.com");
 
-            Assert.True(callbackCalled);
+        Assert.Equal(["d", item.Id], Ids(model));
+        Assert.Same(item, model.SelectedItem);
+        Assert.Equal(LaunchItemType.Url, item.Type);
+        Assert.Equal(3, model.Pages[0].Items.Count);
+        Assert.True(model.IsDirty);
+    }
 
-            var result = ConfigLoader.Load(tempFile);
-            Assert.Equal(ConfigLoadStatus.Success, result.Status);
-            Assert.True(result.Config!.FocusLaunchedApps);
-            Assert.Equal(2, result.Config!.DefaultPage.Items.Count);
-            Assert.Equal("App", result.Config.DefaultPage.Items[0].Name);
-            Assert.Equal("New URL", result.Config.DefaultPage.Items[1].Name);
-        }
-        finally
-        {
-            File.Delete(tempFile);
-        }
+    [Theory]
+    [InlineData("a", "b")]
+    [InlineData("b", "c")]
+    [InlineData("c", "b")]
+    public void Remove_SelectsTheItemThatTakesItsPlace(string removed, string selected)
+    {
+        var model = Load(TwoPages);
+        model.SelectItem(removed);
+
+        Assert.True(model.Remove(removed));
+
+        Assert.Equal(selected, model.SelectedItemId);
+        Assert.DoesNotContain(removed, Ids(model));
     }
 
     [Fact]
-    public void Save_NullCallback_DoesNotThrow()
+    public void Remove_AnUnselectedItem_KeepsTheSelection()
     {
-        var tempFile = Path.GetTempFileName();
+        var model = Load(TwoPages);
+        model.SelectItem("c");
 
-        try
-        {
-            var model = new EditorModel();
-            model.AddExe(@"C:\app.exe", "App");
-            model.Save(tempFile);
+        model.Remove("a");
 
-            var result = ConfigLoader.Load(tempFile);
-            Assert.Equal(ConfigLoadStatus.Success, result.Status);
-        }
-        finally
-        {
-            File.Delete(tempFile);
-        }
+        Assert.Equal("c", model.SelectedItem!.Id);
     }
 
     [Fact]
-    public void Validate_ValidItems_ReturnsEmpty()
+    public void Remove_TheOnlyItem_ClearsTheSelection()
     {
+        var model = Load(TwoPages);
+        model.SelectPage("games");
+        model.SelectItem("d");
+
+        model.Remove("d");
+
+        Assert.Null(model.SelectedItemId);
+    }
+
+    [Theory]
+    [InlineData("b", -1, "b,a,c")]
+    [InlineData("b", 1, "a,c,b")]
+    [InlineData("a", 1, "b,a,c")]
+    [InlineData("c", -1, "a,c,b")]
+    public void Move_ShiftsTheItemOnePlaceAndKeepsItSelected(string id, int direction, string expected)
+    {
+        var model = Load(TwoPages);
+        model.SelectItem(id);
+
+        Assert.True(model.Move(id, direction));
+
+        Assert.Equal(expected.Split(','), Ids(model));
+        Assert.Equal(id, model.SelectedItemId);
+        Assert.True(model.IsDirty);
+    }
+
+    [Theory]
+    [InlineData("a", -1)]
+    [InlineData("c", 1)]
+    [InlineData("d", 1)]
+    public void Move_PastAnEndOrFromAnotherPage_ChangesNothing(string id, int direction)
+    {
+        var model = Load(TwoPages);
+
+        Assert.False(model.Move(id, direction));
+
+        Assert.Equal(["a", "b", "c"], Ids(model));
+        Assert.False(model.IsDirty);
+    }
+
+    [Fact]
+    public void SelectingItemsAndPages_IsNotAChange()
+    {
+        var model = Load(TwoPages);
+
+        model.SelectItem("a");
+        Assert.True(model.SelectPage("games"));
+
+        Assert.Null(model.SelectedItemId);
+        Assert.False(model.IsDirty);
+    }
+
+    [Fact]
+    public void SelectItem_OnAnotherPage_SelectsNothing()
+    {
+        var model = Load(TwoPages);
+
+        model.SelectItem("d");
+
+        Assert.Null(model.SelectedItemId);
+    }
+
+    [Fact]
+    public void Validate_CoversEveryPageAndNamesIt()
+    {
+        var model = Load(TwoPages);
+        model.SelectPage("games");
+        model.Update("d", i => i.Path = "");
+        model.SelectPage("home");
+
+        var warning = Assert.Single(model.Validate());
+
+        Assert.StartsWith("Games", warning);
+        Assert.Contains("'D'", warning);
+    }
+
+    [Theory]
+    [InlineData(LaunchItemType.Exe, "App", "a.exe", "")]
+    [InlineData(LaunchItemType.Exe, " ", "a.exe", "EmptyName")]
+    [InlineData(LaunchItemType.Exe, "App", "", "EmptyPath")]
+    [InlineData(LaunchItemType.Url, "Site", "example.com", "UrlScheme")]
+    [InlineData(LaunchItemType.Url, "Site", "HTTPS://example.com", "")]
+    [InlineData(LaunchItemType.Store, "Spotify", "spotify:", "StorePrefix")]
+    [InlineData(LaunchItemType.Store, "Spotify", @"shell:AppsFolder\Spotify!App", "")]
+    [InlineData(LaunchItemType.Url, "", "", "EmptyName,EmptyPath")]
+    public void GetIssues_ReportsWhatStopsAnItemFromLaunching(LaunchItemType type, string name, string path, string expected)
+    {
+        var issues = EditorModel.GetIssues(new LaunchItemConfig { Type = type, Name = name, Path = path });
+
+        Assert.Equal(expected, string.Join(",", issues));
+    }
+
+    [Fact]
+    public void Save_WritesEveryPageThenNotifiesAndIsClean()
+    {
+        var path = Path.Combine(_dir, "config.json");
+        var model = Load(TwoPages);
+        model.FocusLaunchedApps = false;
+        model.Move("c", -1);
+        var notified = 0;
+
+        model.Save(path, () => notified++);
+
+        Assert.Equal(1, notified);
+        Assert.False(model.IsDirty);
+        var saved = ConfigLoader.Load(path).Config!;
+        Assert.False(saved.FocusLaunchedApps);
+        Assert.Equal(["a", "c", "b"], saved.Pages[0].Items.Select(i => i.Id));
+        Assert.Equal(2, saved.Pages[0].Items[2].ColumnSpan);
+        Assert.Equal("d", Assert.Single(saved.Pages[1].Items).Id);
+    }
+
+    private EditorModel Load(string json)
+    {
+        var path = Path.Combine(_dir, "config.json");
+        File.WriteAllText(path, json);
         var model = new EditorModel();
-        model.AddExe(@"C:\app.exe", "My App");
-        model.AddUrl();
-        model.Items[1].Path = "https://example.com";
-        model.Items[1].Name = "Example";
-        model.AddStore("Spotify", @"shell:AppsFolder\SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify");
-
-        var errors = model.Validate();
-
-        Assert.Empty(errors);
+        model.Load(path);
+        return model;
     }
 
-    [Fact]
-    public void Validate_EmptyName_ReturnsError()
-    {
-        var model = new EditorModel();
-        model.AddExe(@"C:\app.exe", "");
-
-        var errors = model.Validate();
-
-        Assert.Single(errors);
-        Assert.Contains("name", errors[0], StringComparison.OrdinalIgnoreCase);
-    }
-
-    [Fact]
-    public void Validate_EmptyPath_ReturnsError()
-    {
-        var model = new EditorModel();
-        model.AddExe("", "My App");
-
-        var errors = model.Validate();
-
-        Assert.Single(errors);
-        Assert.Contains("path", errors[0], StringComparison.OrdinalIgnoreCase);
-    }
-
-    [Fact]
-    public void Validate_UrlMissingScheme_ReturnsError()
-    {
-        var model = new EditorModel();
-        model.AddUrl();
-        model.Items[0].Name = "Bad URL";
-        model.Items[0].Path = "example.com";
-
-        var errors = model.Validate();
-
-        Assert.Single(errors);
-        Assert.Contains("http", errors[0], StringComparison.OrdinalIgnoreCase);
-    }
-
-    [Fact]
-    public void Validate_UrlWithScheme_NoError()
-    {
-        var model = new EditorModel();
-        model.AddUrl();
-        model.Items[0].Name = "Good URL";
-        model.Items[0].Path = "https://example.com";
-
-        var errors = model.Validate();
-
-        Assert.Empty(errors);
-    }
-
-    [Fact]
-    public void Validate_StoreMissingPrefix_ReturnsError()
-    {
-        var model = new EditorModel();
-        model.AddStore("Spotify", "spotify:");
-
-        var errors = model.Validate();
-
-        Assert.Single(errors);
-        Assert.Contains("shell:AppsFolder", errors[0]);
-    }
-
-    [Fact]
-    public void Validate_MultipleErrors_ReturnsAll()
-    {
-        var model = new EditorModel();
-        model.AddExe("", "");
-        model.AddUrl();
-        model.Items[1].Name = "";
-        model.Items[1].Path = "not-a-url";
-
-        var errors = model.Validate();
-
-        Assert.True(errors.Count >= 3);
-    }
+    private static IEnumerable<string> Ids(EditorModel model) => model.Items.Select(i => i.Id);
 }

@@ -12,8 +12,6 @@
   <data name="CustomIconLabel" xml:space="preserve"><value>Ícone personalizado</value></data>
   <data name="Delete" xml:space="preserve"><value>Excluir</value></data>
   <data name="DontSave" xml:space="preserve"><value>Não salvar</value></data>
-  <data name="Edit" xml:space="preserve"><value>Editar</value></data>
-  <data name="EditItem" xml:space="preserve"><value>Editar item</value></data>
   <data name="EditorSubtitle" xml:space="preserve"><value>Configure seus itens de inicialização</value></data>
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - Editor de configuração</value></data>
   <data name="ExeApplication" xml:space="preserve"><value>Aplicativo EXE</value></data>
@@ -24,8 +22,6 @@
   <data name="ItemCountMany" xml:space="preserve"><value>{0} itens</value></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} item</value></data>
   <data name="LoadingInstalledApps" xml:space="preserve"><value>Carregando aplicativos instalados...</value></data>
-  <data name="MoveDown" xml:space="preserve"><value>Mover para baixo</value></data>
-  <data name="MoveUp" xml:space="preserve"><value>Mover para cima</value></data>
   <data name="NameLabel" xml:space="preserve"><value>Nome</value></data>
   <data name="NewApp" xml:space="preserve"><value>Novo aplicativo</value></data>
   <data name="NewStoreApp" xml:space="preserve"><value>Novo aplicativo da Store</value></data>
@@ -61,4 +57,16 @@
   <data name="ValidationUrlScheme" xml:space="preserve"><value>A URL do item {0} '{1}' deve começar com http:// ou https://.</value></data>
   <data name="ValidationWarningsTitle" xml:space="preserve"><value>Avisos de validação</value></data>
   <data name="Yes" xml:space="preserve"><value>Sim</value></data>
+  <data name="Pages" xml:space="preserve"><value>Páginas</value></data>
+  <data name="Preview" xml:space="preserve"><value>Visualização</value></data>
+  <data name="EmptyPage" xml:space="preserve"><value>Esta página está vazia. Adicione um item para começar.</value></data>
+  <data name="ItemSettings" xml:space="preserve"><value>Item</value></data>
+  <data name="SelectTileHint" xml:space="preserve"><value>Selecione um bloco para editá-lo.</value></data>
+  <data name="MoveEarlier" xml:space="preserve"><value>Mover para antes</value></data>
+  <data name="MoveLater" xml:space="preserve"><value>Mover para depois</value></data>
+  <data name="IssueEmptyName" xml:space="preserve"><value>Digite um nome.</value></data>
+  <data name="IssueEmptyPath" xml:space="preserve"><value>Digite um caminho.</value></data>
+  <data name="IssueUrlScheme" xml:space="preserve"><value>A URL deve começar com http:// ou https://.</value></data>
+  <data name="IssueStorePrefix" xml:space="preserve"><value>O caminho deve começar com shell:AppsFolder\.</value></data>
+  <data name="ValidationOnPage" xml:space="preserve"><value>{0}: {1}</value></data>
 </root>

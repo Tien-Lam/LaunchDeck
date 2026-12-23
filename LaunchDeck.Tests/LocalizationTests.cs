@@ -1,4 +1,7 @@
+using System.Collections;
 using System.Globalization;
+using System.Resources;
+using System.Text.RegularExpressions;
 using LaunchDeck.Companion.Localization;
 using Xunit;
 
@@ -47,6 +50,35 @@ public class LocalizationTests
         using var culture = new CultureScope("de-DE");
 
         Assert.Equal("3 Elemente", Strings.Format("ItemCountMany", 3));
+    }
+
+    [Theory]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
+    [InlineData("ja")]
+    [InlineData("pt-BR")]
+    [InlineData("ru")]
+    [InlineData("uk")]
+    [InlineData("zh-Hans")]
+    [InlineData("zh-Hant")]
+    public void EveryLanguage_TranslatesEveryStringWithTheSamePlaceholders(string cultureName)
+    {
+        var neutral = Read(CultureInfo.InvariantCulture);
+        var translated = Read(CultureInfo.GetCultureInfo(cultureName));
+
+        Assert.Equal(neutral.Keys.Order(), translated.Keys.Order());
+        foreach (var (key, text) in neutral)
+            Assert.True(Placeholders(text).SequenceEqual(Placeholders(translated[key])), $"{cultureName}: {key}");
+
+        static Dictionary<string, string> Read(CultureInfo culture) =>
+            new ResourceManager("LaunchDeck.Companion.Resources.Strings", typeof(Strings).Assembly)
+                .GetResourceSet(culture, createIfNotExists: true, tryParents: false)!
+                .Cast<DictionaryEntry>()
+                .ToDictionary(e => (string)e.Key, e => (string)e.Value!);
+
+        static IEnumerable<string> Placeholders(string text) =>
+            Regex.Matches(text, @"\{\d\}").Select(m => m.Value).Distinct().Order();
     }
 
     private sealed class CultureScope : IDisposable

@@ -6,7 +6,7 @@
         Width="400" Height="500"
         MinWidth="300" MinHeight="300"
         WindowStartupLocation="CenterOwner"
-        Icon="pack://application:,,,/Assets/Icon.png">
+        Icon="/LaunchDeck.Companion;component/Assets/Icon.png">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>

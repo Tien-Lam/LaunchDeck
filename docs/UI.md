@@ -206,46 +206,52 @@ A circular floating action button for opening the config editor:
 
 ## Config Editor
 
-The config editor (`EditorWindow`) is a WPF window using a ViewModel + code-behind hybrid pattern with a WinUI 3 card-based design. The `EditorViewModel` holds state and commands; the window code-behind handles click events and delegates to the ViewModel.
+The config editor (`EditorWindow`) is a WPF window with three resizable panes: pages, a live preview and an inspector. The preview uses the same `GridLayout` placements and `TileMetrics` sizes as the widget, so a tile looks and sits the same in both.
 
 ### Architecture
 
-- **EditorViewModel** — main view model with `ObservableCollection<ItemViewModel>`, commands for add/edit/delete/move/save, and overlay dialog state
-- **ItemViewModel** — wraps `LaunchItemConfig` with `INotifyPropertyChanged` and async icon loading
-- **EditorModel** — data layer (load, save, add, remove, move, validate) — fully tested
+- **EditorModel** — the config being edited, the current page and the selected item ID. Has no UI types, and makes every change.
+- **EditorViewModel** — shows the model. Every command changes the model and then calls `Refresh`, which updates the pages, tiles and commands. Tiles and pages keep their view models, matched by ID, so selection and loaded icons survive a reflow.
+- **TileViewModel** — one tile, and the inspector's fields while it is selected. Edits are sent to the model by item ID, so an edit can only reach the item it was typed for.
+- **PageViewModel** — one page in the sidebar.
+- **TileIconLoader**, **IconSource** — icon loading, see [Editor Icons](#editor-icons).
 - **EditorTheme.xaml** — shared resource dictionary with all colors, brushes, and styles (merged by both editor and picker windows)
+
+The window's code-behind only handles clicks and dialogs.
 
 ### Layout
 
-DockPanel with sticky header/footer and scrollable item list:
-- **Header** (top): Page title and subtitle
-- **Launch behavior** (top): `Focus launched apps` checkbox bound to the top-level `focusLaunchedApps` config setting, enabled by default
-- **Footer** (bottom): "+ Add item" menu (EXE Application / URL / Store App) and "Save and Refresh" button
-- **Middle** (scrollable): Vertical stack of card-style item rows (`ItemsControl` bound to `ObservableCollection`)
-- Each card shows: 32x32 icon, name, path, and icon buttons (move up/down, edit, delete)
-- Touch scrolling enabled with `PanningMode="VerticalOnly"`
+- **Header**: title and "Save and Refresh". It is outside the panes, so it is always visible.
+- **Pages** (left): every page with its item count. Selecting one shows it in the preview. The "+ Add item" menu (EXE Application / URL / Store App) is below.
+- **Preview** (center): the current page at the widget's default width of 400 pixels. Click a tile to select it, or the background to select nothing. An empty page says so.
+- **Inspector** (right): the selected item's fields, or the page and app settings when nothing is selected.
 
-### Edit Dialog
+The window opens at 1120x700 and can shrink to 820x480. The panes shrink with it and scroll when needed.
 
-Clicking edit on a card -- or adding any new item (EXE, URL, or Store App) -- opens an overlay dialog within the same window:
-- Semi-transparent backdrop dims the item list
-- Centered card with form fields: Name, Type (read-only), Path (with Browse for EXE and Store), Arguments (EXE only), Custom Icon (with Browse)
-- **Add-on-save**: New items are only added to the list when Save is clicked. Cancel discards without creating an item.
-- Browse for EXE opens a file picker; Browse for Store opens the Store App Picker to select an installed app (populates both Name and Path)
-- Dialog content is scrollable for small screens (`ScrollViewer` with touch panning)
-- Editing the custom icon path triggers an async icon reload on the card
+### Inspector
+
+- Name, Type (read-only), Path (with Browse for EXE and Store), Arguments (EXE only) and Custom Icon (with Browse). Changes show in the preview as you type.
+- Browse for EXE opens a file picker. Browse for Store opens the Store App Picker and fills in both Name and Path.
+- Problems that would stop the item from launching are listed at the top.
+- Buttons move the item earlier or later in the page, or delete it.
+- Adding an item puts it at the end of the page and selects it.
+- With nothing selected, `Focus launched apps` sets the top-level `focusLaunchedApps` option, which is on by default.
+
+Nothing is written to disk until "Save and Refresh".
+
+### Editor Icons
+
+Only icons on the current page are loaded, at most four local icons and four favicons at a time, so a slow network does not hold up local icons. Icons come from the same sources, in the same order, as the widget's, and a badge (EXE / URL / APP) stands in while there is none. When a path changes or the page is switched, the icon that was loading is canceled. A favicon lookup gives up after 10 seconds. Icon lookup waits 400 ms after an edit, so typing a URL does not request a favicon for each letter. Images larger than 256 pixels are scaled down while decoding.
 
 ### Unsaved Changes
 
-Closing the editor with unsaved changes shows a themed confirmation dialog (Save / Don't Save / Cancel). The editor tracks dirty state on any item add, edit, delete, or reorder. Saving clears the dirty flag. If a save fails, or the user declines "Save anyway?", the editor stays open with the changes.
+Closing the editor with unsaved changes shows a themed confirmation dialog (Save / Don't Save / Cancel). Any item add, edit, delete or reorder, or a changed setting, counts as a change. Selecting items and switching pages does not. Saving clears the dirty flag. If a save fails, or the user declines "Save anyway?", the editor stays open with the changes.
 
 If the existing config cannot be read, the editor starts empty and an error dialog shows why. Saving then keeps the unreadable file as `config.json.invalid`.
 
-The editor edits the default page. Other pages, layout settings and tile spans are kept as they were.
-
 ### Validation
 
-On save, `EditorModel.Validate()` checks for empty names, empty paths, URLs without `http://`/`https://` scheme, and Store paths without `shell:AppsFolder\` prefix. If issues are found, a themed confirmation dialog shows them with a "Save anyway?" option. If the file cannot be written, an error dialog shows the reason and the existing config is unchanged.
+On save, `EditorModel.Validate()` checks every page for empty names, empty paths, URLs without `http://`/`https://` scheme, and Store paths without `shell:AppsFolder\` prefix. If issues are found, a themed confirmation dialog shows them with a "Save anyway?" option. If the file cannot be written, an error dialog shows the reason and the existing config is unchanged.
 
 ### MessageDialog
 
@@ -256,13 +262,14 @@ A custom borderless WPF dialog (`MessageDialog`) replaces the Win32 `MessageBox`
 All colors and styles are defined in `EditorTheme.xaml`:
 - `PageBackground` (`#202020`), `CardBackground` (`#2D2D2D`), `CardBorder` (`#15FFFFFF`)
 - `TextPrimary` (white), `TextSecondary` (`#99FFFFFF`), `TextTertiary` (`#66FFFFFF`)
-- Styles: `SettingsCard`, `DialogCard`, `IconButton`, `FieldLabel`, `PageTitle`, `SectionHeader`
+- `TileBackground` (`#2D2D2D`) and `TileBackgroundHover` (`#383838`), as in the widget, and `TileSelection` (`#60CDFF`)
+- Styles: `IconButton`, `FieldLabel`, `PageTitle`, `SectionHeader`, `SidebarItem`, `PreviewTile`, `TileCanvas`, `PaneSplitter`
 
 ## Store App Picker
 
 The editor includes a "Select Store App" picker dialog (`StoreAppPickerWindow`) for browsing installed Store/UWP apps.
 
-- Opened via the Browse button in the edit dialog when adding/editing a Store App item
+- Opened via the Browse button in the inspector when a Store App item is selected
 - Lists all installed Store/UWP apps using `PackageManager.FindPackagesForUser`
 - Uses `ListView` with `VirtualizingPanel.ScrollUnit="Pixel"` for smooth scrolling
 - Touch support via `ScrollViewer.PanningMode="VerticalOnly"` and larger touch targets (`Padding="8,6"`)
@@ -270,7 +277,7 @@ The editor includes a "Select Store App" picker dialog (`StoreAppPickerWindow`) 
 - Each entry shows a 32x32 icon (from the package manifest) and app name
 - Search box filters by app name (case-insensitive substring match)
 - Selection via double-click or OK button
-- Selected app populates the edit dialog's Name and Path (`shell:AppsFolder\{AUMID}`)
+- Selected app fills in the item's Name and Path (`shell:AppsFolder\{AUMID}`)
 - Uses the same `EditorTheme.xaml` for consistent visuals
 
 ---

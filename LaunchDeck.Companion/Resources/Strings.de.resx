@@ -12,8 +12,6 @@
   <data name="CustomIconLabel" xml:space="preserve"><value>BENUTZERDEFINIERTES SYMBOL</value></data>
   <data name="Delete" xml:space="preserve"><value>Löschen</value></data>
   <data name="DontSave" xml:space="preserve"><value>Nicht speichern</value></data>
-  <data name="Edit" xml:space="preserve"><value>Bearbeiten</value></data>
-  <data name="EditItem" xml:space="preserve"><value>Element bearbeiten</value></data>
   <data name="EditorSubtitle" xml:space="preserve"><value>Startelemente konfigurieren</value></data>
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - Konfigurationseditor</value></data>
   <data name="ExeApplication" xml:space="preserve"><value>EXE-Anwendung</value></data>
@@ -24,8 +22,6 @@
   <data name="ItemCountMany" xml:space="preserve"><value>{0} Elemente</value></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} Element</value></data>
   <data name="LoadingInstalledApps" xml:space="preserve"><value>Installierte Apps werden geladen...</value></data>
-  <data name="MoveDown" xml:space="preserve"><value>Nach unten verschieben</value></data>
-  <data name="MoveUp" xml:space="preserve"><value>Nach oben verschieben</value></data>
   <data name="NameLabel" xml:space="preserve"><value>NAME</value></data>
   <data name="NewApp" xml:space="preserve"><value>Neue App</value></data>
   <data name="NewStoreApp" xml:space="preserve"><value>Neue Store-App</value></data>
@@ -61,4 +57,16 @@
   <data name="ValidationUrlScheme" xml:space="preserve"><value>Die URL von Element {0} '{1}' muss mit http:// oder https:// beginnen.</value></data>
   <data name="ValidationWarningsTitle" xml:space="preserve"><value>Validierungswarnungen</value></data>
   <data name="Yes" xml:space="preserve"><value>Ja</value></data>
+  <data name="Pages" xml:space="preserve"><value>Seiten</value></data>
+  <data name="Preview" xml:space="preserve"><value>Vorschau</value></data>
+  <data name="EmptyPage" xml:space="preserve"><value>Diese Seite ist leer. Fügen Sie ein Element hinzu.</value></data>
+  <data name="ItemSettings" xml:space="preserve"><value>Element</value></data>
+  <data name="SelectTileHint" xml:space="preserve"><value>Wählen Sie eine Kachel aus, um sie zu bearbeiten.</value></data>
+  <data name="MoveEarlier" xml:space="preserve"><value>Nach vorne verschieben</value></data>
+  <data name="MoveLater" xml:space="preserve"><value>Nach hinten verschieben</value></data>
+  <data name="IssueEmptyName" xml:space="preserve"><value>Geben Sie einen Namen ein.</value></data>
+  <data name="IssueEmptyPath" xml:space="preserve"><value>Geben Sie einen Pfad ein.</value></data>
+  <data name="IssueUrlScheme" xml:space="preserve"><value>Die URL muss mit http:// oder https:// beginnen.</value></data>
+  <data name="IssueStorePrefix" xml:space="preserve"><value>Der Pfad muss mit shell:AppsFolder\ beginnen.</value></data>
+  <data name="ValidationOnPage" xml:space="preserve"><value>{0}: {1}</value></data>
 </root>

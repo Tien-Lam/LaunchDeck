@@ -196,7 +196,7 @@ Tests the diagnostic command-line parser for companion launch/focus investigatio
 
 Source under test: `LaunchDeck.Companion/LaunchDiagnostics.cs`
 
-### LocalizationTests (7 tests)
+### LocalizationTests
 
 Tests companion editor resource lookup and culture fallback.
 
@@ -207,6 +207,7 @@ Tests companion editor resource lookup and culture fallback.
 | `Strings_Get_ReturnsTraditionalChineseForRegionCulture` | Region-specific Traditional Chinese cultures fall back to `zh-Hant` resources |
 | `Strings_Get_ReturnsAudienceCountryLocalizations` (Theory, 3 cases) | Brazilian Portuguese, Russian, and Ukrainian satellite resources are selected by `CurrentUICulture` |
 | `Strings_Format_UsesLocalizedTemplate` | Formatted localized templates use the active UI culture |
+| `EveryLanguage_TranslatesEveryStringWithTheSamePlaceholders` (Theory, 9 cases) | No language is missing a string, has an unused one, or drops a `{0}` placeholder |
 
 Source under test: `LaunchDeck.Companion/Localization/Strings.cs`
 
@@ -226,39 +227,23 @@ Source under test: `LaunchDeck.Companion/IconExtractor.cs`
 
 Note: `ExtractFromExe_ValidExe_SavesPng` depends on `C:\Windows\notepad.exe` being present on the machine. This test will fail in environments without a standard Windows installation (e.g., minimal containers).
 
-### EditorModelTests (25 tests)
+### EditorModelTests
 
-Tests the editor data model (`LaunchDeck.Companion.Editor.EditorModel`) -- add, remove, move, load, save, and validate operations.
-
-| Test | What it verifies |
-|------|-----------------|
-| `AddExe_AppendsItemAndSelectsIt` | Adding an EXE with name/path appends correctly and selects it |
-| `AddExe_NoArgs_CreatesPlaceholderItem` | No-arg overload creates `"New App"` placeholder with empty path |
-| `AddUrl_AppendsDefaultUrlItem` | URL item defaults to `"New URL"` name and `"https://"` path |
-| `AddStore_NoArgs_CreatesPlaceholderItem` | No-arg overload creates `"New Store App"` placeholder with empty path |
-| `AddStore_AppendsStoreItemAndSelectsIt` | Adding a Store item with name/AUMID path works correctly |
-| `AddMultiple_SelectsLastAdded` | SelectedIndex tracks the most recently added item |
-| `Remove_MiddleItem_ClampsSelection` | Removing the middle item clamps selection to valid range |
-| `Remove_LastItem_SelectsPrevious` | Removing the last item selects the previous one |
-| `Remove_OnlyItem_SetsSelectionToNegativeOne` | Removing the only item sets SelectedIndex to -1 |
-| `Remove_InvalidIndex_ReturnsFalse` | Out-of-range indices return false without modifying the list |
-| `MoveUp_SwapsWithPrevious` | Swaps item with its predecessor and updates selection |
-| `MoveUp_FirstItem_ReturnsFalse` | Cannot move the first item up |
-| `MoveDown_SwapsWithNext` | Swaps item with its successor and updates selection |
-| `MoveDown_LastItem_ReturnsFalse` | Cannot move the last item down |
-| `Load_ReadsConfigFile` | Loads a config from a temp JSON file |
-| `Load_MissingFile_StartsEmpty` | Missing file results in empty list with SelectedIndex = -1 |
-| `Save_WritesConfigAndCallsCallback` | Saves to disk and invokes the callback |
-| `Save_NullCallback_DoesNotThrow` | Null callback is handled gracefully |
-| `Validate_ValidItems_ReturnsEmpty` | Valid EXE + URL + Store items produce no errors |
-| `Validate_EmptyName_ReturnsError` | Empty name produces a validation error |
-| `Validate_EmptyPath_ReturnsError` | Empty path produces a validation error |
-| `Validate_UrlMissingScheme_ReturnsError` | URL without `http://` or `https://` scheme is flagged |
-| `Validate_UrlWithScheme_NoError` | URL with valid scheme passes validation |
-| `Validate_StoreMissingPrefix_ReturnsError` | Store path without `shell:AppsFolder\` prefix is flagged |
-| `Validate_MultipleErrors_ReturnsAll` | Multiple invalid items produce multiple errors |
+Tests the editor's data model: adding, removing and moving items on the current page, what is selected afterwards, which actions count as changes, warnings for every page, and saving every page.
 
 Source under test: `LaunchDeck.Companion/Editor/EditorModel.cs`
+
+### EditorViewModelTests
+
+Tests that the preview matches the shared layout engine, that a tile keeps its identity when it moves, that an edit can only reach the item it was typed for, that nothing is written before a save, and that late or canceled icons are ignored. Icons are loaded by a fake that finishes when the test says so.
+
+Source under test: `LaunchDeck.Companion/Editor/EditorViewModel.cs`, `TileViewModel.cs`, `TileIconLoader.cs`, `IconSource.cs`
+
+### EditorWindowTests
+
+Opens the real editor window off-screen and checks tile positions, selection and the minimum window size. Any WPF binding error fails the test, because a mistyped binding compiles and only shows up at run time. Window tests share one WPF thread (`WpfThread`), since a process can only have one WPF `Application`.
+
+Source under test: `LaunchDeck.Companion/Editor/EditorWindow.xaml`, `EditorTheme.xaml`
 
 ### ConfigLoaderPathTests (4 tests)
 
@@ -411,7 +396,8 @@ The `Launch` method calls `Process.Start`, which actually spawns a process. `Bui
 | Layer | Testable? | How |
 |-------|-----------|-----|
 | `LaunchDeck.Shared` (config models, loader, serialization, JSON parsing, path resolution, tile layout) | Yes | xUnit unit tests |
-| `LaunchDeck.Companion` (launch logic, icon cache naming, favicon URL, editor model) | Yes | xUnit unit tests |
+| `LaunchDeck.Companion` (launch logic, icon cache naming, favicon URL, editor model and view models) | Yes | xUnit unit tests |
+| `LaunchDeck.Companion` (editor window layout and bindings) | Yes | xUnit, with the real window shown off-screen |
 | `LaunchDeck.Companion` (icon cache hit/stale behavior, custom icon loading) | Yes | xUnit with temp directories |
 | `LaunchDeck.Companion` (store app enumeration, AUMID parsing) | Yes | xUnit (environment-dependent) |
 | `LaunchDeck.Companion` (icon extraction from real EXEs, store app icon extraction) | Partially | xUnit with known OS fixtures (`notepad.exe`) and installed apps |
@@ -489,9 +475,8 @@ environment, checklist results, and linked defects on that GitHub issue.
 - **Focus behavior:** With the default `Focus launched apps` setting on, launch EXE, URL, and Store items from an active game. Verify EXE launches are foregrounded when Windows exposes a process/window, and verify Store apps still dismiss Game Bar consistently. Turn the setting off, save, then launch an EXE item again and verify LaunchDeck does not pull focus back after the target starts.
 - **URL launch:** Click a URL-type item. Verify the browser opens to the correct URL.
 - **Store app launch:** Click a store-type item. Verify the store app launches.
-- **Add EXE via editor:** Open the editor (gear button), click "+ Add item" > "EXE Application". Verify the edit dialog opens with placeholder values. Set a name and browse for an EXE, save, then click "Save and Refresh". Verify the item appears in the widget grid.
-- **Add Store App via editor:** Click "+ Add item" > "Store App". Verify the edit dialog opens (not the app picker directly). Click Browse to open the Store App Picker. Select an app and verify Name and Path are populated. Save and verify the item appears.
-- **Cancel discards new item:** Click "+ Add item" for any type, then Cancel. Verify no item was added to the list.
+- **Add EXE via editor:** Open the editor (gear button), click "+ Add item" > "EXE Application". Verify a new tile is added and selected. Set a name and browse for an EXE, then click "Save and Refresh". Verify the item appears in the widget grid.
+- **Add Store App via editor:** Click "+ Add item" > "Store App". Verify a new tile is added and selected. Click Browse in the inspector to open the Store App Picker. Select an app and verify Name and Path are populated. Save and verify the item appears.
 - **Unsaved changes prompt:** Make a change (add, edit, delete, or reorder), then close the window. Verify a themed dialog appears with Save / Don't Save / Cancel options.
 - **Store App Picker scrolling:** Open the Store App Picker and verify smooth scrolling with touch, keyboard arrows, and mouse wheel.
 - **Icon display:** Verify EXE items show extracted icons and URL items show favicons.

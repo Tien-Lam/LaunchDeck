@@ -4,11 +4,11 @@
         xmlns:editor="clr-namespace:LaunchDeck.Companion.Editor"
         xmlns:localization="clr-namespace:LaunchDeck.Companion.Localization"
         Title="{localization:Loc EditorWindowTitle}"
-        Width="520" Height="550"
-        MinWidth="400" MinHeight="350"
+        Width="1120" Height="700"
+        MinWidth="820" MinHeight="480"
         WindowStartupLocation="CenterScreen"
         Closing="OnWindowClosing"
-        Icon="pack://application:,,,/Assets/Icon.png">
+        Icon="/LaunchDeck.Companion;component/Assets/Icon.png">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -17,156 +17,179 @@
         </ResourceDictionary>
     </Window.Resources>
 
-    <Grid Background="{StaticResource PageBackground}">
-        <!-- Main layout: header top, buttons bottom, items scroll in middle -->
-        <DockPanel Margin="24,20" MaxWidth="480">
-            <!-- Page header (sticky top) -->
-            <StackPanel DockPanel.Dock="Top">
-                <TextBlock Text="LaunchDeck" Style="{StaticResource PageTitle}"
-                           Margin="0,0,0,2"/>
+    <DockPanel Background="{StaticResource PageBackground}">
+        <!-- Header. Outside the resizable panes, so Save is always visible. -->
+        <DockPanel DockPanel.Dock="Top" Margin="20,16,20,12">
+            <Button DockPanel.Dock="Right" VerticalAlignment="Center"
+                    Content="{localization:Loc SaveAndRefresh}"
+                    Style="{DynamicResource AccentButtonStyle}"
+                    Command="{Binding SaveCommand}"/>
+            <StackPanel>
+                <TextBlock Text="LaunchDeck" Style="{StaticResource PageTitle}" Margin="0,0,0,2"/>
                 <TextBlock Text="{localization:Loc EditorSubtitle}" FontSize="12"
-                           Foreground="{StaticResource TextSecondary}" Margin="0,0,0,12"/>
+                           Foreground="{StaticResource TextSecondary}"/>
             </StackPanel>
-
-            <Border DockPanel.Dock="Top" Style="{StaticResource SettingsCard}" Margin="0,0,0,8">
-                <CheckBox Content="{localization:Loc FocusLaunchedApps}"
-                          IsChecked="{Binding FocusLaunchedApps, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                          ToolTip="{localization:Loc FocusLaunchedAppsToolTip}"/>
-            </Border>
-
-            <!-- Bottom bar (sticky bottom) -->
-            <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                <Button Content="{localization:Loc SaveAndRefresh}"
-                        Style="{DynamicResource AccentButtonStyle}"
-                        DockPanel.Dock="Right"
-                        Command="{Binding SaveCommand}"/>
-                <Menu>
-                    <MenuItem Header="{localization:Loc AddItem}">
-                        <MenuItem Header="{localization:Loc ExeApplication}" Click="OnAddExeClick"/>
-                        <MenuItem Header="{localization:Loc Url}" Click="OnAddUrlClick"/>
-                        <MenuItem Header="{localization:Loc StoreApp}" Click="OnAddStoreClick"/>
-                    </MenuItem>
-                </Menu>
-            </DockPanel>
-
-            <!-- Scrollable item cards (fills remaining space) -->
-            <ScrollViewer VerticalScrollBarVisibility="Auto"
-                          HorizontalScrollBarVisibility="Disabled"
-                          PanningMode="VerticalOnly"
-                          Margin="0,4,0,0">
-                <ItemsControl ItemsSource="{Binding Items}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate DataType="{x:Type editor:ItemViewModel}">
-                            <Border Style="{StaticResource SettingsCard}">
-                                <DockPanel>
-                                    <!-- Action buttons (right) -->
-                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
-                                                VerticalAlignment="Center" Margin="8,0,0,0">
-                                        <Button Content="&#xE70E;" Style="{StaticResource IconButton}"
-                                                ToolTip="{localization:Loc MoveUp}" Click="OnMoveUpClick"
-                                                Tag="{Binding}"/>
-                                        <Button Content="&#xE70D;" Style="{StaticResource IconButton}"
-                                                ToolTip="{localization:Loc MoveDown}" Click="OnMoveDownClick"
-                                                Tag="{Binding}"/>
-                                        <Button Content="&#xE70F;" Style="{StaticResource IconButton}"
-                                                ToolTip="{localization:Loc Edit}" Click="OnEditClick"
-                                                Tag="{Binding}"/>
-                                        <Button Content="&#xE74D;" Style="{StaticResource IconButton}"
-                                                ToolTip="{localization:Loc Delete}"
-                                                Foreground="{StaticResource DangerForeground}"
-                                                Click="OnDeleteClick" Tag="{Binding}"/>
-                                    </StackPanel>
-
-                                    <!-- Icon (left) -->
-                                    <Grid Width="32" Height="32" Margin="0,0,12,0"
-                                          VerticalAlignment="Center">
-                                        <Image Source="{Binding IconImagePath}" Width="32" Height="32"
-                                               Stretch="Uniform"
-                                               RenderOptions.BitmapScalingMode="HighQuality"/>
-                                        <Border CornerRadius="4" Opacity="0.6"
-                                                Visibility="{Binding FallbackVisibility}"
-                                                Background="{StaticResource FallbackBadge}">
-                                            <TextBlock Text="{Binding FallbackText}"
-                                                       FontSize="10" FontWeight="SemiBold"
-                                                       HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center"
-                                                       Foreground="{StaticResource TextSecondary}"/>
-                                        </Border>
-                                    </Grid>
-
-                                    <!-- Name + path (center) -->
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Name}" FontSize="14"
-                                                   Foreground="{StaticResource TextPrimary}"
-                                                   TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="{Binding Path}" FontSize="12"
-                                                   Foreground="{StaticResource TextTertiary}"
-                                                   TextTrimming="CharacterEllipsis"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
         </DockPanel>
 
-        <!-- Edit dialog overlay -->
-        <Grid Visibility="{Binding DialogVisibility}">
-            <Rectangle Fill="{StaticResource BackdropOverlay}" MouseDown="OnBackdropClick"/>
+        <!-- Proportional widths shrink with the window; the minimums fit the window's minimum width. -->
+        <Grid Margin="20,0,20,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" MinWidth="170"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="5*" MinWidth="300"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="3*" MinWidth="260"/>
+            </Grid.ColumnDefinitions>
 
-            <Border Style="{StaticResource DialogCard}"
-                    MaxWidth="450"
-                    VerticalAlignment="Center" HorizontalAlignment="Stretch"
-                    Margin="36,24">
-                <ScrollViewer VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Disabled"
-                              PanningMode="VerticalOnly">
-                    <StackPanel>
-                        <TextBlock Text="{localization:Loc EditItem}" FontSize="18" FontWeight="SemiBold"
-                                   Foreground="{StaticResource TextPrimary}" Margin="0,0,0,16"/>
+            <!-- Pages -->
+            <DockPanel Grid.Column="0">
+                <TextBlock DockPanel.Dock="Top" Text="{localization:Loc Pages}" Style="{StaticResource SectionHeader}"/>
+                <Menu DockPanel.Dock="Bottom" Margin="0,8,0,0" HorizontalAlignment="Left">
+                    <MenuItem Header="{localization:Loc AddItem}">
+                        <MenuItem Header="{localization:Loc ExeApplication}" Command="{Binding AddExeCommand}"/>
+                        <MenuItem Header="{localization:Loc Url}" Command="{Binding AddUrlCommand}"/>
+                        <MenuItem Header="{localization:Loc StoreApp}" Command="{Binding AddStoreCommand}"/>
+                    </MenuItem>
+                </Menu>
+                <ListBox x:Name="PageList" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}"
+                         SelectionChanged="OnPageSelectionChanged"
+                         Background="Transparent" BorderThickness="0" Padding="0"
+                         AutomationProperties.Name="{localization:Loc Pages}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ScrollViewer.PanningMode="VerticalOnly">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource SidebarItem}">
+                            <Setter Property="AutomationProperties.Name" Value="{Binding AutomationName}"/>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type editor:PageViewModel}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}" FontSize="14" TextTrimming="CharacterEllipsis"
+                                           Foreground="{StaticResource TextPrimary}"/>
+                                <TextBlock Text="{Binding ItemCountText}" FontSize="12"
+                                           Foreground="{StaticResource TextSecondary}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+
+            <GridSplitter Grid.Column="1" Style="{StaticResource PaneSplitter}"/>
+
+            <!-- Live preview. Drawn from the same placements as the widget. -->
+            <Border Grid.Column="2" Background="{StaticResource PreviewBackdrop}" CornerRadius="8">
+                <ScrollViewer x:Name="PreviewScroller"
+                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                              PanningMode="Both"
+                              PreviewMouseLeftButtonDown="OnPreviewBackgroundClick">
+                    <Border Margin="16" HorizontalAlignment="Center" VerticalAlignment="Top"
+                            Background="{StaticResource PageBackground}"
+                            BorderBrush="{StaticResource CardBorder}" BorderThickness="1" CornerRadius="4">
+                        <Grid Width="{Binding PreviewWidth}" MinHeight="250">
+                            <ListBox x:Name="TileList" Style="{StaticResource TileCanvas}"
+                                     Height="{Binding PreviewHeight}" VerticalAlignment="Top"
+                                     ItemsSource="{Binding Tiles}" SelectedItem="{Binding SelectedTile}"
+                                     AutomationProperties.Name="{localization:Loc Preview}"/>
+                            <TextBlock Text="{localization:Loc EmptyPage}"
+                                       Visibility="{Binding IsPageEmpty, Converter={StaticResource BoolToVis}}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24"
+                                       TextAlignment="Center" TextWrapping="Wrap" IsHitTestVisible="False"
+                                       Foreground="{StaticResource TextSecondary}"/>
+                        </Grid>
+                    </Border>
+                </ScrollViewer>
+            </Border>
+
+            <GridSplitter Grid.Column="3" Style="{StaticResource PaneSplitter}"/>
+
+            <!-- Inspector -->
+            <ScrollViewer Grid.Column="4" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                          PanningMode="VerticalOnly">
+                <Grid Margin="0,0,12,0">
+                    <!-- Selected item -->
+                    <StackPanel DataContext="{Binding SelectedTile}"
+                                Visibility="{Binding DataContext.HasSelection, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{localization:Loc ItemSettings}" Style="{StaticResource SectionHeader}"/>
+
+                        <TextBlock Text="{Binding Issues}" Margin="0,0,0,12" TextWrapping="Wrap" FontSize="12"
+                                   Foreground="{StaticResource DangerForeground}"
+                                   AutomationProperties.LiveSetting="Polite"
+                                   Visibility="{Binding HasIssues, Converter={StaticResource BoolToVis}}"/>
 
                         <TextBlock Text="{localization:Loc NameLabel}" Style="{StaticResource FieldLabel}"/>
-                        <TextBox Text="{Binding EditName, UpdateSourceTrigger=PropertyChanged}"
-                                 Margin="0,0,0,12"/>
+                        <TextBox DataContextChanged="OnFieldTileChanged"
+                                 Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"
+                                 AutomationProperties.Name="{localization:Loc NameLabel}"/>
 
                         <TextBlock Text="{localization:Loc TypeLabel}" Style="{StaticResource FieldLabel}"/>
-                        <TextBlock Text="{Binding EditTypeLabel}"
-                                   Foreground="{StaticResource TextTertiary}"
+                        <TextBlock Text="{Binding TypeLabel}" Foreground="{StaticResource TextTertiary}"
                                    FontSize="13" Margin="0,0,0,12" Padding="6,5"/>
 
                         <TextBlock Text="{localization:Loc PathLabel}" Style="{StaticResource FieldLabel}"/>
                         <DockPanel Margin="0,0,0,12">
                             <Button Content="{localization:Loc Browse}" DockPanel.Dock="Right" Margin="4,0,0,0"
                                     Click="OnBrowsePathClick"
-                                    Visibility="{Binding EditBrowsePathVisibility}"/>
-                            <TextBox Text="{Binding EditPath, UpdateSourceTrigger=PropertyChanged}"/>
+                                    Visibility="{Binding CanBrowsePath, Converter={StaticResource BoolToVis}}"/>
+                            <TextBox DataContextChanged="OnFieldTileChanged"
+                                     Text="{Binding Path, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="{localization:Loc PathLabel}"/>
                         </DockPanel>
 
-                        <StackPanel Visibility="{Binding EditArgsVisibility}">
+                        <StackPanel Visibility="{Binding HasArgs, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="{localization:Loc ArgumentsLabel}" Style="{StaticResource FieldLabel}"/>
-                            <TextBox Text="{Binding EditArgs, UpdateSourceTrigger=PropertyChanged}"
-                                     Margin="0,0,0,12"/>
+                            <TextBox DataContextChanged="OnFieldTileChanged"
+                                     Text="{Binding Args, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"
+                                     AutomationProperties.Name="{localization:Loc ArgumentsLabel}"/>
                         </StackPanel>
 
                         <TextBlock Text="{localization:Loc CustomIconLabel}" Style="{StaticResource FieldLabel}"/>
                         <DockPanel Margin="0,0,0,16">
                             <Button Content="{localization:Loc Browse}" DockPanel.Dock="Right" Margin="4,0,0,0"
                                     Click="OnBrowseIconClick"/>
-                            <TextBox Text="{Binding EditIcon, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBox DataContextChanged="OnFieldTileChanged"
+                                     Text="{Binding CustomIcon, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="{localization:Loc CustomIconLabel}"/>
                         </DockPanel>
 
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <Button Content="{localization:Loc Save}" Style="{DynamicResource AccentButtonStyle}"
-                                    Command="{Binding DialogSaveCommand}"
-                                    Margin="0,0,8,0" MinWidth="80"/>
-                            <Button Content="{localization:Loc Cancel}"
-                                    Command="{Binding DialogCancelCommand}"
-                                    MinWidth="80"/>
+                        <StackPanel Orientation="Horizontal"
+                                    DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
+                            <Button Content="&#xE72B;" Style="{StaticResource IconButton}" Command="{Binding MoveEarlierCommand}"
+                                    ToolTip="{localization:Loc MoveEarlier}"
+                                    AutomationProperties.Name="{localization:Loc MoveEarlier}"/>
+                            <Button Content="&#xE72A;" Style="{StaticResource IconButton}" Command="{Binding MoveLaterCommand}"
+                                    ToolTip="{localization:Loc MoveLater}"
+                                    AutomationProperties.Name="{localization:Loc MoveLater}"/>
+                            <Button Content="&#xE74D;" Style="{StaticResource IconButton}" Command="{Binding DeleteCommand}"
+                                    Foreground="{StaticResource DangerForeground}"
+                                    ToolTip="{localization:Loc Delete}"
+                                    AutomationProperties.Name="{localization:Loc Delete}"/>
                         </StackPanel>
                     </StackPanel>
-                </ScrollViewer>
-            </Border>
+
+                    <!-- Nothing selected: settings for the page and the whole config -->
+                    <StackPanel>
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasSelection}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock Text="{Binding SelectedPage.Name}" Style="{StaticResource SectionHeader}"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{localization:Loc SelectTileHint}" TextWrapping="Wrap" FontSize="12"
+                                   Foreground="{StaticResource TextSecondary}" Margin="0,0,0,16"/>
+                        <CheckBox IsChecked="{Binding FocusLaunchedApps}"
+                                  AutomationProperties.Name="{localization:Loc FocusLaunchedApps}"
+                                  ToolTip="{localization:Loc FocusLaunchedAppsToolTip}">
+                            <TextBlock Text="{localization:Loc FocusLaunchedApps}" TextWrapping="Wrap"/>
+                        </CheckBox>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
         </Grid>
-    </Grid>
+    </DockPanel>
 </Window>
