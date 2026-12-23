@@ -131,11 +131,11 @@ jobs:
       - name: Stage artifact
         shell: pwsh
         run: |
+          # Release package names leave the configuration out.
+          $suffix = if ($env:BUILD_CONFIGURATION -eq "Release") { "" } else { "_$env:BUILD_CONFIGURATION" }
+          $packageName = "^LaunchDeck\.Package_[0-9.]+_$env:BUILD_PLATFORM$suffix\.msix$"
           $msix = Get-ChildItem -Path "LaunchDeck.Package\AppPackages" -Recurse -Filter "*.msix" |
-            Where-Object {
-              $_.Name -match "_$($env:BUILD_PLATFORM)_$($env:BUILD_CONFIGURATION)\.msix$" -and
-              $_.Name -notmatch "Widget"
-            } |
+            Where-Object { $_.Name -match $packageName } |
             Sort-Object LastWriteTime -Descending |
             Select-Object -First 1
           if (-not $msix) {
