@@ -58,19 +58,21 @@ The page layout follows this hierarchy:
 
 ```
 Page (Background=#202020, RequestedTheme=Dark)
-  Page.Resources (brushes, TileContentTemplate, TileStyle)
-  Grid "RootGrid"                    -- reports width changes
+  Page.Resources (brushes, TileContentTemplate, TileStyle, PageTabStyle)
+  Grid "RootGrid"                    -- reports width changes, handles arrow keys and controller directions
     Row 0 (*)
       ScrollViewer "TileScroller"    -- vertical scrolling only
         Canvas "TileCanvas"          -- one Button per item, positioned from the shared layout
       TextBlock "LoadingState"       -- "Loading...", only before the first load finishes
       StackPanel "EmptyState"        -- centered message, Visibility=Collapsed
     Row 1 (Auto)
+      ScrollViewer "PageTabsScroller" -- horizontal, Collapsed when there is one page
+        StackPanel "PageTabs"        -- one ToggleButton per page
       ProgressRing "IconProgress"    -- active while icons load
       Button "EditButton"            -- circular gear button, right-aligned
 ```
 
-The bottom row is separate, so the edit button and progress ring never cover a tile.
+The bottom row is separate, so the tabs, progress ring and edit button never cover a tile. The row is there for the edit button anyway, so tabs add no height.
 
 ### State and rendering
 
@@ -80,9 +82,19 @@ The bottom row is separate, so the edit button and progress ring never cover a t
 |-------|------------|---------|
 | Config loaded or failed | `CompleteLoad` | `Render` replaces all tiles, then icons load |
 | Widget resized | `Resize` | `PositionTiles` moves the existing tiles; config and icons are not reloaded |
+| Page tab clicked | `SelectPage` | `RenderPage` replaces the tiles, then icons load; the tabs and focus stay |
 | Tile focused | `SetFocusedItem` | none |
 
-Each load has a generation number from `BeginLoad`. A result or icon from an older generation is dropped.
+Each load has a generation number from `BeginLoad`, and a result from an older load is dropped. `View` identifies the tiles on screen. Icon loading stops, and queued focus requests are dropped, as soon as it changes. Only the current page's icons are loaded.
+
+### Pages
+
+With two or more pages, a tab for each one sits in the bottom row, in config order. Names wider than 110px are trimmed; the tooltip and screen-reader name have the full text. If the tabs don't fit beside the edit button, they scroll sideways.
+
+- A newly opened widget shows the default page.
+- While the widget stays open, it remembers the page last picked, including when it is hidden, reloaded or disconnected. This is not saved to disk.
+- If that page is deleted, the default page is shown.
+- An empty page shows a message, and the tabs stay.
 
 ### Tile positions
 
@@ -157,9 +169,16 @@ Note: In overlay mode, the feedback animation may not be visible since `LaunchUr
 Tiles are focusable for gamepad and keyboard navigation:
 
 - A 2px `FocusBorder` (`#60FFFFFF`) and the hover color show on the focused tile. System focus visuals are disabled.
-- Tab enters the grid once. Arrow keys and the D-pad move between tiles.
-- `WidgetState.FocusedItemId` remembers the focused tile by item ID. It is kept across resizes and reloads while the item is still on the page; otherwise it becomes the first tile.
-- Focus is requested on activation, and after a reload that replaced a focused tile. The request is skipped if the widget is hidden or pinned, if a newer load has started, or if a launch starts first.
+- `WidgetState.FocusedItemId` remembers the focused tile on each page by item ID, while the widget is open. If the item is removed, the one that took its place in the list is used, or the last one.
+- The Tab key stops once in the tiles, at the remembered tile, and once in the page tabs, at the current page.
+- Focus is requested on activation, and after a reload that replaced the focused tile or tab. `FocusNavigator.Restore` picks the same place or the closest one that still exists. The request is skipped if the widget is hidden or pinned, if the tiles have been replaced again, or if a launch starts first.
+
+Arrow keys, the D-pad and the left stick are handled in `OnPreviewKeyDown`, which asks `FocusNavigator.Move` in `LaunchDeck.Shared` where to go:
+
+- **Between tiles**, the nearest tile in that direction on screen wins, whatever its place in the list. Tiles sharing a row or column with the current one come first, then the one whose top or left edge lines up best. Left and Right never change rows. Up and Down can also move diagonally, so tiles beside a hole stay reachable.
+- **Down** from the lowest tiles goes to the current page's tab, or to the edit button when there is one page.
+- **Left and Right** in the bottom row move through the tabs and then the edit button. A tab opens its page only when activated.
+- **Up** from the bottom row returns to the page's remembered tile.
 - All tile colors are XAML resources, with no hardcoded values in code-behind.
 
 ---
@@ -276,7 +295,8 @@ The `EmptyState` StackPanel is shown when there are no tiles to display. It is c
 
 | Status | Cause | Title | Message |
 |--------|-------|-------|---------|
-| `NoItems` | No config file, or the default page has 0 items | "No apps configured" | "Click the gear button to add apps" |
+| `NoItems` | No config file, or the only page has 0 items | "No apps configured" | "Click the gear button to add apps" |
+| `EmptyPage` | The current page has 0 items and there are other pages | "No apps on this page" | "Click the gear button to add apps" |
 | `InvalidConfig` | Parse or validation error | "Invalid config file" | "JSON parse error:\n{error}" |
 | `LoadError` | Companion not connected, or another load failure | "Load error" | The error |
 
@@ -399,6 +419,7 @@ In `LoadIconsAsync()`, icons are resolved per item in priority order:
 | `LaunchDeck.Widget\App.xaml`                   | Application theme (`RequestedTheme=Dark`)|
 | `LaunchDeck.Widget\App.xaml.cs`                | Activation, App Service, lifecycle       |
 | `LaunchDeck.Shared\WidgetState.cs`            | What the widget shows: status, page, layout, focus |
+| `LaunchDeck.Shared\FocusNavigator.cs`         | Arrow-key and controller navigation, focus after a redraw |
 | `LaunchDeck.Shared\TileMetrics.cs`            | Icon and label arrangement per tile size |
 | `LaunchDeck.Widget\Models\LaunchItem.cs`       | Tile data model with INotifyPropertyChanged |
 | `LaunchDeck.Package\Package.appxmanifest`      | Widget registration, window sizing       |

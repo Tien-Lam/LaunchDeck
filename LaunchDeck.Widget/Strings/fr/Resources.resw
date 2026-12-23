@@ -13,5 +13,6 @@
   <data name="EmptyLoadErrorTitle" xml:space="preserve"><value>Erreur de chargement</value></data>
   <data name="EmptyNoAppsMessage" xml:space="preserve"><value>Cliquez sur le bouton d'engrenage pour ajouter des apps</value></data>
   <data name="EmptyNoAppsTitle" xml:space="preserve"><value>Aucune app configurée</value></data>
+  <data name="EmptyPageTitle" xml:space="preserve"><value>Aucune app sur cette page</value></data>
   <data name="LoadingText" xml:space="preserve"><value>Chargement...</value></data>
 </root>

@@ -13,5 +13,6 @@
   <data name="EmptyLoadErrorTitle" xml:space="preserve"><value>Load error</value></data>
   <data name="EmptyNoAppsMessage" xml:space="preserve"><value>Click the gear button to add apps</value></data>
   <data name="EmptyNoAppsTitle" xml:space="preserve"><value>No apps configured</value></data>
+  <data name="EmptyPageTitle" xml:space="preserve"><value>No apps on this page</value></data>
   <data name="LoadingText" xml:space="preserve"><value>Loading...</value></data>
 </root>

@@ -13,5 +13,6 @@
   <data name="EmptyLoadErrorTitle" xml:space="preserve"><value>載入錯誤</value></data>
   <data name="EmptyNoAppsMessage" xml:space="preserve"><value>按一下齒輪按鈕以新增應用程式</value></data>
   <data name="EmptyNoAppsTitle" xml:space="preserve"><value>尚未設定應用程式</value></data>
+  <data name="EmptyPageTitle" xml:space="preserve"><value>此頁面沒有應用程式</value></data>
   <data name="LoadingText" xml:space="preserve"><value>正在載入...</value></data>
 </root>

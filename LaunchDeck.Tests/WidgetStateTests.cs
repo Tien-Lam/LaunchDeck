@@ -58,13 +58,14 @@ public class WidgetStateTests
 
     // Prevents: a load or icon that finishes after the widget closed touching its released UI.
     [Fact]
-    public void CancelLoads_MakesTheLoadInProgressStale()
+    public void CancelWork_MakesLoadsAndIconsInProgressStale()
     {
         var state = new WidgetState();
         var load = state.BeginLoad();
-        state.CancelLoads();
+        var view = state.View;
+        state.CancelWork();
 
-        Assert.False(state.IsCurrent(load));
+        Assert.NotEqual(view, state.View);
         Assert.False(state.CompleteLoad(load, ConfigLoadStatus.Success, Config(Tile("a")), null));
         Assert.Equal(WidgetStatus.Loading, state.Status);
     }
@@ -150,5 +151,120 @@ public class WidgetStateTests
         state.SetFocusedItem("removed");
 
         Assert.Equal("a", state.FocusedItemId);
+    }
+
+    private static LaunchDeckConfig Pages(string defaultPageId, params (string Id, string[] Items)[] pages) =>
+        new()
+        {
+            DefaultPageId = defaultPageId,
+            Pages = pages.Select(p => new LaunchPageConfig
+            {
+                Id = p.Id, Name = p.Id, Items = p.Items.Select(i => Tile(i)).ToList()
+            }).ToList()
+        };
+
+    // Prevents: a reload or a lost connection throwing the user back to the default page.
+    [Fact]
+    public void SelectedPage_SurvivesReloadsAndFailures()
+    {
+        var config = Pages("home", ("home", new[] { "a" }), ("games", new[] { "b" }));
+        var state = Load(config);
+        Assert.Equal("home", state.CurrentPage!.Id);
+
+        Assert.True(state.SelectPage("games"));
+        Assert.Equal(new[] { "b" }, TileIds(state));
+
+        state.Fail("Companion not connected");
+        Assert.False(state.HasPageTabs);
+        Reload(state, Pages("home", ("home", new[] { "a" }), ("games", new[] { "b", "c" })));
+        Assert.Equal(new[] { "b", "c" }, TileIds(state));
+    }
+
+    // Prevents: a blank widget, or an arbitrary page, after the open page is deleted in the editor.
+    [Fact]
+    public void DeletedPage_FallsBackToTheDefaultPage()
+    {
+        var state = Load(Pages("home", ("home", new[] { "a" }), ("games", new[] { "b" }), ("work", new[] { "c" })));
+        state.SelectPage("games");
+
+        Reload(state, Pages("work", ("home", new[] { "a" }), ("work", new[] { "c" })));
+
+        Assert.Equal("work", state.CurrentPage!.Id);
+    }
+
+    // Prevents: clicking the current tab reloading its tiles, and a stale tab click breaking the widget.
+    [Fact]
+    public void SelectPage_CurrentOrUnknown_ChangesNothing()
+    {
+        var state = Load(Pages("home", ("home", new[] { "a" }), ("games", new[] { "b" })));
+        var view = state.View;
+
+        Assert.False(state.SelectPage("home"));
+        Assert.False(state.SelectPage("deleted"));
+        Assert.Equal((view, "home"), (state.View, state.CurrentPage!.Id));
+    }
+
+    // Prevents: switching page while a reload is running discarding the reloaded config.
+    [Fact]
+    public void SelectPage_DuringALoad_KeepsBoth()
+    {
+        var state = Load(Pages("home", ("home", new[] { "a" }), ("games", new[] { "b" })));
+        var load = state.BeginLoad();
+        var iconView = state.View;
+
+        state.SelectPage("games");
+
+        Assert.NotEqual(iconView, state.View);
+        Assert.True(state.CompleteLoad(load, ConfigLoadStatus.Success,
+            Pages("home", ("home", new[] { "a" }), ("games", new[] { "new" })), null));
+        Assert.Equal(new[] { "new" }, TileIds(state));
+    }
+
+    // Prevents: an empty page hiding the tabs, which would leave no way back to the other pages.
+    [Fact]
+    public void EmptyPage_KeepsTheTabs()
+    {
+        var state = Load(Pages("home", ("home", new[] { "a" }), ("games", Array.Empty<string>())));
+
+        state.SelectPage("games");
+
+        Assert.Equal((WidgetStatus.EmptyPage, true, null), (state.Status, state.HasPageTabs, state.FocusedItemId));
+        Assert.True(state.SelectPage("home"));
+        Assert.Equal(WidgetStatus.Ready, state.Status);
+    }
+
+    // Prevents: a single page using space for tabs.
+    [Fact]
+    public void SinglePage_HasNoTabs() => Assert.False(Load(Config(Tile("a"))).HasPageTabs);
+
+    // Prevents: focus on one page overwriting the remembered tile of another.
+    [Fact]
+    public void FocusedItem_IsRememberedForEachPage()
+    {
+        var state = Load(Pages("home", ("home", new[] { "a", "b" }), ("games", new[] { "c", "d", "e" })));
+        state.SetFocusedItem("b");
+        state.SelectPage("games");
+        Assert.Equal("c", state.FocusedItemId);
+        state.SetFocusedItem("d");
+
+        state.SelectPage("home");
+        Assert.Equal("b", state.FocusedItemId);
+        state.SelectPage("games");
+        Assert.Equal("d", state.FocusedItemId);
+    }
+
+    // Prevents: focus jumping to the first tile when the focused one is removed.
+    [Theory]
+    [InlineData("b", "c")]
+    [InlineData("d", "c")]
+    public void RemovedItem_FocusGoesToItsNeighbor(string removed, string expected)
+    {
+        var items = new[] { "a", "b", "c", "d" };
+        var state = Load(Pages("home", ("home", items)));
+        state.SetFocusedItem(removed);
+
+        Reload(state, Pages("home", ("home", items.Where(i => i != removed).ToArray())));
+
+        Assert.Equal(expected, state.FocusedItemId);
     }
 }
