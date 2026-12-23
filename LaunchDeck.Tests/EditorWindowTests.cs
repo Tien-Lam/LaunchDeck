@@ -419,6 +419,12 @@ public sealed class EditorWindowTests : IDisposable
         Assert.True(box.ExtentWidth > 0);
         Assert.InRange(box.ExtentWidth, 0, box.ViewportWidth);
         Assert.InRange(box.ExtentHeight, 0, box.ViewportHeight);
+
+        // The old name would show above the box on a larger tile.
+        var label = FindAll<TextBlock>(container).Single(t => t.Text == tile.Name);
+        Assert.Equal(0, label.Opacity);
+        Press(box, Key.Escape);
+        Assert.Equal(1, label.Opacity);
     });
 
     [Fact]
