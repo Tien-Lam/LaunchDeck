@@ -73,6 +73,12 @@ jobs:
             exit 1
           }
 
+          $heading = Get-Content RELEASE_NOTES.md -TotalCount 1
+          if ($heading -cne "# LaunchDeck $($version.Substring(1))") {
+            Write-Error "RELEASE_NOTES.md is not for $version. Its first line is: $heading"
+            exit 1
+          }
+
           "version=$version" >> $env:GITHUB_OUTPUT
 
       - name: Setup Bun
@@ -233,22 +239,7 @@ jobs:
         with:
           tag_name: ${{ needs.verify-release.outputs.version }}
           generate_release_notes: true
-          body: |
-            ## Installation
-
-            **Recommended:** Install from the [Microsoft Store](https://apps.microsoft.com/detail/9PJHCMMVQ6HK) for automatic updates.
-
-            **Sideload:** Download the zip for your architecture, extract it, and right-click `Install.ps1` → **Run with PowerShell** (as Administrator). The install script installs a developer certificate and the MSIX package. To update, save any changes in the editor first, because the script closes LaunchDeck. If Game Bar then shows an error in the widget, select **Restart** in it.
-
-            ## Uninstall
-
-            Right-click `Uninstall.ps1` → **Run with PowerShell** (as Administrator).
-
-            ## Requirements
-
-            - Windows 10 19041+ with Xbox Game Bar
-            - x64 or ARM64 matching the downloaded archive
-            - Administrator access (for certificate install)
+          body_path: RELEASE_NOTES.md
           files: |
             release/LaunchDeck-${{ needs.verify-release.outputs.version }}-x64.zip
             release/LaunchDeck-${{ needs.verify-release.outputs.version }}-ARM64.zip

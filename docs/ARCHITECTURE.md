@@ -89,7 +89,7 @@ All communication uses `ValueSet` messages over `AppServiceConnection`. Every re
 
 ### Companion Lifecycle
 - Launched by widget via `FullTrustProcessLauncher` on load
-- Named mutex (`Local\LaunchDeckCompanion`) prevents duplicate instances; uses `mutex.WaitOne(500)` (500ms timeout) rather than immediate exit
+- Named mutex (`Local\LaunchDeckCompanion`) prevents duplicate instances. A second companion asks the first to reconnect and then exits, or replaces it if it does not answer; see [IPC](IPC.md#connection-lifecycle)
 - Logs diagnostics to `%LOCALAPPDATA%\LaunchDeck\companion.log` via `Log.cs`
 - Registers a `ServiceClosed` handler that signals an exit event, so the companion exits when the App Service connection closes (Game Bar dismisses widget)
 - On the widget side, the `ServiceClosed` handler sets `CompanionConnection = null` and calls `TryRelaunchCompanion()` with exponential backoff (1s, 2s, 4s) to re-establish the connection

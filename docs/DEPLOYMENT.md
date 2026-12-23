@@ -136,6 +136,11 @@ Before requesting a release, raise the `Identity` version in
 `v1.2.3`, and merge that change. The workflow does not set it, and Windows cannot
 upgrade an installed package to different contents with the same version.
 
+In the same change, rewrite `RELEASE_NOTES.md`. It becomes the text of the GitHub
+Release, and its first line must be `# LaunchDeck` and the version without `v`,
+for example `# LaunchDeck 1.2.3`. Otherwise the release stops before anything is
+published.
+
 Start a release by dispatching the read-only `Release Request` workflow from
 the current `main` branch:
 

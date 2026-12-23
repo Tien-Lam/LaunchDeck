@@ -117,6 +117,10 @@ describe("release workflow trust boundary", () => {
       contents: "write",
     });
     expect(targetRecheck.run).toContain("$env:RELEASE_SHA -ne $mainSha");
+    expect(verification.run).toContain("Get-Content RELEASE_NOTES.md");
+    expect(stepByName(publish, "Create GitHub release").with.body_path).toBe(
+      "RELEASE_NOTES.md",
+    );
     expect(tagCreation.with.script).toContain("github.rest.git.createRef");
     expect(tagCreation.with.script).toContain(
       "sha: process.env.RELEASE_SHA",

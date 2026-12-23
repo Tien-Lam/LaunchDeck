@@ -153,7 +153,13 @@ Validation rejects duplicate IDs, blank page names, and spans or layout settings
 
 A version 1 file has a top-level `items` array and no pages. It is read as one Home page, keeping item order and every field. Reading never changes the file. It is rewritten as version 2 only when you save from the editor, and the version 1 file is then kept as `config.json.bak` until the next save.
 
-LaunchDeck 1.1.6 and earlier cannot read pages and would show a version 2 file as empty. Before going back to one of those versions, restore a version 1 file.
+### Going Back to Version 1.1.6 or Earlier
+
+LaunchDeck 1.1.6 and earlier cannot read pages and would show a version 2 file as empty. Windows also does not install an older version over a newer one, and uninstalling LaunchDeck deletes its config. To go back:
+
+1. Copy your version 1 file to a folder outside LaunchDeck's. Look in the [private folder](#private-copy-for-the-installed-app) first, then in `%LOCALAPPDATA%\LaunchDeck`. The file is `config.json` if you have not saved in the new editor yet, or `config.json.bak` if you have saved once. After a second save, only a copy you made earlier is left.
+2. Uninstall LaunchDeck and install the older version.
+3. Before you open the widget, put the file back as `%LOCALAPPDATA%\LaunchDeck\config.json`. Create the folder if it is missing.
 
 ### Saving, Backup and Recovery
 
@@ -380,6 +386,7 @@ Users add or edit items by opening the WPF config editor from the widget. Clicki
 | `Success`      | File was found, parsed, normalized and validated. `Config` is populated. |
 | `FileNotFound` | `File.Exists(path)` returned false. `Config` is null. `ErrorMessage` is null. |
 | `ParseError`   | File exists but is not valid JSON, has a field of the wrong type, or breaks a validation rule. `Config` is null. |
+| `LoadError`    | Set by the widget, not by `ConfigLoader`, when it could not get the config from the companion. |
 
 ---
 

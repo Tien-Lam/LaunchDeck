@@ -30,7 +30,7 @@ Or build from source — see [Build](#build) and [Deploy](#deploy) below.
 - Built-in config editor with a live preview — drag, resize and rename tiles, manage pages and layout, and undo any change
 - Store app picker — browse installed apps and add them with one click
 - Runs as a Game Bar widget — open with Win+G while gaming
-- Focuses launched EXE apps by default, with a setting to turn foreground forcing off
+- Brings launched apps to the front by default, with a setting to turn foreground forcing off
 - Localized app, widget, and editor strings for English, Spanish, French, German, Japanese, Brazilian Portuguese, Russian, Ukrainian, Simplified Chinese, and Traditional Chinese
 
 ## Work Tracking
@@ -71,7 +71,7 @@ Each item needs `name`, `type`, and `path`. Optional fields include `args` (comm
 
 ### Upgrading an existing config
 
-Configs from version 1.1.6 and earlier keep working. LaunchDeck reads them without changing the file, and writes the new version 2 format only when you save from the editor. Each save keeps the previous config as `config.json.bak`. The installed app may keep both in a [private folder](docs/CONFIG.md#private-copy-for-the-installed-app). Version 1.1.6 and earlier cannot read the new format, so [restore an old config](docs/CONFIG.md#upgrading-from-version-1) before downgrading.
+Configs from version 1.1.6 and earlier keep working. LaunchDeck reads them without changing the file, and writes the new version 2 format only when you save from the editor. Each save keeps the previous config as `config.json.bak`. The installed app may keep both in a [private folder](docs/CONFIG.md#private-copy-for-the-installed-app). Version 1.1.6 and earlier cannot read the new format, so [keep a copy of your old config](docs/CONFIG.md#going-back-to-version-116-or-earlier) if you may want to go back.
 
 ## Building from Source
 
