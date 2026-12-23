@@ -100,4 +100,5 @@
   <data name="KeyDelete" xml:space="preserve"><value>Suppr</value></data>
   <data name="SizeHelp" xml:space="preserve"><value>Colonnes × lignes. Maj et les touches fléchées modifient d'une cellule la taille de la vignette sélectionnée.</value></data>
   <data name="SearchApps" xml:space="preserve"><value>Rechercher des applications</value></data>
+  <data name="AppsUnavailable" xml:space="preserve"><value>Impossible de répertorier les applications installées.</value></data>
 </root>

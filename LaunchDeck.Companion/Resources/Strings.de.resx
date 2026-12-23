@@ -100,4 +100,5 @@
   <data name="KeyDelete" xml:space="preserve"><value>Entf</value></data>
   <data name="SizeHelp" xml:space="preserve"><value>Spalten × Zeilen. Umschalttaste und Pfeiltasten ändern die Größe der ausgewählten Kachel um eine Zelle.</value></data>
   <data name="SearchApps" xml:space="preserve"><value>Apps suchen</value></data>
+  <data name="AppsUnavailable" xml:space="preserve"><value>Die installierten Apps konnten nicht aufgelistet werden.</value></data>
 </root>

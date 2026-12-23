@@ -31,7 +31,6 @@
 
             <!-- Bottom buttons -->
             <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" KeyboardNavigation.TabIndex="3"
-                       
                         HorizontalAlignment="Right" Margin="0,12,0,0">
                 <Button Content="{localization:Loc Ok}" Width="80" Margin="0,0,8,0"
                         Style="{DynamicResource AccentButtonStyle}"

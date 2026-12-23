@@ -100,4 +100,5 @@
   <data name="KeyDelete" xml:space="preserve"><value>Del</value></data>
   <data name="SizeHelp" xml:space="preserve"><value>Columns × rows. Shift with the arrow keys changes the selected tile's size by one cell.</value></data>
   <data name="SearchApps" xml:space="preserve"><value>Search apps</value></data>
+  <data name="AppsUnavailable" xml:space="preserve"><value>Could not list the installed apps.</value></data>
 </root>

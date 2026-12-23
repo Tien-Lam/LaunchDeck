@@ -296,6 +296,58 @@ public sealed class EditorWindowTests : IDisposable
     });
 
     [Fact]
+    public void HidingTheFocusedField_PassesTheFocusOn() => WithWindow((window, vm) =>
+    {
+        vm.AddExeCommand.Execute(null);
+        Pump();
+        ((UIElement)window.FindName("NameField")).Focus();
+
+        vm.UndoCommand.Execute(null);
+        Pump();
+
+        Assert.False(vm.HasSelection);
+        Assert.Same(Container(window, "PageList", vm.SelectedPage!), Keyboard.FocusedElement);
+    });
+
+    [Fact]
+    public void DeletingAPage_FocusesTheNextOne() => WithWindow((window, vm) =>
+    {
+        vm.ConfirmAction = (_, _) => true;
+        ((UIElement)window.FindName("TileList")).Focus();
+
+        vm.DeletePageCommand.Execute(null);
+        Pump();
+
+        Assert.Same(Container(window, "PageList", vm.SelectedPage!), Keyboard.FocusedElement);
+    });
+
+    [Fact]
+    public void ADialog_StartsOnItsMainButtonAndCancelsOnTheLast() => WithWindow((window, _) =>
+    {
+        // Runs while the dialog waits for an answer.
+        window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
+        {
+            var dialog = window.OwnedWindows[0];
+            try
+            {
+                var buttons = FindAll<Button>(dialog).ToList();
+                Assert.Equal([true, false, false], buttons.Select(b => b.IsDefault));
+                Assert.Equal([false, false, true], buttons.Select(b => b.IsCancel));
+                Assert.Same(buttons[0], Keyboard.FocusedElement);
+                Assert.Equal(("Title", "Message"), (dialog.Title, AutomationProperties.GetHelpText(dialog)));
+            }
+            finally
+            {
+                dialog.Close();
+            }
+        });
+
+        var result = MessageDialog.Show(window, "Message", "Title", MessageBoxButton.YesNoCancel);
+
+        Assert.Equal(MessageBoxResult.None, result);
+    });
+
+    [Fact]
     public void AFullPage_IsDrawnAgainWithinTheBudget() => WithWindow((window, vm) =>
     {
         while (vm.Tiles.Count < 100)

@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using LaunchDeck.Companion.Localization;
 
 namespace LaunchDeck.Companion.Editor;
 
@@ -21,10 +22,18 @@ public partial class StoreAppPickerWindow : Window
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
-        await Task.Run(() =>
+        try
         {
-            _allApps = StoreAppEnumerator.GetInstalledApps();
-        });
+            _allApps = await Task.Run(StoreAppEnumerator.GetInstalledApps);
+        }
+        catch (Exception ex)
+        {
+            // Windows reports package problems with many exception types. None may end the editor,
+            // which could have unsaved changes.
+            Log.Write($"StoreAppPicker: could not list apps — {Log.Describe(ex)}");
+            LoadingText.Text = Strings.Get("AppsUnavailable");
+            return;
+        }
 
         LoadingText.Visibility = Visibility.Collapsed;
         ApplyFilter();

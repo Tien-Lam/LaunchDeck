@@ -315,7 +315,22 @@ public partial class EditorWindow
     /// <summary>A button that turns itself off, such as "Move up" at the top, would drop the focus.</summary>
     private void OnButtonEnabledChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
-        if (!((UIElement)sender).IsKeyboardFocused) return;
+        if (((UIElement)sender).IsKeyboardFocused)
+            FocusSelectedTileOrPage();
+    }
+
+    /// <summary>
+    /// The pane itself gets the focus when the field or button that had it is hidden, for example
+    /// because undo removed the item.
+    /// </summary>
+    private void OnInspectorFocused(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (e.OriginalSource == sender && Mouse.LeftButton == MouseButtonState.Released)
+            FocusSelectedTileOrPage();
+    }
+
+    private void FocusSelectedTileOrPage()
+    {
         if (ViewModel.HasSelection)
             FocusSelectedTile();
         else

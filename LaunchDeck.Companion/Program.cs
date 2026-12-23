@@ -524,7 +524,7 @@ class Program
             ? message["configPath"] as string ?? ConfigLoader.GetDefaultConfigPath()
             : ConfigLoader.GetDefaultConfigPath();
 
-        Log.Write($"open-editor: configPath={configPath}");
+        Log.Write("open-editor");
         EditorManager.OpenEditor(configPath, NotifyConfigUpdated);
         return new ValueSet { ["status"] = "ok" };
     }

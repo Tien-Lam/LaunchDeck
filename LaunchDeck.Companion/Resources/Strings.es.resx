@@ -100,4 +100,5 @@
   <data name="KeyDelete" xml:space="preserve"><value>Supr</value></data>
   <data name="SizeHelp" xml:space="preserve"><value>Columnas × filas. Mayús y las teclas de flecha cambian el tamaño del mosaico seleccionado en una celda.</value></data>
   <data name="SearchApps" xml:space="preserve"><value>Buscar aplicaciones</value></data>
+  <data name="AppsUnavailable" xml:space="preserve"><value>No se pudieron mostrar las aplicaciones instaladas.</value></data>
 </root>

@@ -100,4 +100,5 @@
   <data name="KeyDelete" xml:space="preserve"><value>Del</value></data>
   <data name="SizeHelp" xml:space="preserve"><value>Colunas × linhas. Shift com as teclas de seta altera o tamanho do bloco selecionado em uma célula.</value></data>
   <data name="SearchApps" xml:space="preserve"><value>Pesquisar aplicativos</value></data>
+  <data name="AppsUnavailable" xml:space="preserve"><value>Não foi possível listar os aplicativos instalados.</value></data>
 </root>
