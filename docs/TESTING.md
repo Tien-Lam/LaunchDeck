@@ -135,7 +135,7 @@ Tests that loading never rewrites the file, that a save keeps the previous versi
 
 ### EditorSaveTests
 
-Tests that the editor keeps other pages, layout and IDs, and that a failed or declined save stays dirty and does not send `config-updated`.
+Tests that the editor keeps other pages, layout and IDs, that an unreadable config is explained, and that a failed or declined save stays dirty and does not send `config-updated`.
 
 ### LaunchHandlerTests (11 tests)
 

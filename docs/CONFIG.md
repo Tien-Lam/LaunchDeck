@@ -14,6 +14,18 @@ Typical resolved path:
 C:\Users\<username>\AppData\Local\LaunchDeck\config.json
 ```
 
+### Private Copy for the Installed App
+
+LaunchDeck is an MSIX package. On Windows 10 1903 and later, Windows [redirects files that a packaged app creates under AppData](https://learn.microsoft.com/en-us/windows/msix/desktop/desktop-to-uwp-behind-the-scenes) to a private folder:
+
+```
+%LOCALAPPDATA%\Packages\<PackageFamilyName>\LocalCache\Local\LaunchDeck\
+```
+
+A config saved by the editor, and its backups, can therefore be in that folder instead of the one above. LaunchDeck sees both as one folder, and Windows opens the private copy first when both exist. When editing, backing up or restoring by hand, look in the private folder first. Uninstalling LaunchDeck deletes it, so copy your config elsewhere before you uninstall.
+
+The exact result of saving over a file that you created by hand in the normal folder has not been confirmed on an installed package. That check is part of [#26](https://github.com/Tien-Lam/LaunchDeck/issues/26).
+
 ### UWP Virtualized Path Problem
 
 UWP apps (including Game Bar widgets) do not see the real `%LOCALAPPDATA%`. The system virtualizes it to:
@@ -148,7 +160,7 @@ A save writes `config.json.tmp` in the same directory, flushes it, reads it back
 | `config.json.bak` | The previous valid config. Replaced on each save. |
 | `config.json.invalid` | An existing `config.json` that could not be read when the editor saved over it. The last good `.bak` is left alone. |
 
-To recover, close the editor, copy `config.json.bak` over `config.json`, and reopen the widget.
+To recover, close the editor, copy `config.json.bak` over `config.json` in the folder where you find it, and reopen the widget. For the installed app that is usually the [private folder](#private-copy-for-the-installed-app).
 
 ---
 

@@ -36,6 +36,10 @@
   <data name="Save" xml:space="preserve"><value>保存</value></data>
   <data name="SaveAndRefresh" xml:space="preserve"><value>保存して更新</value></data>
   <data name="SaveAnyway" xml:space="preserve"><value>それでも保存しますか?</value></data>
+  <data name="LoadFailedMessage" xml:space="preserve"><value>エディターは空の一覧で開始します。保存すると構成が置き換えられ、現在のファイルは config.json.invalid として保持されます。
+
+{0}</value></data>
+  <data name="LoadFailedTitle" xml:space="preserve"><value>構成を読み取れませんでした</value></data>
   <data name="SaveFailedMessage" xml:space="preserve"><value>変更は保存されませんでした。既存の構成は変更されていません。
 
 {0}</value></data>

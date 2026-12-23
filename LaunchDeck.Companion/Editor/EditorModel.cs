@@ -11,6 +11,9 @@ public class EditorModel
 
     /// <summary>Items on the default page. Other pages and layout settings are kept as loaded.</summary>
     public List<LaunchItemConfig> Items => _config.DefaultPage.Items;
+    /// <summary>Why the existing config could not be read, or null. The editor starts empty when set.</summary>
+    public string? LoadError { get; private set; }
+
     public int SelectedIndex { get; set; } = -1;
 
     public bool FocusLaunchedApps
@@ -21,7 +24,9 @@ public class EditorModel
 
     public void Load(string configPath)
     {
-        _config = ConfigLoader.Load(configPath).Config ?? new LaunchDeckConfig();
+        var result = ConfigLoader.Load(configPath);
+        _config = result.Config ?? new LaunchDeckConfig();
+        LoadError = result.ErrorMessage;
         SelectedIndex = Items.Count > 0 ? 0 : -1;
     }
 

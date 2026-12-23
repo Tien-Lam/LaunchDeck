@@ -217,6 +217,8 @@ Clicking edit on a card -- or adding any new item (EXE, URL, or Store App) -- op
 
 Closing the editor with unsaved changes shows a themed confirmation dialog (Save / Don't Save / Cancel). The editor tracks dirty state on any item add, edit, delete, or reorder. Saving clears the dirty flag. If a save fails, or the user declines "Save anyway?", the editor stays open with the changes.
 
+If the existing config cannot be read, the editor starts empty and an error dialog shows why. Saving then keeps the unreadable file as `config.json.invalid`.
+
 The editor edits the default page. Other pages, layout settings and tile spans are kept as they were.
 
 ### Validation

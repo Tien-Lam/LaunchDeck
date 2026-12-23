@@ -19,6 +19,8 @@ public partial class EditorWindow : Window
         vm.ShowErrorAction = (message, title) =>
             MessageDialog.Show(this, message, title, MessageBoxButton.OK);
         DataContext = vm;
+        // Posted so that showing this window returns to the companion before the dialog blocks.
+        ContentRendered += (_, _) => Dispatcher.BeginInvoke(vm.ShowLoadError);
     }
 
     private void OnEditClick(object sender, RoutedEventArgs e)

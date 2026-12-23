@@ -107,6 +107,19 @@ public sealed class ConfigSaveTests : IDisposable
     }
 
     [Fact]
+    public void Save_AfterClearingReadOnly_SucceedsAgain()
+    {
+        File.WriteAllText(_path, V1);
+        File.SetAttributes(_path, FileAttributes.ReadOnly);
+        Assert.Throws<ConfigSaveException>(() => ConfigLoader.Save(_path, ConfigWith("New")));
+
+        File.SetAttributes(_path, FileAttributes.Normal);
+        ConfigLoader.Save(_path, ConfigWith("New"));
+
+        Assert.Equal("New", ConfigLoader.Load(_path).Config!.DefaultPage.Items[0].Name);
+    }
+
+    [Fact]
     public void Save_IgnoresLeftoverTempFileFromACrash()
     {
         File.WriteAllText(_path, V1);

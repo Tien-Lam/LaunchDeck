@@ -70,6 +70,20 @@ public sealed class EditorSaveTests : IDisposable
     }
 
     [Fact]
+    public void UnreadableConfig_TellsTheUserWhyTheListIsEmpty()
+    {
+        var path = Path.Combine(_dir, "config.json");
+        File.WriteAllText(path, """{"items":[{"id":"a","name":"One"},{"id":"a","name":"Copy"}]}""");
+        string? shown = null;
+        var vm = new EditorViewModel(path, null) { ShowErrorAction = (message, _) => shown = message };
+
+        vm.ShowLoadError();
+
+        Assert.Empty(vm.Items);
+        Assert.Contains("\"a\" is already used", shown);
+    }
+
+    [Fact]
     public void DecliningValidationWarnings_DoesNotCountAsSaved()
     {
         var path = Path.Combine(_dir, "config.json");

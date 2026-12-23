@@ -69,7 +69,7 @@ Each item needs `name`, `type`, and `path`. Optional fields include `args` (comm
 
 ### Upgrading an existing config
 
-Configs from version 1.1.6 and earlier keep working. LaunchDeck reads them without changing the file, and writes the new version 2 format only when you save from the editor. Each save keeps the previous config as `config.json.bak`. Version 1.1.6 and earlier cannot read the new format, so [restore an old config](docs/CONFIG.md#upgrading-from-version-1) before downgrading.
+Configs from version 1.1.6 and earlier keep working. LaunchDeck reads them without changing the file, and writes the new version 2 format only when you save from the editor. Each save keeps the previous config as `config.json.bak`. The installed app may keep both in a [private folder](docs/CONFIG.md#private-copy-for-the-installed-app). Version 1.1.6 and earlier cannot read the new format, so [restore an old config](docs/CONFIG.md#upgrading-from-version-1) before downgrading.
 
 ## Building from Source
 

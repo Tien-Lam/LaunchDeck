@@ -107,6 +107,8 @@ public static class ConfigLoader
         // An unreadable file must not push out the last good backup.
         var keepPath = Load(path).Status == ConfigLoadStatus.Success ? GetBackupPath(path) : GetInvalidPath(path);
         File.Copy(path, backupTempPath, overwrite: true);
+        // A copied read-only flag would make every later save fail to replace the backup.
+        File.SetAttributes(backupTempPath, FileAttributes.Normal);
         replaceFile(backupTempPath, keepPath);
     }
 

@@ -39,6 +39,13 @@ public class EditorViewModel : INotifyPropertyChanged
 
     public bool IsDirty { get; private set; }
 
+    /// <summary>Tells the user when the existing config was unreadable, before they save over it.</summary>
+    public void ShowLoadError()
+    {
+        if (_model.LoadError != null)
+            ShowErrorAction?.Invoke(Strings.Format("LoadFailedMessage", _model.LoadError), Strings.Get("LoadFailedTitle"));
+    }
+
     public string ItemCountText => Items.Count == 1
         ? Strings.Format("ItemCountOne", Items.Count)
         : Strings.Format("ItemCountMany", Items.Count);
