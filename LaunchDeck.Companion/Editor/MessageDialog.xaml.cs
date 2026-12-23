@@ -69,5 +69,8 @@ public partial class MessageDialog : Window
         };
 
         ButtonPanel.Children.Add(button);
+        // Escape chooses the last button, which is always the one that changes nothing.
+        foreach (Button other in ButtonPanel.Children)
+            other.IsCancel = other == button;
     }
 }

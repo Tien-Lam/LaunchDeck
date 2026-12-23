@@ -125,12 +125,13 @@ public sealed class EditorPageTests : IDisposable
     }
 
     [Theory]
-    [InlineData("home", true)]
-    [InlineData("games", true)]
-    [InlineData("work", false)]
-    public void DeletingAPage_AsksWhenItHasItemsOrOpensFirst(string id, bool asks)
+    [InlineData("home", "home", true)]
+    [InlineData("work", "work", true)]
+    [InlineData("games", "home", true)]
+    [InlineData("work", "home", false)]
+    public void DeletingAPage_AsksWhenItHasItemsOrOpensFirst(string id, string opensFirst, bool asks)
     {
-        var vm = OpenEditor();
+        var vm = OpenEditor(ThreePages.Replace("\"defaultPageId\":\"home\"", $"\"defaultPageId\":\"{opensFirst}\""));
         vm.SelectedPage = vm.Pages.First(p => p.Id == id);
         var questions = new List<string>();
         vm.ConfirmAction = (message, _) => { questions.Add(message); return false; };
@@ -140,8 +141,8 @@ public sealed class EditorPageTests : IDisposable
         Assert.Equal(asks ? 1 : 0, questions.Count);
         Assert.Equal(asks ? 3 : 2, vm.Pages.Count);
         Assert.Equal(!asks, vm.IsDirty);
-        // Only the default page's removal changes what opens first, so only then name its replacement.
-        Assert.Equal(id == "home", questions.Any(q => q.Contains("Games")) && !questions[0].Contains("“Games” ("));
+        // The second paragraph names the page that will open first instead.
+        if (asks) Assert.Equal(id == opensFirst, questions[0].Contains("\n\n"));
 
         vm.ConfirmAction = (_, _) => true;
         if (asks) vm.DeletePageCommand.Execute(null);
@@ -322,6 +323,20 @@ public sealed class EditorPageTests : IDisposable
     }
 
     [Fact]
+    public void DraggingAtAnotherWidth_ShowsExactlyWhatDroppingGives()
+    {
+        var vm = OpenEditor();
+        vm.WindowWidth = 600;
+
+        vm.DragTo(vm.Tiles[0], 599, 1);
+        var preview = vm.Tiles.Select(t => (t.Id, t.X, t.Y)).Order().ToList();
+        vm.CommitGesture();
+
+        Assert.Equal(["b", "a"], vm.Tiles.Select(t => t.Id));
+        Assert.Equal(preview, vm.Tiles.Select(t => (t.Id, t.X, t.Y)).Order());
+    }
+
+    [Fact]
     public void WindowWidths_AreThoseInTheManifest()
     {
         var size = XDocument.Load(RepositoryFile("LaunchDeck.Package/Package.appxmanifest"))
@@ -390,9 +405,9 @@ public sealed class EditorPageTests : IDisposable
         return model;
     }
 
-    private EditorViewModel OpenEditor()
+    private EditorViewModel OpenEditor(string json = ThreePages)
     {
-        File.WriteAllText(ConfigPath, ThreePages);
+        File.WriteAllText(ConfigPath, json);
         return new EditorViewModel(ConfigPath, null, (_, _) => Task.FromResult<ImageSource?>(null), TimeSpan.Zero);
     }
 

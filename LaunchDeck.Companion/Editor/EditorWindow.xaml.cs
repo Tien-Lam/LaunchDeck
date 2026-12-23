@@ -52,11 +52,14 @@ public partial class EditorWindow : Window
     }
 
     /// <summary>
-    /// A click on a slider's track doesn't take the focus by itself. The slider marks the click as
-    /// handled, so this is on the panel around it.
+    /// Starts a new undo step for a drag or click on a slider, even after using its keys. Also focuses it,
+    /// which a click on the track doesn't do. The slider marks the click as handled, so this is on the panel around it.
     /// </summary>
-    private void OnSettingsPressed(object sender, MouseButtonEventArgs e) =>
+    private void OnSettingsPressed(object sender, MouseButtonEventArgs e)
+    {
+        ViewModel.EndTyping();
         FindAncestor<Slider>(e.OriginalSource as DependencyObject)?.Focus();
+    }
 
     /// <summary>The next drag or click is a new undo step.</summary>
     private void OnSliderReleased(object sender, MouseButtonEventArgs e) => ViewModel.EndTyping();

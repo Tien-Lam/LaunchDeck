@@ -3,6 +3,7 @@ using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using LaunchDeck.Companion.Editor;
@@ -140,6 +141,28 @@ public sealed class EditorWindowTests : IDisposable
         // A slider that gets its value before its range would clamp it, and could write that back.
         Assert.Equal([80.0, 8.0], FindAll<Slider>(window).Select(s => s.Value));
         Assert.False(vm.IsDirty);
+
+        vm.CellSize = 120;
+        Pump();
+        Assert.Contains(FindAll<TextBlock>(window), t => t.IsVisible && t.Text == "120 px");
+        Assert.Contains(FindAll<TextBlock>(window), t => t.IsVisible && t.Text == vm.ColumnsShown);
+        Assert.EndsWith("3", vm.ColumnsShown);
+    });
+
+    [Fact]
+    public void PressingAndReleasingASlider_SeparatesUndoSteps() => WithWindow((window, vm) =>
+    {
+        var slider = FindAll<Slider>(window).First();
+        vm.CellSize = 83;
+        RaiseMouse(slider, Mouse.PreviewMouseDownEvent);
+        vm.CellSize = 100;
+        RaiseMouse(slider, Mouse.PreviewMouseUpEvent);
+        vm.CellSize = 110;
+
+        vm.UndoCommand.Execute(null);
+        Assert.Equal(100, vm.CellSize);
+        vm.UndoCommand.Execute(null);
+        Assert.Equal(83, vm.CellSize);
     });
 
     [Fact]
@@ -267,6 +290,9 @@ public sealed class EditorWindowTests : IDisposable
 
     private static ListBoxItem Container(Window window, string list, object item) =>
         (ListBoxItem)((ListBox)window.FindName(list)).ItemContainerGenerator.ContainerFromItem(item);
+
+    private static void RaiseMouse(UIElement target, RoutedEvent routedEvent) =>
+        target.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = routedEvent });
 
     /// <summary>Lets layout and binding work finish.</summary>
     private static void Pump() => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
