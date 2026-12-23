@@ -283,11 +283,12 @@ The settings under "All pages" change `layout`, and the preview follows at once.
 
 ### Moving, Resizing and Renaming
 
-Every mouse action has a keyboard shortcut. The shortcuts work while a tile has focus. The same commands, apart from resizing by one cell, are in the tile's right-click menu.
+Every mouse action has a keyboard shortcut. The shortcuts work while a tile has focus. Tab moves the focus to a tile without selecting it, and the first arrow key or shortcut then selects it. The same commands, apart from resizing by one cell, are in the tile's right-click menu.
 
 | Action | Mouse | Keyboard |
 |--------|-------|----------|
 | Select | Click | Arrow keys |
+| Select nothing, to reach the page and layout settings | Click the background | Escape |
 | Rename on the tile | Double-click | F2 |
 | Move earlier / later | Drag | Ctrl+Left or Up / Ctrl+Right or Down |
 | Change size | Drag the handle on the selected tile's corner | Shift+arrow, one cell at a time |
@@ -328,7 +329,7 @@ Editing stays within these budgets, which automated tests check:
 
 | Work | Size | Budget |
 |------|------|--------|
-| Any edit, drag step, undo or page switch, before drawing | 20 pages of 100 items | 50 ms |
+| Typing, a drag step, moving to another page, a layout change, undo or a page switch, before drawing | 20 pages of 100 items | 50 ms |
 | Reflowing and drawing the current page | 100 tiles | 250 ms |
 
 Undo steps and icon loading never hold on to a tile that has left the screen.

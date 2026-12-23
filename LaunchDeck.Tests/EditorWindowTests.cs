@@ -244,8 +244,9 @@ public sealed class EditorWindowTests : IDisposable
         foreach (var control in controls)
         {
             var name = UIElementAutomationPeer.CreatePeerForElement(control).GetName();
-            // A name made of icon characters is what a button without one falls back to.
-            Assert.True(name.Any(c => char.IsLetterOrDigit(c)), $"{control.GetType().Name} {control.Name} is named \"{name}\"");
+            // Without a name, an icon button falls back to its icon character and an item to its type name.
+            Assert.True(name.Any(char.IsLetterOrDigit) && !name.StartsWith("LaunchDeck."),
+                $"{control.GetType().Name} {control.Name} is named \"{name}\"");
         }
     }
 
@@ -279,21 +280,48 @@ public sealed class EditorWindowTests : IDisposable
         ], visited);
     });
 
+    /// <summary>Undo is outside the inspector, which looks after the focus on its own as well.</summary>
     [Fact]
     public void AButtonThatTurnsItselfOff_PassesTheFocusOn() => WithWindow((window, vm) =>
     {
         vm.SelectedTile = vm.Tiles[1];
-        Pump();
-        var button = FindAll<Button>(window).Single(b => b.Command == vm.MoveEarlierCommand);
-        button.Focus();
-
         vm.MoveEarlierCommand.Execute(null);
+        Pump();
+        var button = (Button)window.FindName("UndoButton");
+        button.Focus();
+        Assert.Same(button, Keyboard.FocusedElement);
+
+        vm.UndoCommand.Execute(null);
         CommandManager.InvalidateRequerySuggested();
         Pump();
 
         Assert.False(button.IsEnabled);
         Assert.Same(Container(window, "TileList", vm.SelectedTile), Keyboard.FocusedElement);
     });
+
+    [Fact]
+    public void ATileReachedWithTab_RespondsToKeysAndEscapeDeselectsIt() => WithWindow((window, vm) =>
+    {
+        var container = Container(window, "TileList", vm.Tiles[1]);
+        container.Focus();
+        Assert.False(vm.HasSelection);
+
+        Press(container, Key.Left);
+        Assert.Same(vm.Tiles[1], vm.SelectedTile);
+        Pump();
+        Press(container, Key.Escape);
+        Pump();
+        Assert.False(vm.HasSelection);
+        Assert.Same(container, Keyboard.FocusedElement);
+
+        Press(container, Key.F2);
+        Assert.True(vm.Tiles[1].IsRenaming);
+        Assert.Same(vm.Tiles[1], vm.SelectedTile);
+        Press(container, Key.Escape);
+    });
+
+    private static void Press(UIElement target, Key key) => target.RaiseEvent(
+        new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(target)!, 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
 
     [Fact]
     public void HidingTheFocusedField_PassesTheFocusOn() => WithWindow((window, vm) =>

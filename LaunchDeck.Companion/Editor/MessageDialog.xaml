@@ -26,8 +26,11 @@
         <StackPanel Margin="24,20">
             <TextBlock x:Name="TitleText" FontSize="16" FontWeight="SemiBold"
                        Foreground="{StaticResource TextPrimary}" Margin="0,0,0,12"/>
-            <TextBlock x:Name="MessageText" FontSize="13" TextWrapping="Wrap"
-                       Foreground="{StaticResource TextSecondary}" Margin="0,0,0,20"/>
+            <!-- Limited, so that a long list of problems can't push the buttons off the screen. -->
+            <ScrollViewer MaxHeight="320" VerticalScrollBarVisibility="Auto" Margin="0,0,0,20">
+                <TextBlock x:Name="MessageText" FontSize="13" TextWrapping="Wrap"
+                           Foreground="{StaticResource TextSecondary}"/>
+            </ScrollViewer>
             <StackPanel x:Name="ButtonPanel" Orientation="Horizontal"
                         HorizontalAlignment="Right"/>
         </StackPanel>

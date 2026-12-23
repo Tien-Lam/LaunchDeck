@@ -248,7 +248,16 @@ public partial class EditorWindow
             return;
         }
 
-        if (ViewModel.GetTileShortcut(e.Key, Keyboard.Modifiers) is not { } action) return;
+        if (e.OriginalSource is not DependencyObject source || GetTile(source) is not { } tile) return;
+        if (e.Key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None && ViewModel.HasSelection)
+        {
+            // Keeps the focus on the tile, from where Tab leads to the page's settings.
+            ViewModel.SelectedTile = null;
+            e.Handled = true;
+            return;
+        }
+
+        if (ViewModel.GetTileShortcut(tile, e.Key, Keyboard.Modifiers) is not { } action) return;
         action();
         FocusSelectedTile();
         e.Handled = true;

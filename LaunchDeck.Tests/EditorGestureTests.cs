@@ -157,26 +157,35 @@ public sealed class EditorGestureTests : IDisposable
     [InlineData(Key.Down, ModifierKeys.Shift, "a,b,c,d", 1, 2)]
     [InlineData(Key.Up, ModifierKeys.Shift, "a,b,c,d", 1, 1)]
     [InlineData(Key.Delete, ModifierKeys.None, "a,c,d", 1, 1)]
-    public void Shortcuts_ActOnTheSelectedTile(Key key, ModifierKeys modifiers, string order, int columns, int rows)
+    public void Shortcuts_ActOnTheFocusedTile(Key key, ModifierKeys modifiers, string order, int columns, int rows)
     {
-        var vm = Open();
-        var tile = vm.SelectedTile = Tile(vm, "b");
+        // Selected already, or only reached with Tab.
+        foreach (var selected in new[] { "b", null })
+        {
+            var vm = Open();
+            var tile = Tile(vm, "b");
+            vm.SelectedTile = selected == null ? null : tile;
 
-        vm.GetTileShortcut(key, modifiers)!();
+            vm.GetTileShortcut(tile, key, modifiers)!();
 
-        Assert.Equal(order.Split(','), vm.Tiles.Select(t => t.Id));
-        Assert.Equal(new TileSize(columns, rows), tile.Size);
+            Assert.Equal(order.Split(','), vm.Tiles.Select(t => t.Id));
+            Assert.Equal(new TileSize(columns, rows), tile.Size);
+        }
     }
 
     [Fact]
     public void PlainArrowKeys_AreLeftToTheList()
     {
         var vm = Open();
-        vm.SelectedTile = Tile(vm, "b");
+        var tile = vm.SelectedTile = Tile(vm, "b");
 
-        Assert.Null(vm.GetTileShortcut(Key.Left, ModifierKeys.None));
+        Assert.Null(vm.GetTileShortcut(tile, Key.Left, ModifierKeys.None));
+        Assert.Null(vm.GetTileShortcut(tile, Key.Tab, ModifierKeys.None));
+
+        // With nothing selected yet, the first one selects the focused tile instead of its neighbor.
         vm.SelectedTile = null;
-        Assert.Null(vm.GetTileShortcut(Key.Delete, ModifierKeys.None));
+        vm.GetTileShortcut(tile, Key.Left, ModifierKeys.None)!();
+        Assert.Same(tile, vm.SelectedTile);
     }
 
     [Theory]
