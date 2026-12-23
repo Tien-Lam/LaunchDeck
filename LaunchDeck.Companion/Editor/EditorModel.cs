@@ -7,15 +7,21 @@ namespace LaunchDeck.Companion.Editor;
 
 public class EditorModel
 {
-    public List<LaunchItemConfig> Items { get; private set; } = new();
+    private LaunchDeckConfig _config = new();
+
+    /// <summary>Items on the default page. Other pages and layout settings are kept as loaded.</summary>
+    public List<LaunchItemConfig> Items => _config.DefaultPage.Items;
     public int SelectedIndex { get; set; } = -1;
-    public bool FocusLaunchedApps { get; set; } = true;
+
+    public bool FocusLaunchedApps
+    {
+        get => _config.FocusLaunchedApps;
+        set => _config.FocusLaunchedApps = value;
+    }
 
     public void Load(string configPath)
     {
-        var result = ConfigLoader.Load(configPath);
-        Items = result.Config?.Items ?? new List<LaunchItemConfig>();
-        FocusLaunchedApps = result.Config?.FocusLaunchedApps ?? true;
+        _config = ConfigLoader.Load(configPath).Config ?? new LaunchDeckConfig();
         SelectedIndex = Items.Count > 0 ? 0 : -1;
     }
 
@@ -23,6 +29,7 @@ public class EditorModel
     {
         Items.Add(new LaunchItemConfig
         {
+            Id = LaunchItemConfig.NewId(),
             Name = "New App",
             Type = LaunchItemType.Exe,
             Path = ""
@@ -34,6 +41,7 @@ public class EditorModel
     {
         Items.Add(new LaunchItemConfig
         {
+            Id = LaunchItemConfig.NewId(),
             Name = displayName,
             Type = LaunchItemType.Exe,
             Path = path
@@ -45,6 +53,7 @@ public class EditorModel
     {
         Items.Add(new LaunchItemConfig
         {
+            Id = LaunchItemConfig.NewId(),
             Name = "New URL",
             Type = LaunchItemType.Url,
             Path = "https://"
@@ -56,6 +65,7 @@ public class EditorModel
     {
         Items.Add(new LaunchItemConfig
         {
+            Id = LaunchItemConfig.NewId(),
             Name = "New Store App",
             Type = LaunchItemType.Store,
             Path = ""
@@ -67,6 +77,7 @@ public class EditorModel
     {
         Items.Add(new LaunchItemConfig
         {
+            Id = LaunchItemConfig.NewId(),
             Name = name,
             Type = LaunchItemType.Store,
             Path = path
@@ -131,15 +142,10 @@ public class EditorModel
 
     public void Save(string configPath, Action? onSaved = null)
     {
-        var config = new LaunchDeckConfig
-        {
-            FocusLaunchedApps = FocusLaunchedApps,
-            Items = Items
-        };
         Log.Write($"EditorModel.Save: path={configPath} items={Items.Count}");
         try
         {
-            ConfigLoader.Save(configPath, config);
+            ConfigLoader.Save(configPath, _config);
         }
         catch (Exception ex)
         {

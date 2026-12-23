@@ -196,6 +196,7 @@ public class EditorViewModel : INotifyPropertyChanged
         {
             var config = new LaunchItemConfig
             {
+                Id = LaunchItemConfig.NewId(),
                 Name = EditName,
                 Type = _addingType.Value,
                 Path = EditPath,

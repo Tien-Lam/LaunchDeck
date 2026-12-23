@@ -475,7 +475,7 @@ class Program
         var configPath = requestedPath ?? ConfigLoader.GetDefaultConfigPath();
 
         var result = ConfigLoader.Load(configPath);
-        Log.Write($"load-config: path={configPath} status={result.Status} items={result.Config?.Items.Count ?? 0}");
+        Log.Write($"load-config: path={configPath} status={result.Status} items={result.Config?.DefaultPage.Items.Count ?? 0}");
 
         var response = new ValueSet
         {
