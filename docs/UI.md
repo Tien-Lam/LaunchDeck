@@ -22,7 +22,7 @@ The widget subscribes to `XboxGameBarWidget.RequestedOpacityChanged` and applies
 
 1. On widget initialization, the handler is registered and the current opacity is applied.
 2. When the Game Bar opacity slider changes, `RequestedOpacityChanged` fires.
-3. The handler normalizes `widget.RequestedOpacity` (0-100) to a 0.0-1.0 fraction, converts that to an alpha byte (0-255), and rebuilds the page `Background` brush with `Color.FromArgb(alpha, 0x20, 0x20, 0x20)`.
+3. `WidgetOpacity.ToAlpha` converts `widget.RequestedOpacity` to an alpha byte (0-255). Microsoft documents the value as 0 to 100 but uses it as 0 to 1 in its sample, so both are accepted. The handler logs the value and rebuilds the page `Background` brush with `Color.FromArgb(alpha, 0x20, 0x20, 0x20)`.
 
 Only the background becomes transparent — text, icons, and tile content stay fully opaque. Setting `Page.Opacity` directly would wash out all content, so the alpha channel approach is used instead.
 
@@ -519,6 +519,7 @@ In `LoadIconsAsync()`, icons are resolved per item in priority order:
 | `LaunchDeck.Shared\FocusNavigator.cs`         | Arrow-key and controller navigation, focus after a redraw |
 | `LaunchDeck.Shared\LaunchRoute.cs`            | Whether Game Bar or the companion launches an item |
 | `LaunchDeck.Shared\WidgetDiagnostics.cs`      | Layout description for the log |
+| `LaunchDeck.Shared\WidgetOpacity.cs`          | Background alpha from the opacity Game Bar asks for |
 | `LaunchDeck.Shared\TileMetrics.cs`            | Icon and label arrangement per tile size |
 | `LaunchDeck.Widget\Models\LaunchItem.cs`       | Tile data model with INotifyPropertyChanged |
 | `LaunchDeck.Package\Package.appxmanifest`      | Widget registration, window sizing       |

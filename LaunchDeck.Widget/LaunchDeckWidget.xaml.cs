@@ -171,7 +171,7 @@ public sealed partial class LaunchDeckWidget : Page
         // Honor Game Bar opacity setting for compact/pinned mode
         try
         {
-            ApplyBackgroundOpacity(widget.RequestedOpacity / 100.0);
+            ApplyRequestedOpacity(widget.RequestedOpacity);
             widget.RequestedOpacityChanged += OnWidgetRequestedOpacityChanged;
         }
         catch (Exception ex)
@@ -266,13 +266,13 @@ public sealed partial class LaunchDeckWidget : Page
 
     private async void OnWidgetRequestedOpacityChanged(XboxGameBarWidget sender, object args)
     {
-        double opacity;
+        double requestedOpacity;
         try
         {
             if (_released)
                 return;
 
-            opacity = sender.RequestedOpacity / 100.0;
+            requestedOpacity = sender.RequestedOpacity;
         }
         catch (Exception ex)
         {
@@ -282,7 +282,7 @@ public sealed partial class LaunchDeckWidget : Page
 
         await RunOnWidgetDispatcherAsync("RequestedOpacityChanged", () =>
         {
-            ApplyBackgroundOpacity(opacity);
+            ApplyRequestedOpacity(requestedOpacity);
             return Task.CompletedTask;
         });
     }
@@ -707,9 +707,10 @@ public sealed partial class LaunchDeckWidget : Page
         }
     }
 
-    private void ApplyBackgroundOpacity(double opacity)
+    private void ApplyRequestedOpacity(double requestedOpacity)
     {
-        var alpha = (byte)(opacity * 255);
+        var alpha = WidgetOpacity.ToAlpha(requestedOpacity);
+        CompanionClient.RemoteLog($"widget-opacity: requested={requestedOpacity} alpha={alpha}");
         this.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(alpha, 0x20, 0x20, 0x20));
     }
 
