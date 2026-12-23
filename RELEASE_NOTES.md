@@ -26,6 +26,7 @@ Version 1.1.6 and earlier cannot read the new format. If you may want to go back
 
 - Programs that only start another app, such as `calc.exe`, open behind Game Bar. Add the app as a Store item instead.
 - With "Focus launched apps" off, Store apps open behind Game Bar.
+- While the LaunchDeck editor is open, Store apps can open behind it ([#110](https://github.com/Tien-Lam/LaunchDeck/issues/110)).
 - Notepad sometimes opens behind Game Bar ([#104](https://github.com/Tien-Lam/LaunchDeck/issues/104)).
 - After some launches, the widget is minimized the next time you open Game Bar. Select LaunchDeck in the bar to show it ([#100](https://github.com/Tien-Lam/LaunchDeck/issues/100)).
 - Updating while LaunchDeck is running takes about 30 seconds longer than it should ([#103](https://github.com/Tien-Lam/LaunchDeck/issues/103)).
