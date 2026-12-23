@@ -27,8 +27,8 @@
         {
           "id": "calculator",
           "name": "Calculator",
-          "type": "exe",
-          "path": "C:\\Windows\\System32\\calc.exe",
+          "type": "store",
+          "path": "shell:AppsFolder\\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App",
           "args": null,
           "icon": null,
           "columnSpan": 1,

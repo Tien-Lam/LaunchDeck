@@ -26,7 +26,7 @@ A config saved by the editor, and its backups, can therefore be in that folder i
 
 Which folder is used depends on what is there first:
 
-- On a new installation the normal folder does not exist, so the private one is created and used.
+- If neither folder exists, as on a new installation, the private one is created and used.
 - If you create `config.json` in the normal folder and there is no private copy, LaunchDeck reads it, and the editor saves over it there.
 - If both exist, the private copy is used and the other one is ignored.
 
@@ -161,7 +161,7 @@ A save writes `config.json.tmp` in the same directory, flushes it, reads it back
 
 | File | Contents |
 |------|----------|
-| `config.json.bak` | The previous valid config. Replaced on each save, and also when a save fails at the last step. |
+| `config.json.bak` | The previous valid config. Replaced on each save. A save that fails at the last step also replaces it, with a copy of the current config. |
 | `config.json.invalid` | An existing `config.json` that could not be read when the editor saved over it. The last good `.bak` is left alone. |
 
 To recover, close the editor, copy `config.json.bak` over `config.json` in the folder where you find it, and reopen the widget. For the installed app that is usually the [private folder](#private-copy-for-the-installed-app).
@@ -174,7 +174,7 @@ To recover, close the editor, copy `config.json.bak` over `config.json` in the f
 
 The `path` field is the absolute filesystem path to an `.exe` file. The optional `args` field provides command-line arguments.
 
-Some programs only start another app and then close, such as `calc.exe`. LaunchDeck cannot bring that other app to the front. Add it as a `store` item instead if it is a Store app.
+Some programs, such as `calc.exe`, only start another app and then close. If that app's process has a different name, LaunchDeck cannot bring it to the front, and it opens behind Game Bar. If it is a Store app, add it as a `store` item instead.
 
 ```json
 {
@@ -417,8 +417,8 @@ This is [`config.sample.json`](../config.sample.json), which the tests check aga
         {
           "id": "calculator",
           "name": "Calculator",
-          "type": "exe",
-          "path": "C:\\Windows\\System32\\calc.exe",
+          "type": "store",
+          "path": "shell:AppsFolder\\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App",
           "args": null,
           "icon": null,
           "columnSpan": 1,
