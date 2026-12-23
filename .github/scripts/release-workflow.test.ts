@@ -147,6 +147,40 @@ describe("release workflow trust boundary", () => {
     expect(writeJobs).toEqual(["publish-release"]);
   });
 
+  test("stages only the package for the selected platform and configuration", () => {
+    const build = loadWorkflow("build-msix.yml").jobs["build-msix"];
+    const script = stepByName(build, "Stage artifact").run as string;
+    const template = script.match(/\$packageName = "(.+)"/)?.[1];
+
+    expect(template).toBeDefined();
+    expect(script).toContain(
+      '$suffix = if ($env:BUILD_CONFIGURATION -eq "Release") { "" } else { "_$env:BUILD_CONFIGURATION" }',
+    );
+    expect(script).toContain("$_.Name -match $packageName");
+
+    const packages: Record<string, string> = {
+      "x64 Release": "LaunchDeck.Package_1.2.0.0_x64.msix",
+      "x64 Debug": "LaunchDeck.Package_1.2.0.0_x64_Debug.msix",
+      "ARM64 Release": "LaunchDeck.Package_1.2.0.0_ARM64.msix",
+      "ARM64 Debug": "LaunchDeck.Package_1.2.0.0_ARM64_Debug.msix",
+    };
+    const names = [
+      ...Object.values(packages),
+      "LaunchDeck.Widget_1.0.0.0_x64.msix",
+      "LaunchDeck.Widget_1.0.0.0_x64_Debug.msix",
+    ];
+
+    for (const [selection, expected] of Object.entries(packages)) {
+      const [platform, configuration] = selection.split(" ");
+      const pattern = new RegExp(
+        template!
+          .replace("$env:BUILD_PLATFORM", platform)
+          .replace("$suffix", configuration === "Release" ? "" : `_${configuration}`),
+      );
+      expect(names.filter((name) => pattern.test(name))).toEqual([expected]);
+    }
+  });
+
   test("keeps CI execution and fallback evidence commands aligned", () => {
     const workflow = loadWorkflow("ci.yml");
     const job = workflow.jobs["build-and-test"];
