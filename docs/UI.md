@@ -222,7 +222,7 @@ Nothing is written to disk until "Save and Refresh".
 
 ### Editor Icons
 
-Only icons on the current page are loaded, at most four at a time. Icons come from the same sources, in the same order, as the widget's, and a badge (EXE / URL / APP) stands in while there is none. When a path changes or the page is switched, the icon that was loading is dropped. Icon lookup waits 400 ms after an edit, so typing a URL does not request a favicon for each letter. Images larger than 256 pixels are scaled down while decoding.
+Only icons on the current page are loaded, at most four local icons and four favicons at a time, so a slow network does not hold up local icons. Icons come from the same sources, in the same order, as the widget's, and a badge (EXE / URL / APP) stands in while there is none. When a path changes or the page is switched, the icon that was loading is canceled. A favicon lookup gives up after 10 seconds. Icon lookup waits 400 ms after an edit, so typing a URL does not request a favicon for each letter. Images larger than 256 pixels are scaled down while decoding.
 
 ### Unsaved Changes
 

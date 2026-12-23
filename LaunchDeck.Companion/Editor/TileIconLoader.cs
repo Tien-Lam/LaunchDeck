@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Media;
+using LaunchDeck.Shared;
 
 namespace LaunchDeck.Companion.Editor;
 
@@ -18,7 +19,9 @@ internal sealed class TileIconLoader
 
     private readonly LoadIcon _load;
     private readonly TimeSpan _editDelay;
-    private readonly SemaphoreSlim _slots = new(MaxParallelLoads);
+    // Separate, so that a stalled network can't hold up icons that are on this computer.
+    private readonly SemaphoreSlim _localSlots = new(MaxParallelLoads);
+    private readonly SemaphoreSlim _webSlots = new(MaxParallelLoads);
     private readonly Dictionary<TileViewModel, (IconRequest Request, CancellationTokenSource Cancellation)> _tiles = new();
 
     /// <param name="editDelay">Wait after an edit, so that typing a URL doesn't look up every prefix of it.</param>
@@ -59,14 +62,16 @@ internal sealed class TileIconLoader
                 await Task.Delay(delay, cancellation);
 
             ImageSource? icon;
-            await _slots.WaitAsync(cancellation);
+            var slots = request.Type == LaunchItemType.Url ? _webSlots : _localSlots;
+            await slots.WaitAsync(cancellation);
             try
             {
-                icon = await _load(request, cancellation);
+                // Stops waiting on cancellation even if the load itself can't stop, which frees the slot.
+                icon = await _load(request, cancellation).WaitAsync(cancellation);
             }
             finally
             {
-                _slots.Release();
+                slots.Release();
             }
 
             if (!cancellation.IsCancellationRequested)

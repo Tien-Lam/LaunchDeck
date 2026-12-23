@@ -17,16 +17,18 @@ internal static class IconSource
     /// <summary>Larger custom images are scaled down while decoding, so a photo can't use hundreds of megabytes.</summary>
     private const int MaxPixelSize = 256;
 
+    private static readonly TimeSpan FaviconTimeout = TimeSpan.FromSeconds(10);
+
     /// <summary>Returns a frozen image, or null to show the fallback badge.</summary>
     public static Task<ImageSource?> LoadAsync(IconRequest request, CancellationToken cancellation) =>
         Task.Run(async () =>
         {
-            var data = await ReadAsync(request);
+            var data = await ReadAsync(request, cancellation);
             cancellation.ThrowIfCancellationRequested();
             return data == null ? null : Decode(data);
         }, cancellation);
 
-    private static async Task<byte[]?> ReadAsync(IconRequest request)
+    private static async Task<byte[]?> ReadAsync(IconRequest request, CancellationToken cancellation)
     {
         try
         {
@@ -44,8 +46,12 @@ internal static class IconSource
                     return extracted ? File.ReadAllBytes(exeIcon!) : null;
 
                 case LaunchItemType.Url:
-                    var (fetched, favicon) = await IconExtractor.FetchFaviconAsync(request.Path, cacheDir);
-                    return fetched ? File.ReadAllBytes(favicon!) : null;
+                    using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation))
+                    {
+                        timeout.CancelAfter(FaviconTimeout);
+                        var (fetched, favicon) = await IconExtractor.FetchFaviconAsync(request.Path, cacheDir, timeout.Token);
+                        return fetched ? File.ReadAllBytes(favicon!) : null;
+                    }
 
                 case LaunchItemType.Store:
                     const string prefix = @"shell:AppsFolder\";

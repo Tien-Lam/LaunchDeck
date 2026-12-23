@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using LaunchDeck.Companion.Editor;
@@ -150,6 +151,26 @@ public sealed class EditorViewModelTests : IDisposable
         Assert.NotNull(vm.Tiles[0].Icon);
     }
 
+    [Theory]
+    [InlineData("exe", false)]
+    [InlineData("url", true)]
+    public void StalledIcons_DoNotHoldUpOthers(string stalledType, bool samePage)
+    {
+        // Enough loads that never finish to fill every slot, then a local icon.
+        var stalled = string.Join(",", Enumerable.Range(0, 4).Select(i =>
+            $$"""{"id":"{{i}}","name":"N","type":"{{stalledType}}","path":"https://{{i}}.test"}"""));
+        const string local = """{"id":"local","name":"L","path":"local.exe"}""";
+        File.WriteAllText(ConfigPath, samePage
+            ? $$"""{"items":[{{stalled}},{{local}}]}"""
+            : $$"""{"schemaVersion":2,"pages":[{"id":"1","name":"1","items":[{{stalled}}]},{"id":"2","name":"2","items":[{{local}}]}]}""");
+        var vm = Create();
+
+        if (!samePage)
+            vm.SelectedPage = vm.Pages[1];
+
+        Assert.True(SpinWait.SpinUntil(() => _icons.Requested.Contains("local.exe"), TimeSpan.FromSeconds(10)));
+    }
+
     [Fact]
     public void Decode_ScalesDownLargeImagesAndRejectsDamagedOnes()
     {
@@ -199,15 +220,15 @@ public sealed class EditorViewModelTests : IDisposable
     /// <summary>Icons that load only when the test says so, on the test's own thread.</summary>
     private sealed class FakeIcons
     {
-        private readonly Dictionary<string, (TaskCompletionSource<ImageSource?> Result, CancellationToken Cancellation)> _pending = new();
+        private readonly ConcurrentDictionary<string, (TaskCompletionSource<ImageSource?> Result, CancellationToken Cancellation)> _pending = new();
 
-        public List<string> Requested { get; } = new();
+        public ConcurrentQueue<string> Requested { get; } = new();
 
         public Task<ImageSource?> Load(IconRequest request, CancellationToken cancellation)
         {
-            Requested.Add(request.Path);
             var result = new TaskCompletionSource<ImageSource?>();
             _pending[request.Path] = (result, cancellation);
+            Requested.Enqueue(request.Path);
             return result.Task;
         }
 
