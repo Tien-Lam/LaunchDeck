@@ -107,7 +107,7 @@ No mocking framework is used. All tests are direct unit tests against concrete i
 
 ### ConfigModelsTests (11 tests)
 
-Tests the shared configuration model (`LaunchDeck.Shared.ConfigModels`) -- JSON serialization, deserialization, and the `ConfigLoader` utility.
+Tests loading version 1 files and saving through `ConfigLoader`.
 
 | Test | What it verifies |
 |------|-----------------|
@@ -123,9 +123,19 @@ Tests the shared configuration model (`LaunchDeck.Shared.ConfigModels`) -- JSON 
 | `ConfigLoader_Save_WritesValidJson` | Round-trips a config through `Save` then `Load`; verifies data integrity |
 | `ConfigLoader_Save_PreservesAllFields` | Round-trip preserves optional fields (`Args`, `Icon`) |
 
-Source under test: `LaunchDeck.Shared/ConfigModels.cs`
+Source under test: `LaunchDeck.Shared/ConfigModels.cs`, `LaunchDeck.Shared/ConfigLoader.cs`
 
-Note: `ConfigModels.cs` has additional coverage from ConfigParseTests (17 tests) and ConfigLoaderPathTests (4 tests), which test the `ParseJson` manual parser and path resolution utilities respectively.
+### ConfigSchemaV2Tests
+
+Tests the version 2 format: lossless version 1 upgrade, default layout, both name casings, serializer and parser agreement, deterministic ID repair, and the error text for each malformed field and broken rule. It also checks that `config.sample.json` is valid.
+
+### ConfigSaveTests
+
+Tests that loading never rewrites the file, that a save keeps the previous version, and that a failure while writing the backup or replacing the config leaves the original intact with no temporary files. Failures are injected through the internal `ConfigLoader.Save` overload.
+
+### EditorSaveTests
+
+Tests that the editor keeps other pages, layout and IDs, and that a failed or declined save stays dirty and does not send `config-updated`.
 
 ### LaunchHandlerTests (11 tests)
 
@@ -231,11 +241,11 @@ Tests `ConfigLoader.GetDefaultConfigPath` and `ConfigLoader.StripPackagePath` --
 | `StripPackagePath_LeavesNormalPathUnchanged` | Non-virtualized paths pass through unchanged |
 | `StripPackagePath_IsCaseInsensitive` | Detects the `Packages` segment regardless of casing |
 
-Source under test: `LaunchDeck.Shared/ConfigModels.cs`
+Source under test: `LaunchDeck.Shared/ConfigLoader.cs`
 
 ### ConfigParseTests (17 tests)
 
-Tests `ConfigLoader.ParseJson` -- the manual `JsonDocument` parser that replaces `JsonSerializer.Deserialize` in the UWP widget. .NET Native's AOT compiler silently ignores `[JsonPropertyName]` attributes, so the widget uses this hand-written parser instead.
+Tests `ConfigLoader.ParseJson` -- the manual `JsonDocument` parser that the widget and companion both use instead of `JsonSerializer.Deserialize`. .NET Native's AOT compiler silently ignores `[JsonPropertyName]` attributes, so config is read with this hand-written parser instead.
 
 | Test | What it verifies |
 |------|-----------------|
@@ -257,7 +267,7 @@ Tests `ConfigLoader.ParseJson` -- the manual `JsonDocument` parser that replaces
 | `ParseJson_MultipleItems_AllParsed` | Four items with mixed types and optional fields all parse correctly |
 | `ParseJson_MatchesJsonSerializerOutput` | Round-trips a config through `JsonSerializer.Serialize` then `ParseJson`; verifies identical data |
 
-Source under test: `LaunchDeck.Shared/ConfigModels.cs`
+Source under test: `LaunchDeck.Shared/ConfigLoader.cs`
 
 ### IconExtractorCacheTests (5 tests)
 
