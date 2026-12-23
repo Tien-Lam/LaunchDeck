@@ -23,6 +23,8 @@ public sealed partial class LaunchDeckWidget : Page
 {
     private bool _eventsSubscribed;
     private bool _released;
+    private bool _hidden;
+    private ToolTip? _lastToolTip;
     private XboxGameBarWidget? _subscribedWidget;
     private readonly object _ensureCompanionLock = new();
     private Task? _ensureCompanionTask;
@@ -45,7 +47,7 @@ public sealed partial class LaunchDeckWidget : Page
         LoadingState.Text = Localization.Get("LoadingText");
         EmptyStateTitle.Text = Localization.Get("EmptyNoAppsTitle");
         EmptyStateMessage.Text = Localization.Get("EmptyNoAppsMessage");
-        ToolTipService.SetToolTip(EditButton, Localization.Get("EditConfigurationToolTip"));
+        SetToolTip(EditButton, Localization.Get("EditConfigurationToolTip"));
         AutomationProperties.SetName(EditButton, Localization.Get("EditConfigurationToolTip"));
         AutomationProperties.SetName(IconProgress, Localization.Get("LoadingText"));
     }
@@ -218,22 +220,41 @@ public sealed partial class LaunchDeckWidget : Page
 
         await RunOnWidgetDispatcherAsync("VisibleChanged", () =>
         {
+            _hidden = !visible;
             if (visible)
                 return LoadConfigAsync();
 
-            CloseToolTips();
+            CloseToolTip();
             return Task.CompletedTask;
         });
     }
 
-    // Tooltips have their own window, which Game Bar leaves on the desktop when it hides the widget.
-    private static void CloseToolTips()
+    private void SetToolTip(DependencyObject owner, string text)
     {
-        foreach (var popup in VisualTreeHelper.GetOpenPopups(Window.Current))
-        {
-            if (popup.Child is ToolTip toolTip)
-                toolTip.IsOpen = false;
-        }
+        var toolTip = new ToolTip { Content = text };
+        toolTip.Opened += OnToolTipOpened;
+        ToolTipService.SetToolTip(owner, toolTip);
+    }
+
+    private void OnToolTipOpened(object sender, RoutedEventArgs e)
+    {
+        _lastToolTip = (ToolTip)sender;
+        // Its delay can end just after the widget was hidden.
+        if (_hidden)
+            CloseToolTip();
+    }
+
+    // A tooltip has its own window, which Game Bar leaves on the desktop when it hides the widget.
+    private void CloseToolTip()
+    {
+        if (_lastToolTip == null)
+            return;
+
+        _lastToolTip.IsOpen = false;
+        // The tooltip closes its popup after a fade, which may not run while the widget is hidden.
+        if (_lastToolTip.Parent is Popup popup)
+            popup.IsOpen = false;
+        _lastToolTip = null;
     }
 
     private async void OnWidgetRequestedOpacityChanged(XboxGameBarWidget sender, object args)
@@ -375,7 +396,7 @@ public sealed partial class LaunchDeckWidget : Page
             };
             // Long names are trimmed on the tab.
             AutomationProperties.SetName(tab, page.Name);
-            ToolTipService.SetToolTip(tab, page.Name);
+            SetToolTip(tab, page.Name);
             tab.Click += OnPageTabClick;
             tab.Loaded += OnPageTabLoaded;
             _pageTabs.Add(page.Id, tab);
