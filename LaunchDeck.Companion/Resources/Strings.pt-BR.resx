@@ -69,4 +69,10 @@
   <data name="IssueUrlScheme" xml:space="preserve"><value>A URL deve começar com http:// ou https://.</value></data>
   <data name="IssueStorePrefix" xml:space="preserve"><value>O caminho deve começar com shell:AppsFolder\.</value></data>
   <data name="ValidationOnPage" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Undo" xml:space="preserve"><value>Desfazer</value></data>
+  <data name="Redo" xml:space="preserve"><value>Refazer</value></data>
+  <data name="Rename" xml:space="preserve"><value>Renomear</value></data>
+  <data name="SizeLabel" xml:space="preserve"><value>Tamanho</value></data>
+  <data name="ResizeHandle" xml:space="preserve"><value>Arraste para redimensionar</value></data>
+  <data name="UseSuggestedName" xml:space="preserve"><value>Usar “{0}”</value></data>
 </root>

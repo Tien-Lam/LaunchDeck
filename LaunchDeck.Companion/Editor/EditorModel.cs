@@ -16,12 +16,17 @@ public enum ItemIssue
 
 /// <summary>
 /// The config being edited, plus the current page and selected item. Holds no UI types.
-/// Nothing is written to disk until <see cref="Save"/>.
+/// Changes can be undone. Nothing is written to disk until <see cref="Save"/>.
 /// </summary>
 public class EditorModel
 {
+    private readonly EditorHistory _history = new();
     private LaunchDeckConfig _config = new();
     private string _currentPageId;
+    private int _revision;
+    private int _savedRevision;
+    private int _lastRevision;
+    private string? _typingIn;
 
     public EditorModel()
     {
@@ -47,17 +52,23 @@ public class EditorModel
     /// <summary>Why the existing config could not be read, or null. The editor starts empty when set.</summary>
     public string? LoadError { get; private set; }
 
-    /// <summary>True when there are changes to save. Selecting items and switching pages don't count.</summary>
-    public bool IsDirty { get; private set; }
+    /// <summary>
+    /// True when there are changes to save. Undoing back to the saved state makes this false again.
+    /// Selecting items and switching pages don't count.
+    /// </summary>
+    public bool IsDirty => _revision != _savedRevision;
+
+    public bool CanUndo => _history.CanUndo;
+
+    public bool CanRedo => _history.CanRedo;
 
     public bool FocusLaunchedApps
     {
         get => _config.FocusLaunchedApps;
         set
         {
-            if (_config.FocusLaunchedApps == value) return;
-            _config.FocusLaunchedApps = value;
-            IsDirty = true;
+            if (_config.FocusLaunchedApps != value)
+                Change(() => _config.FocusLaunchedApps = value);
         }
     }
 
@@ -68,7 +79,9 @@ public class EditorModel
         LoadError = result.ErrorMessage;
         _currentPageId = _config.DefaultPageId;
         SelectedItemId = null;
-        IsDirty = false;
+        _history.Clear();
+        EndTyping();
+        _savedRevision = _revision;
     }
 
     public PageLayout Arrange(double viewportWidth) => GridLayout.Arrange(Items, Layout, viewportWidth);
@@ -78,32 +91,50 @@ public class EditorModel
     {
         if (pageId == CurrentPage.Id || !_config.Pages.Exists(p => p.Id == pageId)) return false;
         _currentPageId = pageId;
-        SelectedItemId = null;
+        SelectItem(null);
         return true;
     }
 
     /// <summary>Selects an item on the current page, or nothing when it isn't there.</summary>
-    public void SelectItem(string? itemId) =>
+    public void SelectItem(string? itemId)
+    {
         SelectedItemId = itemId != null && Find(itemId) != null ? itemId : null;
+        EndTyping();
+    }
 
     /// <summary>Adds an item to the end of the current page and selects it.</summary>
     public LaunchItemConfig Add(LaunchItemType type, string name, string path)
     {
         var item = new LaunchItemConfig { Id = LaunchItemConfig.NewId(), Name = name, Type = type, Path = path };
-        CurrentPage.Items.Add(item);
-        SelectedItemId = item.Id;
-        IsDirty = true;
+        Change(() =>
+        {
+            CurrentPage.Items.Add(item);
+            SelectedItemId = item.Id;
+        });
         return item;
     }
 
-    /// <summary>Changes an item's launch fields. Use <see cref="Move"/> to change its place.</summary>
-    public bool Update(string itemId, Action<LaunchItemConfig> change)
+    /// <summary>Changes an item's launch fields. Use the move and resize methods for its place and size.</summary>
+    /// <param name="field">
+    /// Names the field being typed in. Further edits to it are undone together,
+    /// until <see cref="EndTyping"/> or any other action.
+    /// </param>
+    public bool Update(string itemId, Action<LaunchItemConfig> change, string? field = null)
     {
         var item = Find(itemId);
         if (item == null) return false;
-        change(item);
-        IsDirty = true;
+        Change(() => change(item), field == null ? null : $"{itemId}/{field}");
         return true;
+    }
+
+    /// <summary>Makes the next edit a separate undo step.</summary>
+    public void EndTyping() => _typingIn = null;
+
+    /// <summary>Renames an item. A blank name is rejected, and an unchanged one is not a change.</summary>
+    public bool Rename(string itemId, string name)
+    {
+        name = name.Trim();
+        return name.Length > 0 && Find(itemId) is { } item && item.Name != name && Update(itemId, i => i.Name = name);
     }
 
     /// <summary>Removes an item. If it was selected, the item that takes its place is selected instead.</summary>
@@ -113,10 +144,12 @@ public class EditorModel
         var index = items.FindIndex(i => i.Id == itemId);
         if (index < 0) return false;
 
-        items.RemoveAt(index);
-        if (SelectedItemId == itemId)
-            SelectedItemId = items.Count == 0 ? null : items[Math.Min(index, items.Count - 1)].Id;
-        IsDirty = true;
+        Change(() =>
+        {
+            items.RemoveAt(index);
+            if (SelectedItemId == itemId)
+                SelectedItemId = items.Count == 0 ? null : items[Math.Min(index, items.Count - 1)].Id;
+        });
         return true;
     }
 
@@ -127,8 +160,27 @@ public class EditorModel
 
         // Inserting before the item two places on moves an item one place later.
         var index = CurrentPage.Items.FindIndex(i => i.Id == itemId);
-        return Apply(LayoutEditor.PlanMove(_config, itemId, CurrentPage.Id, direction < 0 ? index - 1 : index + 2));
+        return MoveTo(itemId, direction < 0 ? index - 1 : index + 2);
     }
+
+    /// <summary>Moves an item to an insertion index from <see cref="PageLayout.GetInsertionIndex"/>.</summary>
+    public bool MoveTo(string itemId, int insertionIndex) =>
+        Apply(LayoutEditor.PlanMove(_config, itemId, CurrentPage.Id, insertionIndex));
+
+    /// <summary>Changes how many cells an item covers. Sizes the config doesn't allow are rejected.</summary>
+    public bool Resize(string itemId, int columnSpan, int rowSpan) =>
+        Apply(LayoutEditor.PlanResize(_config, itemId, columnSpan, rowSpan));
+
+    /// <summary>
+    /// Where every tile on the page would be after a move, without making it. In item order after the move,
+    /// so match placements by ID. Null when the move isn't possible.
+    /// </summary>
+    public PageLayout? PreviewMove(string itemId, int insertionIndex, double viewportWidth) =>
+        Preview(LayoutEditor.PlanMove(_config, itemId, CurrentPage.Id, insertionIndex), viewportWidth);
+
+    /// <inheritdoc cref="PreviewMove"/>
+    public PageLayout? PreviewResize(string itemId, int columnSpan, int rowSpan, double viewportWidth) =>
+        Preview(LayoutEditor.PlanResize(_config, itemId, columnSpan, rowSpan), viewportWidth);
 
     public bool CanMove(string itemId, int direction)
     {
@@ -139,10 +191,67 @@ public class EditorModel
     private bool Apply(LayoutEditResult plan)
     {
         if (plan.Change == null || plan.Change.IsEmpty) return false;
-        if (LayoutEditor.Apply(_config, plan.Change) != LayoutEditError.None) return false;
-        IsDirty = true;
+        Change(() =>
+        {
+            var error = LayoutEditor.Apply(_config, plan.Change);
+            if (error != LayoutEditError.None)
+                throw new InvalidOperationException($"A change planned for this config was rejected: {error}");
+        });
         return true;
     }
+
+    private PageLayout? Preview(LayoutEditResult plan, double viewportWidth)
+    {
+        if (plan.Change == null) return null;
+        var copy = EditorHistory.Copy(_config);
+        if (LayoutEditor.Apply(copy, plan.Change) != LayoutEditError.None) return null;
+        return GridLayout.Arrange(copy.Pages.Find(p => p.Id == CurrentPage.Id)!.Items, copy.Layout, viewportWidth);
+    }
+
+    /// <summary>Undoes the latest change and shows the page and item it affected.</summary>
+    public bool Undo()
+    {
+        if (!CanUndo) return false;
+        var step = _history.Undo(_config, _revision);
+        Restore(step, step.Before);
+        return true;
+    }
+
+    public bool Redo()
+    {
+        if (!CanRedo) return false;
+        var step = _history.Redo(_config, _revision);
+        Restore(step, step.After);
+        return true;
+    }
+
+    private void Restore(HistoryStep step, EditorView view)
+    {
+        _config = step.Config;
+        _revision = step.Revision;
+        _currentPageId = view.PageId;
+        SelectItem(view.ItemId);
+    }
+
+    /// <summary>
+    /// Makes an undoable change. Every change to the config goes through here.
+    /// </summary>
+    private void Change(Action change, string? typingIn = null)
+    {
+        var continues = typingIn != null && typingIn == _typingIn;
+        var step = continues ? null : new HistoryStep(EditorHistory.Copy(_config), _revision, View, View);
+        change();
+
+        if (step == null)
+            _history.ExtendLast(View);
+        else
+            _history.Add(step with { After = View });
+        _typingIn = typingIn;
+        // Never reused, so that a new change after an undo can't be mistaken for the saved state.
+        _revision = ++_lastRevision;
+    }
+
+    private EditorView View => new(CurrentPage.Id, SelectedItemId);
 
     public static List<ItemIssue> GetIssues(LaunchItemConfig item)
     {
@@ -193,7 +302,9 @@ public class EditorModel
             Log.Write($"EditorModel.Save: FAILED — {ex.Message}");
             throw;
         }
-        IsDirty = false;
+        // Later typing becomes its own step, so that undoing it returns to what was saved.
+        EndTyping();
+        _savedRevision = _revision;
         onSaved?.Invoke();
     }
 

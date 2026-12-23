@@ -69,4 +69,10 @@
   <data name="IssueUrlScheme" xml:space="preserve"><value>URL 必须以 http:// 或 https:// 开头。</value></data>
   <data name="IssueStorePrefix" xml:space="preserve"><value>路径必须以 shell:AppsFolder\ 开头。</value></data>
   <data name="ValidationOnPage" xml:space="preserve"><value>{0}:{1}</value></data>
+  <data name="Undo" xml:space="preserve"><value>撤消</value></data>
+  <data name="Redo" xml:space="preserve"><value>恢复</value></data>
+  <data name="Rename" xml:space="preserve"><value>重命名</value></data>
+  <data name="SizeLabel" xml:space="preserve"><value>大小</value></data>
+  <data name="ResizeHandle" xml:space="preserve"><value>拖动以调整大小</value></data>
+  <data name="UseSuggestedName" xml:space="preserve"><value>使用“{0}”</value></data>
 </root>

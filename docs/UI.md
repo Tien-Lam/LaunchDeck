@@ -198,7 +198,9 @@ The config editor (`EditorWindow`) is a WPF window with three resizable panes: p
 - **TileIconLoader**, **IconSource** — icon loading, see [Editor Icons](#editor-icons).
 - **EditorTheme.xaml** — shared resource dictionary with all colors, brushes, and styles (merged by both editor and picker windows)
 
-The window's code-behind only handles clicks and dialogs.
+- **EditorHistory** — undo and redo, see [Undo](#undo).
+
+The window's code-behind only follows the mouse and keyboard and opens dialogs. The view model decides what a drag, resize or shortcut does, so that can be tested without a window.
 
 ### Layout
 
@@ -214,11 +216,38 @@ The window opens at 1120x700 and can shrink to 820x480. The panes shrink with it
 - Name, Type (read-only), Path (with Browse for EXE and Store), Arguments (EXE only) and Custom Icon (with Browse). Changes show in the preview as you type.
 - Browse for EXE opens a file picker. Browse for Store opens the Store App Picker and fills in both Name and Path.
 - Problems that would stop the item from launching are listed at the top.
+- Size offers 1 × 1, 2 × 1 and 2 × 2. None is marked when the tile has another size.
 - Buttons move the item earlier or later in the page, or delete it.
 - Adding an item puts it at the end of the page and selects it.
 - With nothing selected, `Focus launched apps` sets the top-level `focusLaunchedApps` option, which is on by default.
 
 Nothing is written to disk until "Save and Refresh".
+
+### Moving, Resizing and Renaming
+
+Every mouse action has a keyboard shortcut. The shortcuts work while a tile has focus. The same commands, apart from resizing by one cell, are in the tile's right-click menu.
+
+| Action | Mouse | Keyboard |
+|--------|-------|----------|
+| Select | Click | Arrow keys |
+| Rename on the tile | Double-click | F2 |
+| Move earlier / later | Drag | Ctrl+Left or Up / Ctrl+Right or Down |
+| Change size | Drag the handle on the selected tile's corner | Shift+arrow, one cell at a time |
+| Delete | Right-click menu | Delete |
+| Undo / redo | Header buttons | Ctrl+Z / Ctrl+Y or Ctrl+Shift+Z |
+| Save | "Save and Refresh" | Ctrl+S |
+
+**Dragging.** The other tiles move to where they would end up, and the dragged tile's faded copy marks its new place. A small tile can fill an earlier hole, so that place can be before the pointer. The preview scrolls when the pointer is near its edge. Pressing Escape, dropping outside the preview, losing the mouse to another window or switching pages cancels the drag. The change is made with `LayoutEditor`, the same as with the keyboard.
+
+**Resizing.** The handle snaps to whole cells, up to the visible columns and 4 rows, and shows the result while dragging. Sizes that the config does not allow are rejected.
+
+**Renaming.** Enter or clicking elsewhere keeps the new name, and Escape restores the old one. Spaces around the name are removed, and a blank name is ignored. Two items can have the same name.
+
+**Suggested names.** After a path is typed or chosen, the editor suggests the EXE's description or file name, the URL's host without `www.`, or the Store app's name. It replaces a blank name or one that the editor chose itself. If you typed the name, a button under it offers the suggestion instead.
+
+### Undo
+
+Undo covers every change to the config: adding, deleting, editing, renaming, moving, resizing and settings. It also returns to the page and item that changed. Typing in one field is one step. The last 100 steps are kept, each as a copy of the config's settings and text. Icons are never part of it. Undoing back to the last save means there is nothing to save.
 
 ### Editor Icons
 

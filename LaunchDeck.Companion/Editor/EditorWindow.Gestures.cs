@@ -1,0 +1,277 @@
+using System;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Threading;
+
+namespace LaunchDeck.Companion.Editor;
+
+/// <summary>
+/// Mouse and keyboard input on the preview. What a drag or resize results in is decided by
+/// <see cref="EditorViewModel"/>; this only follows the pointer.
+/// </summary>
+public partial class EditorWindow
+{
+    private readonly DispatcherTimer _autoScroll = new(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(16) };
+
+    // The pressed tile, and where in the tile. Becomes a drag once the pointer moves far enough.
+    private TileViewModel? _pressed;
+    private Point _pressedAt;
+    private Vector _grabOffset;
+    private bool _dragging;
+
+    private TileViewModel? _resizing;
+    private Point _resizeFrom;
+    private Size _resizeStart;
+
+    private void OnSurfaceMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        _pressed = null;
+        // The rename box and the resize handle use the mouse themselves.
+        if (e.OriginalSource is not DependencyObject source || GetTile(source) is not { } tile ||
+            FindAncestor<TextBoxBase>(source) != null || FindAncestor<Thumb>(source) != null)
+            return;
+
+        if (e.ClickCount == 2)
+        {
+            tile.BeginRename();
+            FocusSelectedTile();
+            e.Handled = true;
+            return;
+        }
+
+        _pressed = tile;
+        _pressedAt = e.GetPosition(PreviewSurface);
+        _grabOffset = _pressedAt - new Point(tile.X, tile.Y);
+    }
+
+    private void OnSurfaceMouseMove(object sender, MouseEventArgs e)
+    {
+        if (_pressed == null) return;
+        if (e.LeftButton != MouseButtonState.Pressed)
+        {
+            EndDrag(commit: false);
+            return;
+        }
+
+        if (!_dragging)
+        {
+            var moved = e.GetPosition(PreviewSurface) - _pressedAt;
+            if (Math.Abs(moved.X) < SystemParameters.MinimumHorizontalDragDistance &&
+                Math.Abs(moved.Y) < SystemParameters.MinimumVerticalDragDistance)
+                return;
+            if (!PreviewSurface.CaptureMouse())
+            {
+                _pressed = null;
+                return;
+            }
+            StartDrag(_pressed);
+        }
+
+        FollowPointer();
+        e.Handled = true;
+    }
+
+    private void StartDrag(TileViewModel tile)
+    {
+        _dragging = true;
+        // On a fast start, the list box may already have selected a tile the pointer passed over.
+        ViewModel.SelectedTile = tile;
+        DragGhost.DataContext = tile;
+        DragGhost.Width = tile.Width;
+        DragGhost.Height = tile.Height;
+        DragGhost.Visibility = Visibility.Visible;
+        _autoScroll.Start();
+        FollowPointer(first: true);
+    }
+
+    private void FollowPointer(bool first = false)
+    {
+        // Something else changed the page, such as undo. The drag no longer means anything.
+        if (!first && ViewModel.GestureTile != _pressed)
+        {
+            EndDrag(commit: false);
+            return;
+        }
+
+        var ghost = Mouse.GetPosition(DragLayer) - _grabOffset;
+        Canvas.SetLeft(DragGhost, ghost.X);
+        Canvas.SetTop(DragGhost, ghost.Y);
+
+        var inView = Mouse.GetPosition(PreviewScroller);
+        if (new Rect(PreviewScroller.RenderSize).Contains(inView))
+        {
+            var onPage = Mouse.GetPosition(PreviewSurface);
+            ViewModel.DragTo(_pressed!, onPage.X, onPage.Y);
+        }
+        else
+        {
+            ViewModel.DragOutside(_pressed!);
+        }
+    }
+
+    private void OnAutoScroll(object? sender, EventArgs e)
+    {
+        var pointer = Mouse.GetPosition(PreviewScroller);
+        if (!new Rect(PreviewScroller.RenderSize).Contains(pointer)) return;
+
+        var x = AutoScroll.GetStep(pointer.X, PreviewScroller.ViewportWidth);
+        var y = AutoScroll.GetStep(pointer.Y, PreviewScroller.ViewportHeight);
+        if (x == 0 && y == 0) return;
+
+        PreviewScroller.ScrollToHorizontalOffset(PreviewScroller.HorizontalOffset + x);
+        PreviewScroller.ScrollToVerticalOffset(PreviewScroller.VerticalOffset + y);
+        // The page moved under the pointer.
+        PreviewScroller.UpdateLayout();
+        FollowPointer();
+    }
+
+    private void OnSurfaceMouseUp(object sender, MouseButtonEventArgs e)
+    {
+        if (_dragging) e.Handled = true;
+        EndDrag(commit: true);
+    }
+
+    // Also raised for children, such as the list box losing the mouse to the surface when a drag starts.
+    private void OnSurfaceLostCapture(object sender, MouseEventArgs e)
+    {
+        if (e.OriginalSource == PreviewSurface)
+            EndDrag(commit: false);
+    }
+
+    private void EndDrag(bool commit)
+    {
+        var wasDragging = _dragging;
+        commit &= ViewModel.GestureTile == _pressed;
+        // Cleared first, because releasing the mouse calls this again.
+        _pressed = null;
+        _dragging = false;
+        if (!wasDragging) return;
+
+        _autoScroll.Stop();
+        DragGhost.Visibility = Visibility.Collapsed;
+        DragGhost.DataContext = null;
+        PreviewSurface.ReleaseMouseCapture();
+        if (commit)
+            ViewModel.CommitGesture();
+        else
+            ViewModel.CancelGesture();
+        FocusSelectedTile();
+    }
+
+    private void OnResizeStarted(object sender, DragStartedEventArgs e)
+    {
+        if (GetTile((DependencyObject)e.OriginalSource) is not { } tile) return;
+        _resizing = tile;
+        _resizeFrom = Mouse.GetPosition(PreviewSurface);
+        _resizeStart = new Size(tile.Width, tile.Height);
+    }
+
+    private void OnResizeDelta(object sender, DragDeltaEventArgs e)
+    {
+        if (_resizing == null) return;
+        // Measured from the start. The handle itself moves with the tile, so its own delta can't be used.
+        var moved = Mouse.GetPosition(PreviewSurface) - _resizeFrom;
+        ViewModel.ResizeTo(_resizing, _resizeStart.Width + moved.X, _resizeStart.Height + moved.Y);
+    }
+
+    private void OnResizeCompleted(object sender, DragCompletedEventArgs e)
+    {
+        if (_resizing != null && !e.Canceled && ViewModel.GestureTile == _resizing)
+            ViewModel.CommitGesture();
+        else
+            ViewModel.CancelGesture();
+        _resizing = null;
+        FocusSelectedTile();
+    }
+
+    private void OnWindowPreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && (_dragging || _resizing != null))
+        {
+            _resizing = null;
+            EndDrag(commit: false);
+            ViewModel.CancelGesture();
+            e.Handled = true;
+            return;
+        }
+
+        // A name being typed on a tile isn't in the model yet, so its own undo applies.
+        if (ViewModel.SelectedTile?.IsRenaming == true) return;
+
+        var command = (Keyboard.Modifiers, e.Key) switch
+        {
+            (ModifierKeys.Control, Key.Z) => ViewModel.UndoCommand,
+            (ModifierKeys.Control, Key.Y) or (ModifierKeys.Control | ModifierKeys.Shift, Key.Z) => ViewModel.RedoCommand,
+            (ModifierKeys.Control, Key.S) => ViewModel.SaveCommand,
+            _ => null
+        };
+        if (command == null) return;
+
+        var tilesHadFocus = TileList.IsKeyboardFocusWithin;
+        if (command.CanExecute(null))
+            command.Execute(null);
+        if (tilesHadFocus)
+            FocusSelectedTile();
+        e.Handled = true;
+    }
+
+    private void OnTileKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.OriginalSource is TextBox)
+        {
+            OnRenameKeyDown(e);
+            return;
+        }
+
+        if (ViewModel.GetTileShortcut(e.Key, Keyboard.Modifiers) is not { } action) return;
+        action();
+        FocusSelectedTile();
+        e.Handled = true;
+    }
+
+    private void OnRenameKeyDown(KeyEventArgs e)
+    {
+        if (ViewModel.SelectedTile is not { } tile || e.Key is not (Key.Enter or Key.Escape)) return;
+        if (e.Key == Key.Enter)
+            ViewModel.CommitRename(tile);
+        else
+            tile.EndRename();
+        FocusSelectedTile();
+        e.Handled = true;
+    }
+
+    private void OnRenameLostFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (e.OriginalSource is TextBox { DataContext: TileViewModel tile })
+            ViewModel.CommitRename(tile);
+    }
+
+    private void OnTileMenuClosed(object sender, RoutedEventArgs e) => FocusSelectedTile();
+
+    private void OnDeleteClick(object sender, RoutedEventArgs e) => FocusSelectedTile();
+
+    /// <summary>
+    /// Focuses the selected tile, or its name while renaming. A moved tile gets a new container, which
+    /// would otherwise lose the keyboard focus. Waits for that container to exist.
+    /// </summary>
+    private void FocusSelectedTile() => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+    {
+        if (TileList.ItemContainerGenerator.ContainerFromItem(ViewModel.SelectedTile) is not ListBoxItem container)
+        {
+            TileList.Focus();
+        }
+        else if (ViewModel.SelectedTile!.IsRenaming && container.Template.FindName("RenameBox", container) is TextBox box)
+        {
+            box.Focus();
+            box.SelectAll();
+        }
+        else
+        {
+            container.Focus();
+        }
+    });
+
+    private TileViewModel? GetTile(DependencyObject source) => FindAncestor<ListBoxItem>(source)?.DataContext as TileViewModel;
+}

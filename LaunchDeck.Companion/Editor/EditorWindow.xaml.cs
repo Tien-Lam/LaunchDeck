@@ -26,6 +26,7 @@ public partial class EditorWindow : Window
         // Waits for layout, so the tile is already in its new place.
         vm.SelectionMoved += () => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, ScrollToSelectedTile);
         DataContext = vm;
+        _autoScroll.Tick += OnAutoScroll;
         // Posted so that showing this window returns to the companion before the dialog blocks.
         ContentRendered += (_, _) => Dispatcher.BeginInvoke(vm.ShowLoadError);
     }
@@ -43,22 +44,19 @@ public partial class EditorWindow : Window
             Dispatcher.BeginInvoke(() => PageList.SelectedIndex = PageList.Items.IndexOf(page));
     }
 
-    /// <summary>
-    /// The inspector's text boxes are reused for each tile. Clears their undo history, so that
-    /// Ctrl+Z can't bring one tile's text into another.
-    /// </summary>
-    private void OnFieldTileChanged(object sender, DependencyPropertyChangedEventArgs e)
-    {
-        var box = (TextBox)sender;
-        box.IsUndoEnabled = false;
-        box.IsUndoEnabled = true;
-    }
-
     private void OnPreviewBackgroundClick(object sender, MouseButtonEventArgs e)
     {
         if (e.OriginalSource is DependencyObject source &&
-            FindAncestor<ListBoxItem>(source) == null && FindAncestor<ScrollBar>(source) == null)
+            GetTile(source) == null && FindAncestor<ScrollBar>(source) == null)
             ViewModel.SelectedTile = null;
+    }
+
+    private void OnFieldLostFocus(object sender, KeyboardFocusChangedEventArgs e) => ViewModel.EndTyping();
+
+    private async void OnPathLostFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (((FrameworkElement)sender).DataContext is TileViewModel tile)
+            await ViewModel.SuggestNameAsync(tile);
     }
 
     private void OnBrowsePathClick(object sender, RoutedEventArgs e)
@@ -74,7 +72,7 @@ public partial class EditorWindow : Window
         }
         else if (BrowseForFile("SelectApplicationTitle", "ExecutableFilter") is { } path)
         {
-            tile.Path = path;
+            ViewModel.SetExePath(tile, path);
         }
     }
 
@@ -97,6 +95,9 @@ public partial class EditorWindow : Window
 
     private void OnWindowClosing(object? sender, CancelEventArgs e)
     {
+        // A name still being typed on a tile counts as a change.
+        if (ViewModel.SelectedTile is { IsRenaming: true } tile)
+            ViewModel.CommitRename(tile);
         if (!ViewModel.IsDirty) return;
 
         var result = MessageDialog.Show(

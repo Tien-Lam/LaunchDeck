@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Input;
 using LaunchDeck.Companion.Localization;
 using LaunchDeck.Shared;
@@ -25,6 +26,10 @@ public class EditorViewModel : ObservableObject
     private readonly TileIconLoader _icons;
     private PageLayout _layout;
     private bool _refreshing;
+    private Gesture? _gesture;
+
+    /// <summary>Names given by the editor, by item ID. Only these may be replaced without asking.</summary>
+    private readonly Dictionary<string, HashSet<string>> _automaticNames = new();
 
     public EditorViewModel(string configPath, Action? onSaved) : this(configPath, onSaved, IconSource.LoadAsync, IconEditDelay)
     {
@@ -41,12 +46,17 @@ public class EditorViewModel : ObservableObject
         Refresh();
 
         SaveCommand = new RelayCommand(() => TrySave());
+        UndoCommand = new RelayCommand(() => ShowOtherState(_model.Undo()), () => _model.CanUndo);
+        RedoCommand = new RelayCommand(() => ShowOtherState(_model.Redo()), () => _model.CanRedo);
         AddExeCommand = new RelayCommand(() => Add(LaunchItemType.Exe, "NewApp", ""));
         AddUrlCommand = new RelayCommand(() => Add(LaunchItemType.Url, "NewUrl", "https://"));
         AddStoreCommand = new RelayCommand(() => Add(LaunchItemType.Store, "NewStoreApp", ""));
         DeleteCommand = new RelayCommand(DeleteSelected, () => SelectedTile != null);
         MoveEarlierCommand = new RelayCommand(() => MoveSelected(-1), () => CanMoveSelected(-1));
         MoveLaterCommand = new RelayCommand(() => MoveSelected(1), () => CanMoveSelected(1));
+        RenameCommand = new RelayCommand(() => SelectedTile?.BeginRename(), () => SelectedTile != null);
+        UseSuggestedNameCommand = new RelayCommand(UseSuggestedName, () => SelectedTile?.HasSuggestedName == true);
+        ResizeCommand = new RelayCommand<TileSize>(size => ResizeSelected(size), _ => SelectedTile != null);
     }
 
     public Func<string, string, bool>? ConfirmAction { get; set; }
@@ -62,6 +72,12 @@ public class EditorViewModel : ObservableObject
     public ICommand DeleteCommand { get; }
     public ICommand MoveEarlierCommand { get; }
     public ICommand MoveLaterCommand { get; }
+    public ICommand UndoCommand { get; }
+    public ICommand RedoCommand { get; }
+    public ICommand RenameCommand { get; }
+    public ICommand UseSuggestedNameCommand { get; }
+    /// <summary>Takes the new <see cref="TileSize"/> as its parameter.</summary>
+    public ICommand ResizeCommand { get; }
 
     /// <summary>Pages in display order.</summary>
     public ObservableCollection<PageViewModel> Pages { get; } = new();
@@ -99,9 +115,14 @@ public class EditorViewModel : ObservableObject
     public bool IsPageEmpty => Tiles.Count == 0;
 
     /// <summary>Size of the simulated widget page, including its padding.</summary>
-    public double PreviewWidth => _layout.Grid.ContentWidth;
+    public double PreviewWidth => ShownLayout.Grid.ContentWidth;
 
-    public double PreviewHeight => _layout.ContentHeight;
+    public double PreviewHeight => ShownLayout.ContentHeight;
+
+    /// <summary>The tile being dragged or resized. The preview then shows the result, but nothing has changed yet.</summary>
+    internal TileViewModel? GestureTile => _gesture?.Tile;
+
+    private PageLayout ShownLayout => _gesture?.Layout ?? _layout;
 
     public bool FocusLaunchedApps
     {
@@ -122,11 +143,149 @@ public class EditorViewModel : ObservableObject
 
     /// <summary>Fills in the app chosen in the Store picker.</summary>
     public void SetStoreApp(TileViewModel tile, string name, string aumid) =>
-        EditItem(tile.Id, item =>
+        SetPath(tile, $@"shell:AppsFolder\{aumid}", name);
+
+    /// <summary>Fills in the file chosen for an EXE.</summary>
+    public void SetExePath(TileViewModel tile, string path) =>
+        SetPath(tile, path, NameSuggestion.For(LaunchItemType.Exe, path));
+
+    private void SetPath(TileViewModel tile, string path, string? name)
+    {
+        var rename = name != null && HasAutomaticName(tile);
+        _model.Update(tile.Id, item =>
         {
-            item.Name = name;
-            item.Path = $@"shell:AppsFolder\{aumid}";
+            item.Path = path;
+            if (rename) item.Name = name!;
         });
+        if (rename) RememberAutomaticName(tile.Id, name!);
+        Refresh();
+        tile.HasUncheckedPath = false;
+        tile.SuggestedName = name;
+    }
+
+    /// <summary>
+    /// Suggests a name after a path was typed. Applies it if the editor gave the current name,
+    /// and otherwise offers it in <see cref="TileViewModel.SuggestedName"/>.
+    /// </summary>
+    internal async Task SuggestNameAsync(TileViewModel tile)
+    {
+        if (!tile.HasUncheckedPath) return;
+        tile.HasUncheckedPath = false;
+
+        var path = tile.Path;
+        var name = await Task.Run(() => NameSuggestion.For(tile.Type, path));
+        if (name == null || tile.Path != path || !Tiles.Contains(tile)) return;
+
+        // Part of the same undo step as typing the path, if nothing else happened since.
+        if (HasAutomaticName(tile) && tile.Name != name)
+        {
+            RememberAutomaticName(tile.Id, name);
+            EditItem(tile.Id, item => item.Name = name, nameof(TileViewModel.Path));
+        }
+        tile.SuggestedName = name;
+    }
+
+    private bool HasAutomaticName(TileViewModel tile) =>
+        string.IsNullOrWhiteSpace(tile.Name) ||
+        _automaticNames.TryGetValue(tile.Id, out var names) && names.Contains(tile.Name);
+
+    private void RememberAutomaticName(string itemId, string name)
+    {
+        if (!_automaticNames.TryGetValue(itemId, out var names))
+            _automaticNames[itemId] = names = new HashSet<string>();
+        names.Add(name);
+    }
+
+    private void UseSuggestedName()
+    {
+        if (SelectedTile is { SuggestedName: { } name } tile && _model.Rename(tile.Id, name))
+            Refresh();
+    }
+
+    /// <summary>Applies the name typed on a tile. A blank name keeps the old one.</summary>
+    internal void CommitRename(TileViewModel tile)
+    {
+        if (tile.EndRename() is { } name && _model.Rename(tile.Id, name))
+            Refresh();
+    }
+
+    /// <summary>Makes the next edit in the inspector a separate undo step.</summary>
+    internal void EndTyping() => _model.EndTyping();
+
+    /// <summary>Previews dropping the tile at a point in the page, without changing anything.</summary>
+    internal void DragTo(TileViewModel tile, double x, double y)
+    {
+        // Measured against the original places, not the previewed ones. Otherwise tiles that make
+        // room under the pointer would change the result again and the preview would flicker.
+        var index = _layout.GetInsertionIndex(x, y);
+        ShowGesture(tile, $"move {index}", isDrag: true,
+            () => _model.PreviewMove(tile.Id, index, DefaultPreviewWidth), () => _model.MoveTo(tile.Id, index));
+    }
+
+    /// <summary>The tile was dragged to where it can't be dropped. Shows the page unchanged.</summary>
+    internal void DragOutside(TileViewModel tile) =>
+        ShowGesture(tile, "outside", isDrag: true, () => _layout, () => false);
+
+    /// <summary>Previews the size nearest to the dragged handle, without changing anything.</summary>
+    internal void ResizeTo(TileViewModel tile, double width, double height)
+    {
+        var index = Tiles.IndexOf(tile);
+        if (index < 0) return;
+        var size = TileSize.Snap(_layout.Grid, _layout.Placements[index], tile.Size, width, height);
+        ShowGesture(tile, $"size {size.Text}", isDrag: false,
+            () => _model.PreviewResize(tile.Id, size.Columns, size.Rows, DefaultPreviewWidth),
+            () => _model.Resize(tile.Id, size.Columns, size.Rows));
+    }
+
+    /// <summary>Makes the previewed move or resize real, as one undo step.</summary>
+    internal void CommitGesture()
+    {
+        if (_gesture is not { } gesture) return;
+        gesture.Commit();
+        Refresh();
+        SelectionMoved?.Invoke();
+    }
+
+    /// <summary>Puts everything back as it was before the drag or resize.</summary>
+    internal void CancelGesture()
+    {
+        if (_gesture != null)
+            Refresh();
+    }
+
+    private void ShowGesture(TileViewModel tile, string result, bool isDrag, Func<PageLayout?> preview, Func<bool> commit)
+    {
+        if (_gesture?.Result == result && _gesture.Tile == tile) return;
+        if (!Tiles.Contains(tile) || preview() is not { } layout) return;
+
+        _gesture = new Gesture(tile, result, layout, commit);
+        tile.IsDragged = isDrag;
+        var items = _model.Items.ToDictionary(i => i.Id);
+        var tiles = Tiles.ToDictionary(t => t.Id);
+        foreach (var placement in layout.Placements)
+            tiles[placement.ItemId].Update(items[placement.ItemId], placement, _model.Layout.ShowLabels);
+        OnPropertyChanged(nameof(PreviewWidth));
+        OnPropertyChanged(nameof(PreviewHeight));
+    }
+
+    /// <summary>What a keyboard shortcut does while a tile has focus, or null if it isn't one.</summary>
+    internal Action? GetTileShortcut(Key key, ModifierKeys modifiers)
+    {
+        if (SelectedTile is not { } tile) return null;
+        var size = tile.Size;
+        return (modifiers, key) switch
+        {
+            (ModifierKeys.None, Key.F2) => tile.BeginRename,
+            (ModifierKeys.None, Key.Delete) => DeleteSelected,
+            (ModifierKeys.Control, Key.Left or Key.Up) => () => MoveSelected(-1),
+            (ModifierKeys.Control, Key.Right or Key.Down) => () => MoveSelected(1),
+            (ModifierKeys.Shift, Key.Left) => () => ResizeSelected(size with { Columns = size.Columns - 1 }),
+            (ModifierKeys.Shift, Key.Right) => () => ResizeSelected(size with { Columns = size.Columns + 1 }),
+            (ModifierKeys.Shift, Key.Up) => () => ResizeSelected(size with { Rows = size.Rows - 1 }),
+            (ModifierKeys.Shift, Key.Down) => () => ResizeSelected(size with { Rows = size.Rows + 1 }),
+            _ => null
+        };
+    }
 
     /// <summary>Saves the config. Returns false, still dirty, if the user declined or the save failed.</summary>
     public bool TrySave()
@@ -155,7 +314,8 @@ public class EditorViewModel : ObservableObject
 
     private void Add(LaunchItemType type, string nameKey, string path)
     {
-        _model.Add(type, Strings.Get(nameKey), path);
+        var item = _model.Add(type, Strings.Get(nameKey), path);
+        RememberAutomaticName(item.Id, item.Name);
         Refresh();
         SelectionMoved?.Invoke();
     }
@@ -176,15 +336,42 @@ public class EditorViewModel : ObservableObject
         SelectionMoved?.Invoke();
     }
 
-    private void EditItem(string itemId, Action<LaunchItemConfig> change)
+    private void ResizeSelected(TileSize size)
     {
-        if (_model.Update(itemId, change))
+        if (_model.SelectedItemId != null)
+            ResizeItem(_model.SelectedItemId, size);
+    }
+
+    private void ResizeItem(string itemId, TileSize size)
+    {
+        if (!_model.Resize(itemId, size.Columns, size.Rows)) return;
+        Refresh();
+        SelectionMoved?.Invoke();
+    }
+
+    private void EditItem(string itemId, Action<LaunchItemConfig> change, string field)
+    {
+        if (_model.Update(itemId, change, field))
             Refresh();
+    }
+
+    private void ShowOtherState(bool changed)
+    {
+        if (!changed) return;
+        Refresh();
+        SelectionMoved?.Invoke();
     }
 
     /// <summary>Brings everything on screen in line with the model.</summary>
     private void Refresh()
     {
+        // Whatever caused this may have changed what the drag or resize was based on.
+        if (_gesture != null)
+        {
+            _gesture.Tile.IsDragged = false;
+            _gesture = null;
+        }
+
         _refreshing = true;
         try
         {
@@ -197,7 +384,7 @@ public class EditorViewModel : ObservableObject
             _layout = _model.Arrange(DefaultPreviewWidth);
             var showLabels = _model.Layout.ShowLabels;
             var removed = Sync(Tiles, _model.Items, t => t.Id, i => i.Id,
-                (item, index) => new TileViewModel(item, _layout.Placements[index], showLabels, EditItem),
+                (item, index) => new TileViewModel(item, _layout.Placements[index], showLabels, EditItem, ResizeItem),
                 (tile, item, index) => tile.Update(item, _layout.Placements[index], showLabels));
 
             foreach (var tile in removed)
@@ -218,6 +405,9 @@ public class EditorViewModel : ObservableObject
         OnPropertyChanged(nameof(FocusLaunchedApps));
         OnSelectionChanged();
     }
+
+    /// <param name="Result">Identifies what would change, so that pointer moves with the same result are ignored.</param>
+    private sealed record Gesture(TileViewModel Tile, string Result, PageLayout Layout, Func<bool> Commit);
 
     private void OnSelectionChanged()
     {

@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -14,15 +15,21 @@ namespace LaunchDeck.Companion.Editor;
 /// </summary>
 public sealed class TileViewModel : ObservableObject
 {
-    private readonly Action<string, Action<LaunchItemConfig>> _edit;
+    private readonly Action<string, Action<LaunchItemConfig>, string> _edit;
+    private readonly Action<string, TileSize> _resize;
     private Snapshot _shown;
     private ImageSource? _icon;
+    private bool _isRenaming;
+    private string _renameText = "";
+    private string? _suggestedName;
+    private bool _isDragged;
 
     internal TileViewModel(LaunchItemConfig item, TilePlacement placement, bool showLabel,
-        Action<string, Action<LaunchItemConfig>> edit)
+        Action<string, Action<LaunchItemConfig>, string> edit, Action<string, TileSize> resize)
     {
         Id = item.Id;
         _edit = edit;
+        _resize = resize;
         _shown = new Snapshot(item, placement, showLabel);
     }
 
@@ -41,7 +48,13 @@ public sealed class TileViewModel : ObservableObject
     public string Path
     {
         get => _shown.Path;
-        set => Edit(Path, value, i => i.Path = value);
+        set
+        {
+            if (Path == value) return;
+            SuggestedName = null;
+            HasUncheckedPath = true;
+            Edit(Path, value, i => i.Path = value);
+        }
     }
 
     public string Args
@@ -55,6 +68,67 @@ public sealed class TileViewModel : ObservableObject
         get => _shown.CustomIcon ?? "";
         set => Edit(CustomIcon, value, i => i.Icon = NullIfBlank(value));
     }
+
+    public TileSize Size => _shown.Size;
+
+    public bool IsSmall
+    {
+        get => Size == TileSize.Small;
+        set => SetSize(value, TileSize.Small);
+    }
+
+    public bool IsWide
+    {
+        get => Size == TileSize.Wide;
+        set => SetSize(value, TileSize.Wide);
+    }
+
+    public bool IsLarge
+    {
+        get => Size == TileSize.Large;
+        set => SetSize(value, TileSize.Large);
+    }
+
+    /// <summary>Whether the name is being edited on the tile itself.</summary>
+    public bool IsRenaming
+    {
+        get => _isRenaming;
+        private set => SetProperty(ref _isRenaming, value);
+    }
+
+    public string RenameText
+    {
+        get => _renameText;
+        set => SetProperty(ref _renameText, value);
+    }
+
+    /// <summary>A name taken from the path, offered because the user has already named the item.</summary>
+    public string? SuggestedName
+    {
+        get => _suggestedName;
+        internal set
+        {
+            if (!SetProperty(ref _suggestedName, value)) return;
+            OnPropertyChanged(nameof(HasSuggestedName));
+            OnPropertyChanged(nameof(UseSuggestedNameText));
+        }
+    }
+
+    public bool HasSuggestedName => SuggestedName != null && SuggestedName != Name;
+
+    public string UseSuggestedNameText => Strings.Format("UseSuggestedName", SuggestedName ?? "");
+
+    /// <summary>The path was typed since a name was last suggested for it.</summary>
+    internal bool HasUncheckedPath { get; set; }
+
+    /// <summary>Whether this tile is being dragged. It then marks where the drop would put it.</summary>
+    public bool IsDragged
+    {
+        get => _isDragged;
+        internal set => SetProperty(ref _isDragged, value);
+    }
+
+    internal TilePlacement Placement => _shown.Placement;
 
     public bool HasArgs => Type == LaunchItemType.Exe;
 
@@ -109,7 +183,9 @@ public sealed class TileViewModel : ObservableObject
     };
 
     /// <summary>Read by screen readers, so an unnamed item still has something to say.</summary>
-    public string AutomationName => string.IsNullOrWhiteSpace(Name) ? TypeLabel : $"{Name}, {TypeLabel}";
+    public string AutomationName => string.IsNullOrWhiteSpace(Name)
+        ? $"{TypeLabel}, {Size.Text}"
+        : $"{Name}, {TypeLabel}, {Size.Text}";
 
     internal IconRequest IconRequest => new(_shown.Type, _shown.Path, _shown.CustomIcon);
 
@@ -122,20 +198,42 @@ public sealed class TileViewModel : ObservableObject
         OnPropertyChanged("");
     }
 
-    private void Edit(string current, string value, Action<LaunchItemConfig> change)
+    internal void BeginRename()
+    {
+        RenameText = Name;
+        IsRenaming = true;
+    }
+
+    /// <summary>Stops renaming and returns the text, or null when no rename was in progress.</summary>
+    internal string? EndRename()
+    {
+        if (!IsRenaming) return null;
+        IsRenaming = false;
+        return RenameText;
+    }
+
+    private void Edit(string current, string value, Action<LaunchItemConfig> change, [CallerMemberName] string field = "")
     {
         if (current != value)
-            _edit(Id, change);
+            _edit(Id, change, field);
+    }
+
+    // Radio buttons also report which one was turned off.
+    private void SetSize(bool chosen, TileSize size)
+    {
+        if (chosen && Size != size)
+            _resize(Id, size);
     }
 
     private static string? NullIfBlank(string value) => string.IsNullOrWhiteSpace(value) ? null : value;
 
     private readonly record struct Snapshot(
         LaunchItemType Type, string Name, string Path, string? Args, string? CustomIcon,
-        TilePlacement Placement, bool ShowLabel)
+        TileSize Size, TilePlacement Placement, bool ShowLabel)
     {
         public Snapshot(LaunchItemConfig item, TilePlacement placement, bool showLabel)
-            : this(item.Type, item.Name, item.Path, item.Args, item.Icon, placement, showLabel)
+            : this(item.Type, item.Name, item.Path, item.Args, item.Icon,
+                new TileSize(item.ColumnSpan, item.RowSpan), placement, showLabel)
         {
         }
 
