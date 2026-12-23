@@ -89,11 +89,11 @@
   <data name="MoveToPage" xml:space="preserve"><value>移动到页面</value></data>
   <data name="MoveToPageToolTip" xml:space="preserve"><value>将项目添加到该页面末尾</value></data>
   <data name="AllPages" xml:space="preserve"><value>所有页面</value></data>
-  <data name="MaxColumnsLabel" xml:space="preserve"><value>最大列数</value></data>
   <data name="MaxColumnsToolTip" xml:space="preserve"><value>较窄的窗口显示的列更少。更宽的磁贴会缩小到此列数。</value></data>
-  <data name="CellSizeLabel" xml:space="preserve"><value>磁贴大小</value></data>
-  <data name="GapLabel" xml:space="preserve"><value>磁贴间距</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>在磁贴上显示名称</value></data>
   <data name="WindowWidth" xml:space="preserve"><value>小组件宽度</value></data>
   <data name="ColumnsShown" xml:space="preserve"><value>列数：{0}</value></data>
+  <data name="MaxColumnsLabel" xml:space="preserve"><value>最大列数</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>磁贴大小</value></data>
+  <data name="GapLabel" xml:space="preserve"><value>磁贴间距</value></data>
 </root>

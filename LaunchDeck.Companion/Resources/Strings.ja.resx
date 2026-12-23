@@ -89,11 +89,11 @@
   <data name="MoveToPage" xml:space="preserve"><value>ページへ移動</value></data>
   <data name="MoveToPageToolTip" xml:space="preserve"><value>そのページの末尾に項目を追加します</value></data>
   <data name="AllPages" xml:space="preserve"><value>すべてのページ</value></data>
-  <data name="MaxColumnsLabel" xml:space="preserve"><value>最大列数</value></data>
   <data name="MaxColumnsToolTip" xml:space="preserve"><value>幅の狭いウィンドウでは少なくなります。これより幅の広いタイルはこの列数に縮小されます。</value></data>
-  <data name="CellSizeLabel" xml:space="preserve"><value>タイルのサイズ</value></data>
-  <data name="GapLabel" xml:space="preserve"><value>タイルの間隔</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>タイルに名前を表示</value></data>
   <data name="WindowWidth" xml:space="preserve"><value>ウィジェットの幅</value></data>
   <data name="ColumnsShown" xml:space="preserve"><value>列数: {0}</value></data>
+  <data name="MaxColumnsLabel" xml:space="preserve"><value>最大列数</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>タイルのサイズ</value></data>
+  <data name="GapLabel" xml:space="preserve"><value>タイルの間隔</value></data>
 </root>

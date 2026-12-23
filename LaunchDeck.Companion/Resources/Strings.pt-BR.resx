@@ -89,11 +89,11 @@
   <data name="MoveToPage" xml:space="preserve"><value>Mover para a página</value></data>
   <data name="MoveToPageToolTip" xml:space="preserve"><value>Coloca o item no fim dessa página</value></data>
   <data name="AllPages" xml:space="preserve"><value>Todas as páginas</value></data>
-  <data name="MaxColumnsLabel" xml:space="preserve"><value>MÁXIMO DE COLUNAS</value></data>
   <data name="MaxColumnsToolTip" xml:space="preserve"><value>Janelas estreitas mostram menos. Blocos mais largos são reduzidos a este número de colunas.</value></data>
-  <data name="CellSizeLabel" xml:space="preserve"><value>TAMANHO DOS BLOCOS</value></data>
-  <data name="GapLabel" xml:space="preserve"><value>ESPAÇO ENTRE BLOCOS</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>Mostrar nomes nos blocos</value></data>
   <data name="WindowWidth" xml:space="preserve"><value>Largura do widget</value></data>
   <data name="ColumnsShown" xml:space="preserve"><value>Colunas: {0}</value></data>
+  <data name="MaxColumnsLabel" xml:space="preserve"><value>Máximo de colunas</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>Tamanho dos blocos</value></data>
+  <data name="GapLabel" xml:space="preserve"><value>Espaço entre blocos</value></data>
 </root>

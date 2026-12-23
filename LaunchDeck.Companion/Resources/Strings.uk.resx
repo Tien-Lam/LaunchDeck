@@ -89,11 +89,11 @@
   <data name="MoveToPage" xml:space="preserve"><value>Перемістити на сторінку</value></data>
   <data name="MoveToPageToolTip" xml:space="preserve"><value>Елемент буде додано в кінець цієї сторінки</value></data>
   <data name="AllPages" xml:space="preserve"><value>Усі сторінки</value></data>
-  <data name="MaxColumnsLabel" xml:space="preserve"><value>МАКСИМУМ СТОВПЦІВ</value></data>
   <data name="MaxColumnsToolTip" xml:space="preserve"><value>У вузьких вікнах їх менше. Ширші плитки звужуються до цієї кількості стовпців.</value></data>
-  <data name="CellSizeLabel" xml:space="preserve"><value>РОЗМІР ПЛИТКИ</value></data>
-  <data name="GapLabel" xml:space="preserve"><value>ВІДСТАНЬ МІЖ ПЛИТКАМИ</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>Показувати назви на плитках</value></data>
   <data name="WindowWidth" xml:space="preserve"><value>Ширина віджета</value></data>
   <data name="ColumnsShown" xml:space="preserve"><value>Стовпців: {0}</value></data>
+  <data name="MaxColumnsLabel" xml:space="preserve"><value>Максимум стовпців</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>Розмір плитки</value></data>
+  <data name="GapLabel" xml:space="preserve"><value>Відстань між плитками</value></data>
 </root>

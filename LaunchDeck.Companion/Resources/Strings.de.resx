@@ -89,11 +89,11 @@
   <data name="MoveToPage" xml:space="preserve"><value>Auf Seite verschieben</value></data>
   <data name="MoveToPageToolTip" xml:space="preserve"><value>Fügt das Element am Ende dieser Seite ein</value></data>
   <data name="AllPages" xml:space="preserve"><value>Alle Seiten</value></data>
-  <data name="MaxColumnsLabel" xml:space="preserve"><value>MAXIMALE SPALTEN</value></data>
   <data name="MaxColumnsToolTip" xml:space="preserve"><value>Schmale Fenster zeigen weniger. Breitere Kacheln werden auf diese Spaltenzahl verkleinert.</value></data>
-  <data name="CellSizeLabel" xml:space="preserve"><value>KACHELGRÖSSE</value></data>
-  <data name="GapLabel" xml:space="preserve"><value>ABSTAND ZWISCHEN KACHELN</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>Namen auf Kacheln anzeigen</value></data>
   <data name="WindowWidth" xml:space="preserve"><value>Breite des Widgets</value></data>
   <data name="ColumnsShown" xml:space="preserve"><value>Spalten: {0}</value></data>
+  <data name="MaxColumnsLabel" xml:space="preserve"><value>MAXIMALE SPALTEN</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>KACHELGRÖSSE</value></data>
+  <data name="GapLabel" xml:space="preserve"><value>ABSTAND ZWISCHEN KACHELN</value></data>
 </root>

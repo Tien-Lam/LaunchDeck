@@ -1,4 +1,6 @@
 using System.Windows;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
@@ -143,6 +145,11 @@ public sealed class EditorWindowTests : IDisposable
     [Fact]
     public void MoveToPageMenus_ListTheOtherPagesAndMoveTheTile() => WithWindow((window, vm) =>
     {
+        vm.SelectedPage = vm.Pages[1];
+        vm.RenamePageCommand.Execute(null);
+        vm.SelectedPage.RenameText = "My_Games";
+        vm.CommitRename();
+        vm.SelectedPage = vm.Pages[0];
         vm.SelectedTile = vm.Tiles[0];
         Pump();
         var menu = FindAll<MenuItem>(window).Single(m => m.IsVisible && m.Items.OfType<PageViewModel>().Any());
@@ -150,7 +157,9 @@ public sealed class EditorWindowTests : IDisposable
         Pump();
 
         var target = (MenuItem)menu.ItemContainerGenerator.ContainerFromIndex(0);
-        Assert.Equal("Games", target.Header);
+        // Shown as it is, not with the underscore taken for an access key.
+        Assert.Contains(FindAll<TextBlock>(target), t => t.Text == "My_Games");
+        Assert.Empty(FindAll<AccessText>(target));
         target.Command.Execute(target.CommandParameter);
         menu.IsSubmenuOpen = false;
 
@@ -169,6 +178,23 @@ public sealed class EditorWindowTests : IDisposable
 
         Assert.True(Container(window, "PageList", vm.SelectedPage!).IsSelected);
         Assert.Equal(add ? 1 : 0, FindAll<TextBox>((ListBox)window.FindName("PageList")).Count(b => b.IsVisible));
+    });
+
+    [Fact]
+    public void AddingAPageToALongList_ScrollsToItsNameBox() => WithWindow((window, vm) =>
+    {
+        for (var i = 0; i < 30; i++)
+            vm.DuplicatePageCommand.Execute(null);
+        vm.SelectedPage = vm.Pages[0];
+        Pump();
+        var button = FindAll<Button>(window).Single(b => b.Command == vm.AddPageCommand);
+        ((IInvokeProvider)new ButtonAutomationPeer(button)).Invoke();
+        Pump();
+
+        var list = (ListBox)window.FindName("PageList");
+        var box = Assert.Single(FindAll<TextBox>(list), b => b.IsVisible);
+        Assert.Same(vm.Pages[^1], box.DataContext);
+        Assert.InRange(box.TranslatePoint(new Point(), list).Y, 0, list.ActualHeight);
     });
 
     [Fact]
@@ -226,7 +252,7 @@ public sealed class EditorWindowTests : IDisposable
                 window.Show();
                 Pump();
                 test(window, (EditorViewModel)window.DataContext);
-                Assert.Empty(bindingErrors.Messages);
+                Assert.True(bindingErrors.Messages.Count == 0, string.Join("\n", bindingErrors.Messages.Take(3)));
             }
             finally
             {

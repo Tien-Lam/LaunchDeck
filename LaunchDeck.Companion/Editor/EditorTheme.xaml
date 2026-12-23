@@ -74,6 +74,7 @@
     <Style x:Key="SidebarItem" TargetType="ListBoxItem">
         <Setter Property="Margin" Value="0,0,0,2"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource RoundedFocus}"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -196,6 +197,9 @@
     </DataTemplate>
 
     <Style x:Key="PreviewTile" TargetType="ListBoxItem">
+        <!-- Unused by this template, but the default style looks them up on a list that a removed tile has left. -->
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Canvas.Left" Value="{Binding X}"/>
         <Setter Property="Canvas.Top" Value="{Binding Y}"/>
         <Setter Property="Width" Value="{Binding Width}"/>

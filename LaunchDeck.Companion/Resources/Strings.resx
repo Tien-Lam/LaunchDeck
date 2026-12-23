@@ -89,11 +89,11 @@
   <data name="MoveToPage" xml:space="preserve"><value>Move to page</value></data>
   <data name="MoveToPageToolTip" xml:space="preserve"><value>Adds the item at the end of that page</value></data>
   <data name="AllPages" xml:space="preserve"><value>All pages</value></data>
-  <data name="MaxColumnsLabel" xml:space="preserve"><value>MOST COLUMNS</value></data>
   <data name="MaxColumnsToolTip" xml:space="preserve"><value>Narrow windows show fewer. Wider tiles are narrowed to this many columns.</value></data>
-  <data name="CellSizeLabel" xml:space="preserve"><value>TILE SIZE</value></data>
-  <data name="GapLabel" xml:space="preserve"><value>SPACE BETWEEN TILES</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>Show names on tiles</value></data>
   <data name="WindowWidth" xml:space="preserve"><value>Widget width</value></data>
   <data name="ColumnsShown" xml:space="preserve"><value>Columns: {0}</value></data>
+  <data name="MaxColumnsLabel" xml:space="preserve"><value>MOST COLUMNS</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>TILE SIZE</value></data>
+  <data name="GapLabel" xml:space="preserve"><value>SPACE BETWEEN TILES</value></data>
 </root>

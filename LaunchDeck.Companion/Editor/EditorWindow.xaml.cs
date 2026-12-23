@@ -51,8 +51,15 @@ public partial class EditorWindow : Window
             ViewModel.SelectedTile = null;
     }
 
-    /// <summary>Dragging a slider again is a new undo step.</summary>
-    private void OnSliderReleased(object sender, DragCompletedEventArgs e) => ViewModel.EndTyping();
+    /// <summary>
+    /// A click on a slider's track doesn't take the focus by itself. The slider marks the click as
+    /// handled, so this is on the panel around it.
+    /// </summary>
+    private void OnSettingsPressed(object sender, MouseButtonEventArgs e) =>
+        FindAncestor<Slider>(e.OriginalSource as DependencyObject)?.Focus();
+
+    /// <summary>The next drag or click is a new undo step.</summary>
+    private void OnSliderReleased(object sender, MouseButtonEventArgs e) => ViewModel.EndTyping();
 
     private void OnFieldLostFocus(object sender, KeyboardFocusChangedEventArgs e) => ViewModel.EndTyping();
 

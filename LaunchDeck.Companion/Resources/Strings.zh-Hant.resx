@@ -89,11 +89,11 @@
   <data name="MoveToPage" xml:space="preserve"><value>移至頁面</value></data>
   <data name="MoveToPageToolTip" xml:space="preserve"><value>將項目新增到該頁面結尾</value></data>
   <data name="AllPages" xml:space="preserve"><value>所有頁面</value></data>
-  <data name="MaxColumnsLabel" xml:space="preserve"><value>最大欄數</value></data>
   <data name="MaxColumnsToolTip" xml:space="preserve"><value>較窄的視窗顯示的欄較少。更寬的磚會縮小至此欄數。</value></data>
-  <data name="CellSizeLabel" xml:space="preserve"><value>磚大小</value></data>
-  <data name="GapLabel" xml:space="preserve"><value>磚間距</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>在磚上顯示名稱</value></data>
   <data name="WindowWidth" xml:space="preserve"><value>小工具寬度</value></data>
   <data name="ColumnsShown" xml:space="preserve"><value>欄數：{0}</value></data>
+  <data name="MaxColumnsLabel" xml:space="preserve"><value>最大欄數</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>磚大小</value></data>
+  <data name="GapLabel" xml:space="preserve"><value>磚間距</value></data>
 </root>

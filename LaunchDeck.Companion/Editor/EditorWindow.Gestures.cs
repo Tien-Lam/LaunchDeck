@@ -318,7 +318,7 @@ public partial class EditorWindow
 
     /// <summary>
     /// Focuses the selected tile or page, or its name while renaming. A moved one gets a new container,
-    /// which would otherwise lose the keyboard focus. Waits for that container to exist.
+    /// which would otherwise lose the keyboard focus. Scrolls to it if needed. Waits for that container to exist.
     /// </summary>
     private void FocusSelected(ListBox list, Func<RenamableViewModel?> getSelected) => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
     {
@@ -326,8 +326,11 @@ public partial class EditorWindow
         if (selected == null || list.ItemContainerGenerator.ContainerFromItem(selected) is not ListBoxItem container)
         {
             list.Focus();
+            return;
         }
-        else if (selected.IsRenaming && container.Template.FindName("RenameBox", container) is TextBox box)
+
+        container.BringIntoView();
+        if (selected.IsRenaming && container.Template.FindName("RenameBox", container) is TextBox box)
         {
             box.Focus();
             box.SelectAll();

@@ -89,11 +89,11 @@
   <data name="MoveToPage" xml:space="preserve"><value>Déplacer vers la page</value></data>
   <data name="MoveToPageToolTip" xml:space="preserve"><value>Place l'élément à la fin de cette page</value></data>
   <data name="AllPages" xml:space="preserve"><value>Toutes les pages</value></data>
-  <data name="MaxColumnsLabel" xml:space="preserve"><value>COLONNES MAXIMUM</value></data>
   <data name="MaxColumnsToolTip" xml:space="preserve"><value>Les fenêtres étroites en affichent moins. Les vignettes plus larges sont réduites à ce nombre de colonnes.</value></data>
-  <data name="CellSizeLabel" xml:space="preserve"><value>TAILLE DES VIGNETTES</value></data>
-  <data name="GapLabel" xml:space="preserve"><value>ESPACE ENTRE LES VIGNETTES</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>Afficher les noms sur les vignettes</value></data>
   <data name="WindowWidth" xml:space="preserve"><value>Largeur du widget</value></data>
   <data name="ColumnsShown" xml:space="preserve"><value>Colonnes : {0}</value></data>
+  <data name="MaxColumnsLabel" xml:space="preserve"><value>COLONNES MAXIMUM</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>TAILLE DES VIGNETTES</value></data>
+  <data name="GapLabel" xml:space="preserve"><value>ESPACE ENTRE LES VIGNETTES</value></data>
 </root>

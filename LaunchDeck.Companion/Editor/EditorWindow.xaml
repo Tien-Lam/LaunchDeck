@@ -19,6 +19,14 @@
             <!-- A page in a "Move to page" menu. The menu above it still belongs to the editor. -->
             <Style x:Key="MoveTarget" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
                 <Setter Property="Header" Value="{Binding Name}"/>
+                <!-- A plain header would take an underscore in the name for an access key. -->
+                <Setter Property="HeaderTemplate">
+                    <Setter.Value>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}"/>
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
                 <Setter Property="Command" Value="{Binding DataContext.MoveToPageCommand, RelativeSource={RelativeSource AncestorType=MenuItem}}"/>
                 <Setter Property="CommandParameter" Value="{Binding}"/>
             </Style>
@@ -68,7 +76,9 @@
                 </Menu>
                 <Button DockPanel.Dock="Bottom" Content="{localization:Loc AddPage}" Margin="0,8,0,0" HorizontalAlignment="Left"
                         Command="{Binding AddPageCommand}" Click="OnPageButtonClick"/>
-                <ListBox x:Name="PageList" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}"
+                <!-- Not virtualized, so that a new page has its name box even when it is out of view. -->
+                <ListBox x:Name="PageList" VirtualizingPanel.IsVirtualizing="False"
+                         ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}"
                          SelectionChanged="OnPageSelectionChanged"
                          PreviewKeyDown="OnPageKeyDown" LostKeyboardFocus="OnRenameLostFocus"
                          MouseDoubleClick="OnPageDoubleClick"
@@ -214,10 +224,12 @@
                                      AutomationProperties.Name="{localization:Loc PathLabel}"/>
                         </DockPanel>
                         <!-- Below the path, so that it doesn't push the box down while typing in it. -->
-                        <Button Content="{Binding UseSuggestedNameText}" Margin="0,-8,0,12" HorizontalAlignment="Left"
+                        <Button Margin="0,-8,0,12" HorizontalAlignment="Left"
                                 Visibility="{Binding HasSuggestedName, Converter={StaticResource BoolToVis}}"
                                 Command="{Binding DataContext.UseSuggestedNameCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                Click="OnUseSuggestedNameClick"/>
+                                Click="OnUseSuggestedNameClick">
+                            <TextBlock Text="{Binding UseSuggestedNameText}" TextTrimming="CharacterEllipsis"/>
+                        </Button>
 
                         <StackPanel Visibility="{Binding HasArgs, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="{localization:Loc ArgumentsLabel}" Style="{StaticResource FieldLabel}"/>
@@ -258,7 +270,7 @@
                     </StackPanel>
 
                     <!-- Nothing selected: settings for the page and the whole config -->
-                    <StackPanel>
+                    <StackPanel PreviewMouseLeftButtonDown="OnSettingsPressed">
                         <StackPanel.Style>
                             <Style TargetType="StackPanel">
                                 <Style.Triggers>
@@ -303,7 +315,7 @@
                         <Slider Style="{StaticResource LayoutSlider}"
                                 Minimum="{Binding Source={x:Static shared:ConfigLimits.MinCellSize}}" Maximum="{Binding Source={x:Static shared:ConfigLimits.MaxCellSize}}"
                                 Value="{Binding CellSize}" LargeChange="8"
-                                LostKeyboardFocus="OnFieldLostFocus" Thumb.DragCompleted="OnSliderReleased"
+                                LostKeyboardFocus="OnFieldLostFocus" PreviewMouseLeftButtonUp="OnSliderReleased"
                                 AutomationProperties.Name="{localization:Loc CellSizeLabel}"/>
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Right" Text="{Binding Gap, StringFormat={}{0} px}" FontSize="12"
@@ -313,7 +325,7 @@
                         <Slider Style="{StaticResource LayoutSlider}"
                                 Minimum="{Binding Source={x:Static shared:ConfigLimits.MinGap}}" Maximum="{Binding Source={x:Static shared:ConfigLimits.MaxGap}}"
                                 Value="{Binding Gap}" LargeChange="4"
-                                LostKeyboardFocus="OnFieldLostFocus" Thumb.DragCompleted="OnSliderReleased"
+                                LostKeyboardFocus="OnFieldLostFocus" PreviewMouseLeftButtonUp="OnSliderReleased"
                                 AutomationProperties.Name="{localization:Loc GapLabel}"/>
                         <CheckBox IsChecked="{Binding ShowLabels}" AutomationProperties.Name="{localization:Loc ShowLabels}">
                             <TextBlock Text="{localization:Loc ShowLabels}" TextWrapping="Wrap"/>
