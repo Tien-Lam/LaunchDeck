@@ -103,4 +103,5 @@
   <data name="AppsUnavailable" xml:space="preserve"><value>Не вдалося отримати список установлених програм.</value></data>
   <data name="PageListWidth" xml:space="preserve"><value>Ширина списку сторінок</value></data>
   <data name="SettingsWidth" xml:space="preserve"><value>Ширина панелі налаштувань</value></data>
+  <data name="Settings" xml:space="preserve"><value>Налаштування</value></data>
 </root>

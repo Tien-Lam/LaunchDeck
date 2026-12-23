@@ -87,6 +87,9 @@ public class EditorViewModel : ObservableObject
     /// <summary>Raised when the selected tile was added or moved and may be out of view.</summary>
     internal event Action? SelectionMoved;
 
+    /// <summary>Raised when an item was added and selected.</summary>
+    internal event Action? ItemAdded;
+
     /// <summary>Raised when the current page was deleted and another one is shown.</summary>
     internal event Action? PageDeleted;
 
@@ -453,6 +456,7 @@ public class EditorViewModel : ObservableObject
         _automaticNames.Add((item.Id, item.Name));
         Refresh();
         SelectionMoved?.Invoke();
+        ItemAdded?.Invoke();
     }
 
     private void AddPage()

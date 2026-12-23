@@ -36,6 +36,24 @@
         <Setter Property="BorderThickness" Value="0"/>
     </Style>
 
+    <!-- Name typed on a tile or page. Without the standard clear button, which takes half of a small tile. -->
+    <Style x:Key="RenameField" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="MinWidth" Value="0"/>
+        <Setter Property="MinHeight" Value="0"/>
+        <Setter Property="Padding" Value="2,3"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border Background="{StaticResource CardBackground}" CornerRadius="4"
+                            BorderBrush="{StaticResource TileSelection}" BorderThickness="1">
+                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" Focusable="False"
+                                      HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Form field label -->
     <Style x:Key="FieldLabel" TargetType="TextBlock">
         <Setter Property="FontSize" Value="11"/>
@@ -85,13 +103,12 @@
                                 HorizontalAlignment="Left" VerticalAlignment="Center"
                                 Background="{StaticResource TileSelection}" Visibility="Collapsed"/>
                         <ContentPresenter Margin="12,8"/>
-                        <!-- The box itself is translucent, so the border hides the label behind it. -->
-                        <Border VerticalAlignment="Center" Margin="6,2" CornerRadius="4" Background="{StaticResource PageBackground}"
-                                Visibility="{Binding IsRenaming, Converter={StaticResource BoolToVis}}">
-                            <TextBox x:Name="RenameBox" MinWidth="0" FontSize="14"
-                                     Text="{Binding RenameText, UpdateSourceTrigger=PropertyChanged}"
-                                     AutomationProperties.Name="{localization:Loc Rename}"/>
-                        </Border>
+                        <!-- Covers both lines behind it. -->
+                        <TextBox x:Name="RenameBox" Style="{StaticResource RenameField}" Padding="6,5" FontSize="14"
+                                 VerticalAlignment="Center" Margin="6,2"
+                                 Visibility="{Binding IsRenaming, Converter={StaticResource BoolToVis}}"
+                                 Text="{Binding RenameText, UpdateSourceTrigger=PropertyChanged}"
+                                 AutomationProperties.Name="{localization:Loc Rename}"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <DataTrigger Binding="{Binding IsDropTarget}" Value="True">
@@ -185,7 +202,7 @@
                     </Viewbox>
                 </Border>
             </Grid>
-            <TextBlock Text="{Binding Name}" Foreground="{StaticResource TextPrimary}"
+            <TextBlock x:Name="Label" Text="{Binding Name}" Foreground="{StaticResource TextPrimary}"
                        Visibility="{Binding Metrics.ShowLabel, Converter={StaticResource BoolToVis}}"
                        Margin="{Binding LabelMargin}"
                        MaxWidth="{Binding Metrics.LabelWidth}" MaxHeight="{Binding LabelMaxHeight}"
@@ -194,6 +211,12 @@
                        TextAlignment="{Binding LabelAlignment}" TextWrapping="{Binding LabelWrapping}"
                        TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
         </StackPanel>
+        <DataTemplate.Triggers>
+            <!-- The rename box shows the name instead. The label keeps its space, so the icon doesn't move. -->
+            <DataTrigger Binding="{Binding IsRenaming}" Value="True">
+                <Setter TargetName="Label" Property="Opacity" Value="0"/>
+            </DataTrigger>
+        </DataTemplate.Triggers>
     </DataTemplate>
 
     <Style x:Key="PreviewTile" TargetType="ListBoxItem">
@@ -217,13 +240,11 @@
                         <Border x:Name="Outline" CornerRadius="10" Margin="-2" BorderThickness="2"
                                 BorderBrush="{StaticResource TileSelection}" Visibility="Collapsed"
                                 IsHitTestVisible="False"/>
-                        <!-- The box itself is translucent, so the border hides the label behind it. -->
-                        <Border VerticalAlignment="Bottom" Margin="2" CornerRadius="4" Background="{StaticResource PageBackground}"
-                                Visibility="{Binding IsRenaming, Converter={StaticResource BoolToVis}}">
-                            <TextBox x:Name="RenameBox" MinWidth="0" Padding="4,2" FontSize="12"
-                                     Text="{Binding RenameText, UpdateSourceTrigger=PropertyChanged}"
-                                     AutomationProperties.Name="{localization:Loc Rename}"/>
-                        </Border>
+                        <TextBox x:Name="RenameBox" Style="{StaticResource RenameField}" FontSize="12"
+                                 VerticalAlignment="Bottom" Margin="2"
+                                 Visibility="{Binding IsRenaming, Converter={StaticResource BoolToVis}}"
+                                 Text="{Binding RenameText, UpdateSourceTrigger=PropertyChanged}"
+                                 AutomationProperties.Name="{localization:Loc Rename}"/>
                         <Thumb x:Name="ResizeHandle" Width="16" Height="16" Margin="0,0,-6,-6"
                                HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="SizeNWSE"
                                ToolTip="{localization:Loc ResizeHandle}"

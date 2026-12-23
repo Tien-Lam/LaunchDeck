@@ -103,4 +103,5 @@
   <data name="AppsUnavailable" xml:space="preserve"><value>無法列出已安裝的應用程式。</value></data>
   <data name="PageListWidth" xml:space="preserve"><value>頁面清單寬度</value></data>
   <data name="SettingsWidth" xml:space="preserve"><value>設定窗格寬度</value></data>
+  <data name="Settings" xml:space="preserve"><value>設定</value></data>
 </root>
