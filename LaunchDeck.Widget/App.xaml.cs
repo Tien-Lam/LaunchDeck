@@ -16,6 +16,7 @@ sealed partial class App : Application
     private AppServiceConnection? _companionConnection;
     private BackgroundTaskDeferral? _appServiceDeferral;
     private Task? _companionRelaunchTask;
+    private Frame? _rootFrame;
 
     public static AppServiceConnection? CompanionConnection { get; private set; }
     public static XboxGameBarWidget? Widget { get; private set; }
@@ -24,6 +25,7 @@ sealed partial class App : Application
     {
         this.InitializeComponent();
         this.Suspending += OnSuspending;
+        this.Resuming += OnResuming;
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
@@ -54,6 +56,7 @@ sealed partial class App : Application
 
                     var rootFrame = new Frame();
                     Window.Current.Content = rootFrame;
+                    _rootFrame = rootFrame;
 
                     _widget = new XboxGameBarWidget(
                         widgetArgs,
@@ -93,6 +96,7 @@ sealed partial class App : Application
         if (Window.Current.Content is Frame { Content: LaunchDeckWidget page })
             page.ReleaseForWidgetLifecycle();
 
+        _rootFrame = null;
         _widget = null;
         Widget = null;
     }
@@ -156,8 +160,25 @@ sealed partial class App : Application
     private void OnSuspending(object sender, SuspendingEventArgs e)
     {
         var deferral = e.SuspendingOperation.GetDeferral();
-        ReleaseWidget();
+        // Keep the widget: after resuming, Game Bar goes on with the same one.
+        (_rootFrame?.Content as LaunchDeckWidget)?.ReleaseForWidgetLifecycle();
         CompanionConnection = null;
         deferral.Complete();
+    }
+
+    private async void OnResuming(object sender, object e)
+    {
+        if (_rootFrame?.Content is not LaunchDeckWidget page)
+            return;
+
+        try
+        {
+            // Resuming is not raised on the page's thread.
+            await page.Dispatcher.RunAsync(Windows.UI.Core.CoreDispatcherPriority.Normal, page.Start);
+        }
+        catch
+        {
+            // The widget was closed in the meantime.
+        }
     }
 }

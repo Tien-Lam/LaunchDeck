@@ -10,8 +10,14 @@ public static class EditorManager
 {
     private static Thread? _staThread;
     private static System.Windows.Threading.Dispatcher? _dispatcher;
-    private static Window? _editorWindow;
+    private static Editor.EditorWindow? _editorWindow;
     private static readonly object Lock = new();
+    private static readonly ManualResetEvent ClosedEvent = new(true);
+
+    /// <summary>Set while no editor is open.</summary>
+    internal static WaitHandle Closed => ClosedEvent;
+
+    internal static bool HasUnsavedChanges => _editorWindow?.HasUnsavedChanges == true;
 
     private static void EnsureStaThread()
     {
@@ -27,6 +33,8 @@ public static class EditorManager
 #pragma warning disable WPF0001
                 app.ThemeMode = ThemeMode.Dark;
 #pragma warning restore WPF0001
+                // Otherwise WPF closes the editor even if the user cancels.
+                app.SessionEnding += (_, e) => e.Cancel = HasUnsavedChanges;
             }
             _dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
             ready.Set();
@@ -63,11 +71,13 @@ public static class EditorManager
 
             Log.Write("EditorManager: creating new window");
             _editorWindow = new Editor.EditorWindow(configPath, onSaved);
+            ClosedEvent.Reset();
             _editorWindow.Closed += (_, _) =>
             {
                 Log.Write("EditorManager: window closed");
                 lock (Lock)
                     _editorWindow = null;
+                ClosedEvent.Set();
             };
             _editorWindow.Show();
             _ = BringToFrontAsync(_editorWindow);

@@ -24,6 +24,7 @@ public sealed partial class LaunchDeckWidget : Page
     private bool _eventsSubscribed;
     private bool _released;
     private bool _hidden;
+    private bool _minimizedAfterLaunch;
     private ToolTip? _lastToolTip;
     private XboxGameBarWidget? _subscribedWidget;
     private readonly object _ensureCompanionLock = new();
@@ -105,7 +106,10 @@ public sealed partial class LaunchDeckWidget : Page
         }
     }
 
-    private async void OnLoaded(object sender, RoutedEventArgs e)
+    private void OnLoaded(object sender, RoutedEventArgs e) => Start();
+
+    /// <summary>Starts or, after the app was suspended, restarts the work of the widget.</summary>
+    internal async void Start()
     {
         _released = false;
         // Before the first load, which can take a while, so that hiding the widget closes a tooltip.
@@ -119,7 +123,7 @@ public sealed partial class LaunchDeckWidget : Page
         }
         catch (Exception ex)
         {
-            LogWidgetException("OnLoaded", ex);
+            LogWidgetException("Start", ex);
             _state.Fail(ex.Message);
             Render();
         }
@@ -147,6 +151,7 @@ public sealed partial class LaunchDeckWidget : Page
         try
         {
             App.Widget.VisibleChanged += OnWidgetVisibleChanged;
+            App.Widget.GameBarDisplayModeChanged += OnGameBarDisplayModeChanged;
             _subscribedWidget = App.Widget;
         }
         catch (Exception ex)
@@ -195,6 +200,9 @@ public sealed partial class LaunchDeckWidget : Page
         try { widget.VisibleChanged -= OnWidgetVisibleChanged; }
         catch (Exception ex) { LogWidgetException("Unsubscribe VisibleChanged", ex); }
 
+        try { widget.GameBarDisplayModeChanged -= OnGameBarDisplayModeChanged; }
+        catch (Exception ex) { LogWidgetException("Unsubscribe GameBarDisplayModeChanged", ex); }
+
         try { widget.RequestedOpacityChanged -= OnWidgetRequestedOpacityChanged; }
         catch (Exception ex) { LogWidgetException("Unsubscribe RequestedOpacityChanged", ex); }
     }
@@ -233,6 +241,25 @@ public sealed partial class LaunchDeckWidget : Page
 
             // Until the other events are subscribed, the first load is still running or has failed.
             return visible && _eventsSubscribed ? LoadConfigAsync() : Task.CompletedTask;
+        });
+    }
+
+    // Launching minimizes the widget so that Game Bar closes. Show it again the next time Game Bar opens.
+    private async void OnGameBarDisplayModeChanged(XboxGameBarWidget sender, object args)
+    {
+        if (!_minimizedAfterLaunch)
+            return;
+
+        await RunOnWidgetDispatcherAsync("GameBarDisplayModeChanged", async () =>
+        {
+            var mode = sender.GameBarDisplayMode;
+            CompanionClient.RemoteLog($"widget-restore: mode={mode} state={sender.WindowState}");
+            if (!_minimizedAfterLaunch || mode != XboxGameBarDisplayMode.Foreground)
+                return;
+
+            _minimizedAfterLaunch = false;
+            if (sender.WindowState == XboxGameBarWidgetWindowState.Minimized)
+                await sender.RestoreAsync();
         });
     }
 
@@ -777,7 +804,7 @@ public sealed partial class LaunchDeckWidget : Page
         }
     }
 
-    private static async Task TryMinimizeAfterCompanionLaunchAsync(string launchId)
+    private async Task TryMinimizeAfterCompanionLaunchAsync(string launchId)
     {
         var widget = App.Widget;
         if (widget == null)
@@ -788,6 +815,7 @@ public sealed partial class LaunchDeckWidget : Page
             if (!widget.Pinned)
             {
                 CompanionClient.RemoteLog($"widget-launch[{launchId}]: minimizing unpinned widget after companion launch");
+                _minimizedAfterLaunch = true;
                 await widget.MinimizeAsync();
             }
             else
@@ -797,6 +825,7 @@ public sealed partial class LaunchDeckWidget : Page
         }
         catch (Exception ex)
         {
+            _minimizedAfterLaunch = false;
             // Some Game Bar host states reject MinimizeAsync; launching still succeeded.
             CompanionClient.RemoteLog($"widget-launch[{launchId}]: MinimizeAsync failed {ex.GetType().Name}: {ex.Message}");
         }
