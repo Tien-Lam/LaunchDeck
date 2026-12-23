@@ -162,7 +162,7 @@
                                             <MenuItem Header="{localization:Loc MoveEarlier}" InputGestureText="Ctrl+Left" Command="{Binding MoveEarlierCommand}"/>
                                             <MenuItem Header="{localization:Loc MoveLater}" InputGestureText="Ctrl+Right" Command="{Binding MoveLaterCommand}"/>
                                             <MenuItem Header="{localization:Loc MoveToPage}" ToolTip="{localization:Loc MoveToPageToolTip}"
-                                                      ItemsSource="{Binding OtherPages}" IsEnabled="{Binding HasOtherPages}"
+                                                      ItemsSource="{Binding OtherPages}" IsEnabled="{Binding CanMoveToPage}"
                                                       ItemContainerStyle="{StaticResource MoveTarget}"/>
                                             <Separator/>
                                             <MenuItem Header="1 × 1" Command="{Binding ResizeCommand}" CommandParameter="{x:Static editor:TileSize.Small}"/>
@@ -252,7 +252,7 @@
                         <Menu Margin="0,0,0,12" HorizontalAlignment="Left"
                               DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
                             <MenuItem Header="{localization:Loc MoveToPage}" ToolTip="{localization:Loc MoveToPageToolTip}"
-                                      ItemsSource="{Binding OtherPages}" IsEnabled="{Binding HasOtherPages}"
+                                      ItemsSource="{Binding OtherPages}" IsEnabled="{Binding CanMoveToPage}"
                                       ItemContainerStyle="{StaticResource MoveTarget}"/>
                         </Menu>
 

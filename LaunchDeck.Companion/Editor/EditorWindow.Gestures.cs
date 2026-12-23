@@ -296,7 +296,9 @@ public partial class EditorWindow
     private void OnRenameLostFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
         // The box gets the focus back when its Cut, Copy and Paste menu closes.
-        if (e.NewFocus is DependencyObject focused && FindAncestor<ContextMenu>(focused) != null) return;
+        if (e.NewFocus is DependencyObject focused &&
+            FindAncestor<ContextMenu>(focused) is { PlacementTarget: TextBox })
+            return;
         if (e.OriginalSource is TextBox { DataContext: RenamableViewModel renamed })
             ViewModel.CommitRename(renamed);
     }

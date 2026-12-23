@@ -23,7 +23,7 @@ public class EditorViewModel : ObservableObject
     /// <summary>Properties that read the model, and so may change with any edit.</summary>
     private static readonly string[] ModelProperties =
     [
-        nameof(IsDirty), nameof(SelectedPage), nameof(OtherPages), nameof(HasOtherPages), nameof(IsDefaultPage),
+        nameof(IsDirty), nameof(SelectedPage), nameof(OtherPages), nameof(IsDefaultPage),
         nameof(CanSetDefaultPage), nameof(IsPageEmpty), nameof(PreviewWidth), nameof(PreviewHeight), nameof(WindowWidth),
         nameof(ColumnsShown), nameof(MaxColumns), nameof(CellSize), nameof(Gap), nameof(ShowLabels), nameof(FocusLaunchedApps)
     ];
@@ -147,7 +147,7 @@ public class EditorViewModel : ObservableObject
     /// <summary>Pages that the selected tile can be moved to. The same list until they change, so that menus keep their items.</summary>
     public IReadOnlyList<PageViewModel> OtherPages { get; private set; } = [];
 
-    public bool HasOtherPages => Pages.Count > 1;
+    public bool CanMoveToPage => HasSelection && OtherPages.Count > 0;
 
     /// <summary>Can only be turned on. Another page has to take over for it to turn off.</summary>
     public bool IsDefaultPage
@@ -582,6 +582,7 @@ public class EditorViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(SelectedTile));
         OnPropertyChanged(nameof(HasSelection));
+        OnPropertyChanged(nameof(CanMoveToPage));
         CommandManager.InvalidateRequerySuggested();
     }
 

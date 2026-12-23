@@ -236,6 +236,25 @@ public sealed class EditorPageTests : IDisposable
     }
 
     [Fact]
+    public void MoveToPage_NeedsATileAndAnotherPage()
+    {
+        var vm = OpenEditor();
+        vm.ConfirmAction = (_, _) => true;
+        Assert.False(vm.CanMoveToPage);
+
+        var notified = new List<string?>();
+        vm.PropertyChanged += (_, e) => notified.Add(e.PropertyName);
+        vm.SelectedTile = vm.Tiles[0];
+        Assert.True(vm.CanMoveToPage);
+        Assert.Contains(nameof(vm.CanMoveToPage), notified);
+
+        vm.DeletePageCommand.Execute(null);
+        vm.DeletePageCommand.Execute(null);
+        vm.AddUrlCommand.Execute(null);
+        Assert.False(vm.CanMoveToPage);
+    }
+
+    [Fact]
     public void EachItem_StaysOnExactlyOnePage()
     {
         var vm = OpenEditor();
