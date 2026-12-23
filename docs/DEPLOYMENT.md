@@ -121,7 +121,9 @@ Alternatively, open **Actions > Build MSIX**, select **Run workflow**, and
 download the artifact from the completed run. On the target Windows machine,
 extract the artifact and run `Install.ps1` as Administrator. The installer adds
 the included development certificate to `LocalMachine\TrustedPeople` before
-installing the MSIX.
+installing the MSIX. When it updates an existing installation, it closes
+LaunchDeck first, so save any changes in the editor. If Game Bar then shows an
+error in the widget, select **Restart** in it.
 
 This remote path builds the package, but it does not replace Windows for
 runtime validation. Installing the package, opening the widget in Xbox Game
