@@ -126,7 +126,7 @@ Three item types: `exe` (local executables), `url` (web URLs), `store` (UWP/Stor
 
 **Editing.** `PageLayout.GetInsertionIndex` turns a drop point into a list index. `LayoutEditor.PlanMove` and `PlanResize` check an edit and return a `LayoutChange` with the before and after state, or a `LayoutEditError`, without touching the config. `LayoutEditor.Apply` performs the change, and applying `change.Reverse()` undoes it. Reflowing is calling `Arrange` again. Because a small tile can fill an earlier hole, a dropped tile may land before the drop point.
 
-**Widget state.** `WidgetState` combines the loaded config, the current page, the widget width and the focused tile into what the widget shows, and `TileMetrics` sizes the icon and label inside a tile. `FocusNavigator` decides where arrow keys and a controller move focus. All three are free of UI types. See [UI](UI.md#state-and-rendering).
+**Widget state.** `WidgetState` combines the loaded config, the current page, the widget width and the focused tile into what the widget shows, and `TileMetrics` sizes the icon and label inside a tile. `FocusNavigator` decides where arrow keys and a controller move focus. `WidgetDiagnostics` describes the result for the log. All four are free of UI types. See [UI](UI.md#state-and-rendering).
 
 **Time budget.** Arranging 1,000 tiles must take less than 16 ms, one 60 Hz frame. The tests enforce this.
 

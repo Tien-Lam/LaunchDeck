@@ -128,6 +128,49 @@ public class WidgetStateTests
         Assert.Same(config, state.Config);
     }
 
+    // Prevents: tiles cut off or overlapping the edge at a real widget width, with the smallest to largest settings.
+    [Theory]
+    [InlineData(300, 80, 3, 2)]
+    [InlineData(400, 80, 4, 1)]
+    [InlineData(600, 80, 6, 0)]
+    [InlineData(300, 120, 2, 2)]
+    [InlineData(300, 48, 5, 1)]
+    public void Resize_MixedSpans_FitEveryWidth(double width, int cellSize, int columns, int narrowed)
+    {
+        var config = Config(Tile("a", 2, 2), Tile("b", 4), Tile("c"), Tile("d", 6, 1), Tile("e", 1, 3));
+        config.Layout = new LayoutConfig { MaxColumns = 8, CellSize = cellSize };
+
+        var state = Load(config, width: 1000);
+        state.Resize(width);
+
+        Assert.Equal(columns, state.Layout!.Grid.Columns);
+        Assert.All(state.Layout.Placements, p => Assert.True(p.X >= 0 && p.X + p.Width <= width));
+        Assert.Contains($"narrowed={narrowed}", WidgetDiagnostics.Describe(state));
+    }
+
+    // Prevents: an icon for the previous tiles being drawn after a reload, page switch or failure replaced them, or
+    // icon loading being abandoned by a resize, which keeps the tiles.
+    [Fact]
+    public void View_ChangesExactlyWhenTilesAreReplaced()
+    {
+        var config = Pages("home", ("home", new[] { "a" }), ("games", new[] { "b" }));
+        var state = Load(config);
+        var views = new List<int> { state.View };
+
+        state.Resize(300);
+        state.SetFocusedItem("a");
+        state.BeginLoad();
+        Assert.Equal(views[0], state.View);
+
+        Reload(state, config);
+        views.Add(state.View);
+        state.SelectPage("games");
+        views.Add(state.View);
+        state.Fail("error");
+        views.Add(state.View);
+        Assert.Equal(views.Count, views.Distinct().Count());
+    }
+
     // Prevents: focus going to a tile that a reload removed, or moving when its tile is still there.
     [Fact]
     public void Reload_KeepsFocusOnlyWhileTheTileExists()

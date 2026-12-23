@@ -14,5 +14,7 @@
   <data name="EmptyNoAppsMessage" xml:space="preserve"><value>Нажмите кнопку с шестеренкой, чтобы добавить приложения</value></data>
   <data name="EmptyNoAppsTitle" xml:space="preserve"><value>Приложения не настроены</value></data>
   <data name="EmptyPageTitle" xml:space="preserve"><value>На этой странице нет приложений</value></data>
+  <data name="ErrorCompanionNoResponse" xml:space="preserve"><value>Сопутствующее приложение не ответило</value></data>
+  <data name="ErrorCompanionNotConnected" xml:space="preserve"><value>Сопутствующее приложение не подключено</value></data>
   <data name="LoadingText" xml:space="preserve"><value>Загрузка...</value></data>
 </root>

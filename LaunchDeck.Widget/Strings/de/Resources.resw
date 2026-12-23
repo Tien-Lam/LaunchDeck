@@ -14,5 +14,7 @@
   <data name="EmptyNoAppsMessage" xml:space="preserve"><value>Klicke auf das Zahnrad, um Apps hinzuzufügen</value></data>
   <data name="EmptyNoAppsTitle" xml:space="preserve"><value>Keine Apps konfiguriert</value></data>
   <data name="EmptyPageTitle" xml:space="preserve"><value>Keine Apps auf dieser Seite</value></data>
+  <data name="ErrorCompanionNoResponse" xml:space="preserve"><value>Die Begleit-App hat nicht geantwortet</value></data>
+  <data name="ErrorCompanionNotConnected" xml:space="preserve"><value>Die Begleit-App ist nicht verbunden</value></data>
   <data name="LoadingText" xml:space="preserve"><value>Wird geladen...</value></data>
 </root>

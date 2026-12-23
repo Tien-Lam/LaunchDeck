@@ -14,5 +14,7 @@
   <data name="EmptyNoAppsMessage" xml:space="preserve"><value>Clique no botão de engrenagem para adicionar aplicativos</value></data>
   <data name="EmptyNoAppsTitle" xml:space="preserve"><value>Nenhum aplicativo configurado</value></data>
   <data name="EmptyPageTitle" xml:space="preserve"><value>Nenhum aplicativo nesta página</value></data>
+  <data name="ErrorCompanionNoResponse" xml:space="preserve"><value>O aplicativo complementar não respondeu</value></data>
+  <data name="ErrorCompanionNotConnected" xml:space="preserve"><value>O aplicativo complementar não está conectado</value></data>
   <data name="LoadingText" xml:space="preserve"><value>Carregando...</value></data>
 </root>

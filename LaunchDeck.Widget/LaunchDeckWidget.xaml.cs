@@ -288,6 +288,7 @@ public sealed partial class LaunchDeckWidget : Page
             return;
 
         Render();
+        LogLayout("load");
         var view = _state.View;
         if (requestInitialFocus || previousFocus != null)
             await RequestFocusAsync(FocusNavigator.Restore(_state, previousFocus), view);
@@ -331,7 +332,7 @@ public sealed partial class LaunchDeckWidget : Page
                     Localization.Format("EmptyInvalidConfigMessage", _state.Error ?? ""));
                 break;
             case WidgetStatus.LoadError:
-                SetEmptyText(Localization.Get("EmptyLoadErrorTitle"), _state.Error ?? "Companion not connected");
+                SetEmptyText(Localization.Get("EmptyLoadErrorTitle"), _state.Error ?? "");
                 break;
         }
     }
@@ -381,6 +382,7 @@ public sealed partial class LaunchDeckWidget : Page
 
         // Focus stays on the tab; Up goes to the page's remembered tile.
         RenderPage();
+        LogLayout("page");
         TileScroller.ChangeView(null, 0, null, true);
         try
         {
@@ -448,8 +450,13 @@ public sealed partial class LaunchDeckWidget : Page
     private void OnRootSizeChanged(object sender, SizeChangedEventArgs e)
     {
         // Moves the existing tiles, so icons and focus stay as they are.
-        if (_state.Resize(e.NewSize.Width))
-            PositionTiles();
+        var columns = _state.Layout?.Grid.Columns;
+        if (!_state.Resize(e.NewSize.Width))
+            return;
+
+        PositionTiles();
+        if (_state.Layout!.Grid.Columns != columns)
+            LogLayout("resize");
     }
 
     private async Task RequestFocusAsync(FocusTarget target, int view)
@@ -793,6 +800,9 @@ public sealed partial class LaunchDeckWidget : Page
         }
     }
 
+    private void LogLayout(string reason) =>
+        CompanionClient.RemoteLog($"widget-layout: {reason} {WidgetDiagnostics.Describe(_state)}");
+
     private static void LogWidgetException(string source, Exception ex)
     {
         CompanionClient.RemoteLog($"widget-lifecycle: {source} failed {ex.GetType().Name}: {ex.Message}");
@@ -819,7 +829,7 @@ public sealed partial class LaunchDeckWidget : Page
             await EnsureCompanionAsync();
             if (!await CompanionClient.OpenEditorAsync())
             {
-                _state.Fail("Companion not connected");
+                _state.Fail(Localization.Get("ErrorCompanionNotConnected"));
                 Render();
             }
         }
