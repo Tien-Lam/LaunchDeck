@@ -174,14 +174,18 @@ public sealed class EditorViewModelTests : IDisposable
     [Fact]
     public async Task ItemsThatShareAnExe_AllGetItsIcon()
     {
-        // A new path each time, so the icon is never already cached.
-        var exe = Path.Combine(_dir, $"{Guid.NewGuid():N}.exe");
-        File.Copy(@"C:\Windows\notepad.exe", exe);
-        var request = new IconRequest(LaunchItemType.Exe, exe, null);
+        // Several rounds, because lookups that collide only do so some of the time.
+        for (var round = 0; round < 10; round++)
+        {
+            // A new path each round, so the icon is never already cached.
+            var exe = Path.Combine(_dir, $"{Guid.NewGuid():N}.exe");
+            File.Copy(@"C:\Windows\notepad.exe", exe);
+            var request = new IconRequest(LaunchItemType.Exe, exe, null);
 
-        var icons = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => IconSource.LoadAsync(request, default)));
+            var icons = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => IconSource.LoadAsync(request, default)));
 
-        Assert.All(icons, Assert.NotNull);
+            Assert.All(icons, Assert.NotNull);
+        }
     }
 
     [Fact]

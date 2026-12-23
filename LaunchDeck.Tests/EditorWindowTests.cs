@@ -67,8 +67,11 @@ public sealed class EditorWindowTests : IDisposable
         vm.SelectedTile = vm.Tiles[0];
         Pump();
         var args = FindAll<TextBox>(window).Single(b => b.GetBindingExpression(TextBox.TextProperty)?.ResolvedSourcePropertyName == "Args");
-        args.Text = "secret";
-        args.Text = "";
+        // Unlike setting Text, this records undo history as typing does.
+        args.SelectedText = "secret";
+        args.SelectAll();
+        args.SelectedText = "";
+        Assert.True(args.CanUndo);
 
         vm.SelectedTile = vm.Tiles[1];
         Pump();
