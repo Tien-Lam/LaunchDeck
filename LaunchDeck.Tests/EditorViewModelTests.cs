@@ -74,7 +74,7 @@ public sealed class EditorViewModelTests : IDisposable
 
         vm.SelectedPage = null!;
 
-        Assert.Equal("games", vm.SelectedPage.Id);
+        Assert.Equal("games", vm.SelectedPage!.Id);
     }
 
     [Fact]
@@ -169,6 +169,19 @@ public sealed class EditorViewModelTests : IDisposable
             vm.SelectedPage = vm.Pages[1];
 
         Assert.True(SpinWait.SpinUntil(() => _icons.Requested.Contains("local.exe"), TimeSpan.FromSeconds(10)));
+    }
+
+    [Fact]
+    public async Task ItemsThatShareAnExe_AllGetItsIcon()
+    {
+        // A new path each time, so the icon is never already cached.
+        var exe = Path.Combine(_dir, $"{Guid.NewGuid():N}.exe");
+        File.Copy(@"C:\Windows\notepad.exe", exe);
+        var request = new IconRequest(LaunchItemType.Exe, exe, null);
+
+        var icons = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => IconSource.LoadAsync(request, default)));
+
+        Assert.All(icons, Assert.NotNull);
     }
 
     [Fact]

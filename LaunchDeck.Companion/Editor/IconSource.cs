@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -19,11 +20,25 @@ internal static class IconSource
 
     private static readonly TimeSpan FaviconTimeout = TimeSpan.FromSeconds(10);
 
+    // One lookup at a time per path. Two items can share an EXE or URL, and their lookups would
+    // otherwise write the same cache file at once.
+    private static readonly ConcurrentDictionary<string, SemaphoreSlim> PathLocks = new();
+
     /// <summary>Returns a frozen image, or null to show the fallback badge.</summary>
     public static Task<ImageSource?> LoadAsync(IconRequest request, CancellationToken cancellation) =>
         Task.Run(async () =>
         {
-            var data = await ReadAsync(request, cancellation);
+            byte[]? data;
+            var pathLock = PathLocks.GetOrAdd(request.Path, _ => new SemaphoreSlim(1));
+            await pathLock.WaitAsync(cancellation);
+            try
+            {
+                data = await ReadAsync(request, cancellation);
+            }
+            finally
+            {
+                pathLock.Release();
+            }
             cancellation.ThrowIfCancellationRequested();
             return data == null ? null : Decode(data);
         }, cancellation);

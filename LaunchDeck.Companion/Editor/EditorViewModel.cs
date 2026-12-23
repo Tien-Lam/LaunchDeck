@@ -52,6 +52,9 @@ public class EditorViewModel : ObservableObject
     public Func<string, string, bool>? ConfirmAction { get; set; }
     public Action<string, string>? ShowErrorAction { get; set; }
 
+    /// <summary>Raised when the selected tile was added or moved and may be out of view.</summary>
+    internal event Action? SelectionMoved;
+
     public ICommand SaveCommand { get; }
     public ICommand AddExeCommand { get; }
     public ICommand AddUrlCommand { get; }
@@ -68,9 +71,9 @@ public class EditorViewModel : ObservableObject
 
     public bool IsDirty => _model.IsDirty;
 
-    public PageViewModel SelectedPage
+    public PageViewModel? SelectedPage
     {
-        get => Pages.First(p => p.Id == _model.CurrentPage.Id);
+        get => Pages.FirstOrDefault(p => p.Id == _model.CurrentPage.Id);
         set
         {
             // The list box reports null while its items change. There is always a current page.
@@ -154,6 +157,7 @@ public class EditorViewModel : ObservableObject
     {
         _model.Add(type, Strings.Get(nameKey), path);
         Refresh();
+        SelectionMoved?.Invoke();
     }
 
     private void DeleteSelected()
@@ -167,8 +171,9 @@ public class EditorViewModel : ObservableObject
 
     private void MoveSelected(int direction)
     {
-        if (_model.SelectedItemId != null && _model.Move(_model.SelectedItemId, direction))
-            Refresh();
+        if (_model.SelectedItemId == null || !_model.Move(_model.SelectedItemId, direction)) return;
+        Refresh();
+        SelectionMoved?.Invoke();
     }
 
     private void EditItem(string itemId, Action<LaunchItemConfig> change)
@@ -183,6 +188,10 @@ public class EditorViewModel : ObservableObject
         _refreshing = true;
         try
         {
+            // A list box loses track of its selection if the selected item is removed while the
+            // binding already points at another one, so move the selection first.
+            OnPropertyChanged(nameof(SelectedTile));
+
             Sync(Pages, _model.Pages, p => p.Id, p => p.Id, (p, _) => new PageViewModel(p.Id), (vm, p, _) => vm.Update(p));
 
             _layout = _model.Arrange(DefaultPreviewWidth);

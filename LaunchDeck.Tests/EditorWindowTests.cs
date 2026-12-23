@@ -37,6 +37,58 @@ public sealed class EditorWindowTests : IDisposable
         Assert.Contains(FindAll<TextBox>(window), box => box.IsVisible && box.Text == "B");
     });
 
+    [Theory]
+    [InlineData("a", "b")]
+    [InlineData("b", "a")]
+    public void Delete_OutlinesTheTileThatIsSelectedNext(string deleted, string next) => WithWindow((window, vm) =>
+    {
+        vm.SelectedTile = vm.Tiles.First(t => t.Id == deleted);
+        Pump();
+
+        vm.DeleteCommand.Execute(null);
+        Pump();
+
+        Assert.Equal(next, vm.SelectedTile!.Id);
+        Assert.True(Container(window, "TileList", vm.SelectedTile).IsSelected);
+    });
+
+    [Fact]
+    public void DeselectingThePage_HighlightsItAgain() => WithWindow((window, vm) =>
+    {
+        Container(window, "PageList", vm.Pages[0]).IsSelected = false;
+        Pump();
+
+        Assert.True(Container(window, "PageList", vm.Pages[0]).IsSelected);
+    });
+
+    [Fact]
+    public void Undo_InAField_CannotBringBackAnotherTilesText() => WithWindow((window, vm) =>
+    {
+        vm.SelectedTile = vm.Tiles[0];
+        Pump();
+        var args = FindAll<TextBox>(window).Single(b => b.GetBindingExpression(TextBox.TextProperty)?.ResolvedSourcePropertyName == "Args");
+        args.Text = "secret";
+        args.Text = "";
+
+        vm.SelectedTile = vm.Tiles[1];
+        Pump();
+        args.Undo();
+
+        Assert.Equal("", vm.Tiles[1].Args);
+    });
+
+    [Fact]
+    public void AddingToALongPage_ScrollsToTheNewTile() => WithWindow((window, vm) =>
+    {
+        for (var i = 0; i < 60; i++)
+            vm.AddExeCommand.Execute(null);
+        Pump();
+
+        var scroller = (ScrollViewer)window.FindName("PreviewScroller");
+        var top = Container(window, "TileList", vm.SelectedTile!).TranslatePoint(new Point(), scroller).Y;
+        Assert.InRange(top, 0, scroller.ViewportHeight);
+    });
+
     [Fact]
     public void AtTheMinimumSize_NoPaneIsCutOff() => WithWindow((window, _) =>
     {
@@ -92,6 +144,9 @@ public sealed class EditorWindowTests : IDisposable
             }
         });
     }
+
+    private static ListBoxItem Container(Window window, string list, object item) =>
+        (ListBoxItem)((ListBox)window.FindName(list)).ItemContainerGenerator.ContainerFromItem(item);
 
     /// <summary>Lets layout and binding work finish.</summary>
     private static void Pump() => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);

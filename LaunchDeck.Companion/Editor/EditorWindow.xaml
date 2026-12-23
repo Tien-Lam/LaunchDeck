@@ -51,7 +51,8 @@
                         <MenuItem Header="{localization:Loc StoreApp}" Command="{Binding AddStoreCommand}"/>
                     </MenuItem>
                 </Menu>
-                <ListBox ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}"
+                <ListBox x:Name="PageList" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}"
+                         SelectionChanged="OnPageSelectionChanged"
                          Background="Transparent" BorderThickness="0" Padding="0"
                          AutomationProperties.Name="{localization:Loc Pages}"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -117,7 +118,8 @@
                                    Visibility="{Binding HasIssues, Converter={StaticResource BoolToVis}}"/>
 
                         <TextBlock Text="{localization:Loc NameLabel}" Style="{StaticResource FieldLabel}"/>
-                        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"
+                        <TextBox DataContextChanged="OnFieldTileChanged"
+                                 Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"
                                  AutomationProperties.Name="{localization:Loc NameLabel}"/>
 
                         <TextBlock Text="{localization:Loc TypeLabel}" Style="{StaticResource FieldLabel}"/>
@@ -129,13 +131,15 @@
                             <Button Content="{localization:Loc Browse}" DockPanel.Dock="Right" Margin="4,0,0,0"
                                     Click="OnBrowsePathClick"
                                     Visibility="{Binding CanBrowsePath, Converter={StaticResource BoolToVis}}"/>
-                            <TextBox Text="{Binding Path, UpdateSourceTrigger=PropertyChanged}"
+                            <TextBox DataContextChanged="OnFieldTileChanged"
+                                     Text="{Binding Path, UpdateSourceTrigger=PropertyChanged}"
                                      AutomationProperties.Name="{localization:Loc PathLabel}"/>
                         </DockPanel>
 
                         <StackPanel Visibility="{Binding HasArgs, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="{localization:Loc ArgumentsLabel}" Style="{StaticResource FieldLabel}"/>
-                            <TextBox Text="{Binding Args, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"
+                            <TextBox DataContextChanged="OnFieldTileChanged"
+                                     Text="{Binding Args, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"
                                      AutomationProperties.Name="{localization:Loc ArgumentsLabel}"/>
                         </StackPanel>
 
@@ -143,7 +147,8 @@
                         <DockPanel Margin="0,0,0,16">
                             <Button Content="{localization:Loc Browse}" DockPanel.Dock="Right" Margin="4,0,0,0"
                                     Click="OnBrowseIconClick"/>
-                            <TextBox Text="{Binding CustomIcon, UpdateSourceTrigger=PropertyChanged}"
+                            <TextBox DataContextChanged="OnFieldTileChanged"
+                                     Text="{Binding CustomIcon, UpdateSourceTrigger=PropertyChanged}"
                                      AutomationProperties.Name="{localization:Loc CustomIconLabel}"/>
                         </DockPanel>
 
