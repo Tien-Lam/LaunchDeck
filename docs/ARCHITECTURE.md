@@ -112,7 +112,7 @@ Three item types: `exe` (local executables), `url` (web URLs), `store` (UWP/Stor
 
 ## Tile Layout
 
-`GridLayout` and `LayoutEditor` in `LaunchDeck.Shared` decide where tiles go. They use no UI framework types, so the widget (UWP) and the editor (WPF) can render the same result. Neither renderer uses them yet; that is separate widget and editor work.
+`GridLayout` and `LayoutEditor` in `LaunchDeck.Shared` decide where tiles go. They use no UI framework types, so the widget (UWP) and the editor (WPF) can render the same result. The widget renders from `GridLayout`; the editor does not use them yet.
 
 **Columns.** `GridLayout.Measure` uses as many columns as fit in `viewport width - 2 * padding`, from two up to `maxColumns`. The full column count is centered, so tiles do not shift as items are added. A window too narrow for two columns still gets two, and `ContentWidth` then exceeds the window. Settings outside `ConfigLimits` are rejected with the same errors as config validation. With the default settings:
 
@@ -125,6 +125,8 @@ Three item types: `exe` (local executables), `url` (web URLs), `store` (UWP/Stor
 **Placement.** `GridLayout.Arrange` is first-fit: in item order, each tile takes the first free space that holds it, scanning left to right and then down. A small tile can therefore fill a hole before a larger tile that precedes it in the list. Rows grow downward and coordinates are never stored. A tile wider than the visible columns is narrowed on screen and keeps its stored span.
 
 **Editing.** `PageLayout.GetInsertionIndex` turns a drop point into a list index. `LayoutEditor.PlanMove` and `PlanResize` check an edit and return a `LayoutChange` with the before and after state, or a `LayoutEditError`, without touching the config. `LayoutEditor.Apply` performs the change, and applying `change.Reverse()` undoes it. Reflowing is calling `Arrange` again. Because a small tile can fill an earlier hole, a dropped tile may land before the drop point.
+
+**Widget state.** `WidgetState` combines the loaded config, the current page, the widget width and the focused tile into what the widget shows, and `TileMetrics` sizes the icon and label inside a tile. Both are free of UI types. See [UI](UI.md#state-and-rendering).
 
 **Time budget.** Arranging 1,000 tiles must take less than 16 ms, one 60 Hz frame. The tests enforce this.
 

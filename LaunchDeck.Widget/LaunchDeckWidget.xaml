@@ -19,108 +19,161 @@
         <SolidColorBrush x:Key="TileFocusBorder" Color="#60FFFFFF"/>
         <SolidColorBrush x:Key="LaunchSuccessBrush" Color="#4D107C10"/>
         <SolidColorBrush x:Key="LaunchFailureBrush" Color="#4DC42B1C"/>
-    </Page.Resources>
 
-    <Grid Padding="8">
-        <!-- Normal state: grid of items -->
-        <ScrollViewer x:Name="ItemsScrollViewer"
-                      VerticalScrollBarVisibility="Auto"
-                      HorizontalScrollBarVisibility="Disabled"
-                      Visibility="Visible">
-            <GridView x:Name="ItemsGrid"
-                      ItemsSource="{x:Bind Items}"
-                      SelectionMode="Single"
-                      IsItemClickEnabled="True"
-                      ItemClick="OnItemClick"
-                      HorizontalAlignment="Center"
-                      XYFocusKeyboardNavigation="Enabled"
-                      SingleSelectionFollowsFocus="True"
-                      IsTabStop="True"
-                      TabNavigation="Once">
-                <GridView.ItemContainerStyle>
-                    <Style TargetType="GridViewItem">
-                        <Setter Property="IsTabStop" Value="True"/>
-                        <Setter Property="UseSystemFocusVisuals" Value="False"/>
-                        <Setter Property="FocusVisualPrimaryBrush" Value="Transparent"/>
-                        <Setter Property="Margin" Value="0"/>
-                        <Setter Property="Padding" Value="0"/>
-                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                        <Setter Property="VerticalContentAlignment" Value="Stretch"/>
-                    </Style>
-                </GridView.ItemContainerStyle>
-                <GridView.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <ItemsWrapGrid MaximumRowsOrColumns="4" Orientation="Horizontal"
-                                       ItemWidth="88" ItemHeight="88"
-                                       HorizontalAlignment="Center" />
-                    </ItemsPanelTemplate>
-                </GridView.ItemsPanel>
-                <GridView.ItemTemplate>
-                    <DataTemplate x:DataType="models:LaunchItem">
-                        <Grid x:Name="TileRoot" Width="80" Height="80"
-                              CornerRadius="8" Padding="4"
-                              Background="{StaticResource TileBackground}"
-                              PointerEntered="OnTilePointerEntered"
-                              PointerExited="OnTilePointerExited"
-                              PointerPressed="OnTilePointerPressed"
-                              PointerReleased="OnTilePointerReleased"
-                              GotFocus="OnTileGotFocus"
-                              LostFocus="OnTileLostFocus"
-                              RenderTransformOrigin="0.5,0.5">
+        <!-- Icon and label. TileMetrics decides their arrangement for each tile's size. -->
+        <DataTemplate x:Key="TileContentTemplate" x:DataType="models:LaunchItem">
+            <StackPanel Orientation="{x:Bind ContentOrientation, Mode=OneWay}"
+                        Spacing="{x:Bind Metrics.Spacing, Mode=OneWay}"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+                <Image Source="{x:Bind IconSource, Mode=OneWay}"
+                       Width="{x:Bind Metrics.IconSize, Mode=OneWay}"
+                       Height="{x:Bind Metrics.IconSize, Mode=OneWay}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Stretch="Uniform" />
+                <TextBlock Text="{x:Bind Name}"
+                           Visibility="{x:Bind LabelVisibility, Mode=OneWay}"
+                           MaxWidth="{x:Bind Metrics.LabelWidth, Mode=OneWay}"
+                           MaxLines="{x:Bind Metrics.LabelLines, Mode=OneWay}"
+                           TextWrapping="{x:Bind LabelWrapping, Mode=OneWay}"
+                           TextAlignment="{x:Bind LabelAlignment, Mode=OneWay}"
+                           FontSize="{x:Bind Metrics.FontSize, Mode=OneWay}"
+                           LineHeight="{x:Bind Metrics.LineHeight, Mode=OneWay}"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- The states change the opacity of separate layers, so no brush shared between tiles is animated. -->
+        <Style x:Key="TileStyle" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource TileBackground}"/>
+            <Setter Property="UseSystemFocusVisuals" Value="False"/>
+            <Setter Property="ContentTemplate" Value="{StaticResource TileContentTemplate}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="TileRoot" RenderTransformOrigin="0.5,0.5">
                             <Grid.RenderTransform>
-                                <CompositeTransform/>
+                                <CompositeTransform x:Name="TileTransform"/>
                             </Grid.RenderTransform>
 
-                            <!-- Focus/selection indicator -->
-                            <Border x:Name="FocusBorder"
-                                    CornerRadius="8"
-                                    BorderBrush="{StaticResource TileFocusBorder}"
-                                    BorderThickness="2"
-                                    Opacity="0"
-                                    IsHitTestVisible="False"
-                                    Margin="-2"/>
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualStateGroup.Transitions>
+                                        <VisualTransition GeneratedDuration="0:0:0.1"/>
+                                        <VisualTransition From="Normal" To="PointerOver" GeneratedDuration="0:0:0.15"/>
+                                        <VisualTransition From="PointerOver" To="Normal" GeneratedDuration="0:0:0.15"/>
+                                    </VisualStateGroup.Transitions>
+                                    <VisualState x:Name="Normal"/>
+                                    <VisualState x:Name="PointerOver">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="HoverFill" Storyboard.TargetProperty="Opacity" To="1" Duration="0"/>
+                                        </Storyboard>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="PressedFill" Storyboard.TargetProperty="Opacity" To="1" Duration="0"/>
+                                            <DoubleAnimation Storyboard.TargetName="TileTransform" Storyboard.TargetProperty="ScaleX" To="0.95" Duration="0"/>
+                                            <DoubleAnimation Storyboard.TargetName="TileTransform" Storyboard.TargetProperty="ScaleY" To="0.95" Duration="0"/>
+                                        </Storyboard>
+                                    </VisualState>
+                                    <VisualState x:Name="Disabled"/>
+                                </VisualStateGroup>
 
-                            <Border x:Name="FeedbackOverlay"
-                                    CornerRadius="8"
-                                    Opacity="0"
-                                    IsHitTestVisible="False"/>
+                                <!-- Set from code-behind. -->
+                                <VisualStateGroup x:Name="TileFocusStates">
+                                    <VisualState x:Name="TileUnfocused"/>
+                                    <VisualState x:Name="TileFocused">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="FocusFill" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.1"/>
+                                            <DoubleAnimation Storyboard.TargetName="FocusBorder" Storyboard.TargetProperty="Opacity" To="1" Duration="0"/>
+                                        </Storyboard>
+                                    </VisualState>
+                                </VisualStateGroup>
+                                <VisualStateGroup x:Name="LaunchFeedbackStates">
+                                    <VisualState x:Name="NoLaunchFeedback"/>
+                                    <VisualState x:Name="LaunchSucceeded">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="SuccessOverlay" Storyboard.TargetProperty="Opacity" From="1" To="0" Duration="0:0:0.4">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <QuadraticEase EasingMode="EaseIn"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </VisualState>
+                                    <VisualState x:Name="LaunchFailed">
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="FailureOverlay" Storyboard.TargetProperty="Opacity" From="1" To="0" Duration="0:0:0.4">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <QuadraticEase EasingMode="EaseIn"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
 
-                            <StackPanel VerticalAlignment="Center"
-                                        HorizontalAlignment="Center"
-                                        Spacing="4">
-                                <Image Source="{x:Bind IconSource, Mode=OneWay}"
-                                       Width="36" Height="36"
-                                       HorizontalAlignment="Center"
-                                       Stretch="Uniform" />
-                                <TextBlock Text="{x:Bind Name}"
-                                           FontSize="12"
-                                           TextAlignment="Center"
-                                           TextTrimming="CharacterEllipsis"
-                                           MaxLines="1" />
-                            </StackPanel>
+                            <Border CornerRadius="8" Background="{TemplateBinding Background}"/>
+                            <Border x:Name="FocusFill" CornerRadius="8" Opacity="0" Background="{StaticResource TileBackgroundHover}"/>
+                            <Border x:Name="HoverFill" CornerRadius="8" Opacity="0" Background="{StaticResource TileBackgroundHover}"/>
+                            <Border x:Name="PressedFill" CornerRadius="8" Opacity="0" Background="{StaticResource TileBackgroundPressed}"/>
+                            <Border x:Name="FocusBorder" CornerRadius="8" Opacity="0"
+                                    BorderBrush="{StaticResource TileFocusBorder}" BorderThickness="2"/>
+                            <Border x:Name="SuccessOverlay" CornerRadius="8" Opacity="0" Background="{StaticResource LaunchSuccessBrush}"/>
+                            <Border x:Name="FailureOverlay" CornerRadius="8" Opacity="0" Background="{StaticResource LaunchFailureBrush}"/>
+                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
                         </Grid>
-                    </DataTemplate>
-                </GridView.ItemTemplate>
-            </GridView>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
+
+    <Grid x:Name="RootGrid" SizeChanged="OnRootSizeChanged">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Tiles are created in code and positioned from the shared layout, which includes the outer padding. -->
+        <ScrollViewer x:Name="TileScroller"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <Canvas x:Name="TileCanvas"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    XYFocusKeyboardNavigation="Enabled"
+                    TabFocusNavigation="Once"/>
         </ScrollViewer>
 
-        <!-- Edit config button -->
-        <Button x:Name="EditButton"
-                Content="&#xE713;"
-                FontFamily="Segoe MDL2 Assets"
-                FontSize="16"
-                Width="40" Height="40"
-                CornerRadius="20"
-                HorizontalAlignment="Right"
-                VerticalAlignment="Bottom"
-                Margin="0,0,8,8"
-                Click="OnEditClick"
-                ToolTipService.ToolTip="Edit configuration" />
+        <!-- Has its own row, so it never covers a tile. -->
+        <StackPanel Grid.Row="1"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Spacing="8"
+                    Padding="8,4">
+            <ProgressRing x:Name="IconProgress"
+                          Width="20" Height="20"
+                          VerticalAlignment="Center"
+                          IsActive="False" />
+            <Button x:Name="EditButton"
+                    Content="&#xE713;"
+                    FontFamily="Segoe MDL2 Assets"
+                    FontSize="16"
+                    Width="40" Height="40"
+                    CornerRadius="20"
+                    Click="OnEditClick"
+                    ToolTipService.ToolTip="Edit configuration" />
+        </StackPanel>
 
-        <!-- Loading state -->
+        <!-- First load, before there is anything else to show -->
         <TextBlock x:Name="LoadingState"
                    Text="Loading..."
-                   Visibility="Collapsed"
                    VerticalAlignment="Center"
                    HorizontalAlignment="Center"
                    FontSize="14"
