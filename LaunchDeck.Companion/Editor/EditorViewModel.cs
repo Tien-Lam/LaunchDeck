@@ -27,8 +27,11 @@ public class EditorViewModel : ObservableObject
     private bool _refreshing;
     private Gesture? _gesture;
 
-    /// <summary>Names given by the editor, by item ID. Only these may be replaced without asking.</summary>
-    private readonly Dictionary<string, HashSet<string>> _automaticNames = new();
+    /// <summary>
+    /// Names given by the editor. Only these may be replaced without asking. Kept after the name
+    /// changes, because undo can bring it back.
+    /// </summary>
+    private readonly HashSet<(string ItemId, string Name)> _automaticNames = new();
 
     public EditorViewModel(string configPath, Action? onSaved) : this(configPath, onSaved, IconSource.LoadAsync, IconEditDelay)
     {
@@ -167,7 +170,7 @@ public class EditorViewModel : ObservableObject
     private void ChangePath(TileViewModel tile, string path, string? name, string? field = null)
     {
         var rename = name != null && name != tile.Name && HasAutomaticName(tile);
-        if (rename) RememberAutomaticName(tile.Id, name!);
+        if (rename) _automaticNames.Add((tile.Id, name!));
         if (rename || path != tile.Path)
         {
             _model.Update(tile.Id, item =>
@@ -181,15 +184,7 @@ public class EditorViewModel : ObservableObject
     }
 
     private bool HasAutomaticName(TileViewModel tile) =>
-        string.IsNullOrWhiteSpace(tile.Name) ||
-        _automaticNames.TryGetValue(tile.Id, out var names) && names.Contains(tile.Name);
-
-    private void RememberAutomaticName(string itemId, string name)
-    {
-        if (!_automaticNames.TryGetValue(itemId, out var names))
-            _automaticNames[itemId] = names = new HashSet<string>();
-        names.Add(name);
-    }
+        string.IsNullOrWhiteSpace(tile.Name) || _automaticNames.Contains((tile.Id, tile.Name));
 
     private void UseSuggestedName()
     {
@@ -204,11 +199,18 @@ public class EditorViewModel : ObservableObject
             Rename(tile, name);
     }
 
+    /// <summary>Applies a name still being typed on a tile, before something that depends on it.</summary>
+    internal void CommitRename()
+    {
+        if (SelectedTile is { IsRenaming: true } tile)
+            CommitRename(tile);
+    }
+
     private void Rename(TileViewModel tile, string name)
     {
         if (!_model.Rename(tile.Id, name)) return;
-        _automaticNames.Remove(tile.Id);
         Refresh();
+        _automaticNames.Remove((tile.Id, tile.Name));
     }
 
     /// <summary>Makes the next edit in the inspector a separate undo step.</summary>
@@ -292,6 +294,7 @@ public class EditorViewModel : ObservableObject
     /// <summary>Saves the config. Returns false, still dirty, if the user declined or the save failed.</summary>
     public bool TrySave()
     {
+        CommitRename();
         var warnings = _model.Validate();
         if (warnings.Count > 0)
         {
@@ -317,7 +320,7 @@ public class EditorViewModel : ObservableObject
     private void Add(LaunchItemType type, string nameKey, string path)
     {
         var item = _model.Add(type, Strings.Get(nameKey), path);
-        RememberAutomaticName(item.Id, item.Name);
+        _automaticNames.Add((item.Id, item.Name));
         Refresh();
         SelectionMoved?.Invoke();
     }
@@ -353,11 +356,11 @@ public class EditorViewModel : ObservableObject
 
     private void EditItem(string itemId, Action<LaunchItemConfig> change, string field)
     {
-        // The user has chosen a name, even if it matches one that the editor gave earlier.
+        if (!_model.Update(itemId, change, field)) return;
+        Refresh();
+        // The user has chosen this name, even if it matches one that the editor gave earlier.
         if (field == nameof(TileViewModel.Name))
-            _automaticNames.Remove(itemId);
-        if (_model.Update(itemId, change, field))
-            Refresh();
+            _automaticNames.Remove((itemId, _model.Items.First(i => i.Id == itemId).Name));
     }
 
     private void ShowOtherState(bool changed)

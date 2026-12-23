@@ -90,8 +90,7 @@ public partial class EditorWindow : Window
     private void OnWindowClosing(object? sender, CancelEventArgs e)
     {
         // A name still being typed on a tile counts as a change.
-        if (ViewModel.SelectedTile is { IsRenaming: true } tile)
-            ViewModel.CommitRename(tile);
+        ViewModel.CommitRename();
         if (!ViewModel.IsDirty) return;
 
         var result = MessageDialog.Show(

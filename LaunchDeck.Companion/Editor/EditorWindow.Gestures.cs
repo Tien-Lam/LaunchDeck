@@ -197,7 +197,7 @@ public partial class EditorWindow
 
     private void OnWindowPreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Escape && (_dragging || _resizing != null))
+        if (e.Key == Key.Escape && ViewModel.GestureTile != null)
         {
             _resizing = null;
             EndDrag(commit: false);
@@ -205,9 +205,6 @@ public partial class EditorWindow
             e.Handled = true;
             return;
         }
-
-        // A name being typed on a tile isn't in the model yet, so its own undo applies.
-        if (ViewModel.SelectedTile?.IsRenaming == true) return;
 
         var command = (Keyboard.Modifiers, e.Key) switch
         {
@@ -217,12 +214,17 @@ public partial class EditorWindow
             _ => null
         };
         if (command == null) return;
+        // A name being typed on a tile isn't in the model yet, so its own undo applies.
+        if (ViewModel.SelectedTile?.IsRenaming == true && command != ViewModel.SaveCommand) return;
 
         var tilesHadFocus = TileList.IsKeyboardFocusWithin;
         if (command.CanExecute(null))
             command.Execute(null);
         if (tilesHadFocus)
             FocusSelectedTile();
+        // Changing the text from outside puts the cursor at its start.
+        else if (command != ViewModel.SaveCommand && Keyboard.FocusedElement is TextBox field)
+            field.CaretIndex = field.Text.Length;
         e.Handled = true;
     }
 

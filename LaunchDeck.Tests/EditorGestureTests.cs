@@ -39,16 +39,20 @@ public sealed class EditorGestureTests : IDisposable
     public void Drag_IsMeasuredAgainstTheOriginalPlaces()
     {
         var vm = Open();
-        var tile = Tile(vm, "a");
-        var target = Tile(vm, "c");
-        var (x, y) = (target.X + target.Width - 5, target.Y + 5);
+        var tile = vm.SelectedTile = Tile(vm, "a");
+        vm.ResizeCommand.Execute(TileSize.Large);
 
-        vm.DragTo(tile, x, y);
-        var first = Places(vm);
-        // C has now moved from under the pointer. That must not change the result.
-        vm.DragTo(tile, x + 1, y);
-
-        Assert.Equal(first, Places(vm));
+        for (var y = 5; y < vm.PreviewHeight; y += 20)
+        {
+            for (var x = 5; x < vm.PreviewWidth; x += 20)
+            {
+                vm.DragTo(tile, x, y);
+                var first = Places(vm);
+                // The tiles have moved, some from under the pointer. That must not change the result.
+                vm.DragTo(tile, x + 1, y);
+                Assert.Equal(first, Places(vm));
+            }
+        }
     }
 
     [Fact]
@@ -274,6 +278,20 @@ public sealed class EditorGestureTests : IDisposable
         tile.Path = "https://f.com";
 
         Assert.Equal(("e.com", "f.com"), (tile.Name, tile.SuggestedName));
+    }
+
+    [Fact]
+    public void UndoingATypedName_LetsTheEditorChooseItAgain()
+    {
+        var vm = Open();
+        vm.AddUrlCommand.Execute(null);
+        var tile = vm.SelectedTile!;
+        tile.Name = "Mine";
+        vm.UndoCommand.Execute(null);
+
+        tile.Path = "https://e.com";
+
+        Assert.Equal("e.com", tile.Name);
     }
 
     [Fact]

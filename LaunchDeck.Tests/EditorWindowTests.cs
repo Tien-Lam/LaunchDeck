@@ -100,6 +100,20 @@ public sealed class EditorWindowTests : IDisposable
     });
 
     [Fact]
+    public void Save_IncludesTheNameBeingTypedOnATile() => WithWindow((window, vm) =>
+    {
+        vm.SelectedTile = vm.Tiles[1];
+        vm.RenameCommand.Execute(null);
+        vm.SelectedTile.RenameText = "Typed";
+
+        vm.SaveCommand.Execute(null);
+
+        Assert.False(vm.IsDirty);
+        Assert.False(vm.SelectedTile.IsRenaming);
+        Assert.Contains("\"Typed\"", File.ReadAllText(Path.Combine(_dir, "config.json")));
+    });
+
+    [Fact]
     public void UndoDuringAResize_EndsIt() => WithWindow((window, vm) =>
     {
         var tile = vm.SelectedTile = vm.Tiles[1];

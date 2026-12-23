@@ -193,10 +193,13 @@
                         <Border x:Name="Outline" CornerRadius="10" Margin="-2" BorderThickness="2"
                                 BorderBrush="{StaticResource TileSelection}" Visibility="Collapsed"
                                 IsHitTestVisible="False"/>
-                        <TextBox x:Name="RenameBox" VerticalAlignment="Bottom" Margin="2" MinWidth="0" Padding="4,2"
-                                 FontSize="12" Text="{Binding RenameText, UpdateSourceTrigger=PropertyChanged}"
-                                 AutomationProperties.Name="{localization:Loc Rename}"
-                                 Visibility="{Binding IsRenaming, Converter={StaticResource BoolToVis}}"/>
+                        <!-- The box itself is translucent, so the border hides the label behind it. -->
+                        <Border VerticalAlignment="Bottom" Margin="2" CornerRadius="4" Background="{StaticResource PageBackground}"
+                                Visibility="{Binding IsRenaming, Converter={StaticResource BoolToVis}}">
+                            <TextBox x:Name="RenameBox" MinWidth="0" Padding="4,2" FontSize="12"
+                                     Text="{Binding RenameText, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="{localization:Loc Rename}"/>
+                        </Border>
                         <Thumb x:Name="ResizeHandle" Width="16" Height="16" Margin="0,0,-6,-6"
                                HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="SizeNWSE"
                                ToolTip="{localization:Loc ResizeHandle}" Visibility="Collapsed">
