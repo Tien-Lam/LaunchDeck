@@ -79,6 +79,8 @@ public static class EditorManager
         try
         {
             var hWnd = new WindowInteropHelper(window).Handle;
+            // Game Bar can take the focus back while it closes. Launched apps wait as long.
+            await Task.Delay(350);
             // Not on the window's own thread, which must keep responding while this waits.
             var focus = await Task.Run(() => NativeMethods.FocusOwnWindowAsync(hWnd));
             Log.Write($"EditorManager: focus complete success={focus.Success} reason={focus.Reason} attempts={focus.Attempts} elapsedMs={focus.ElapsedMs} foreground={focus.ForegroundWindow}");
