@@ -136,7 +136,7 @@
                         <TextBlock Text="{localization:Loc WindowWidth}" Margin="8,0" VerticalAlignment="Center" FontSize="12"
                                    TextTrimming="CharacterEllipsis" Foreground="{StaticResource TextSecondary}"/>
                     </DockPanel>
-                    <ScrollViewer x:Name="PreviewScroller"
+                    <ScrollViewer x:Name="PreviewScroller" AutomationProperties.Name="{localization:Loc Preview}"
                                   VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
                                   PanningMode="Both"
                                   PreviewMouseLeftButtonDown="OnPreviewBackgroundClick">
@@ -190,7 +190,7 @@
             <GridSplitter Grid.Column="3" Style="{StaticResource PaneSplitter}" AutomationProperties.Name="{localization:Loc SettingsWidth}"/>
 
             <!-- Inspector -->
-            <ScrollViewer Grid.Column="4" GotKeyboardFocus="OnInspectorFocused" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+            <ScrollViewer Grid.Column="4" AutomationProperties.Name="{localization:Loc Settings}" GotKeyboardFocus="OnInspectorFocused" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                           PanningMode="VerticalOnly">
                 <Grid Margin="0,0,12,0">
                     <!-- Selected item -->

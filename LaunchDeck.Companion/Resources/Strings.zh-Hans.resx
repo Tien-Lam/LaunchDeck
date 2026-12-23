@@ -103,4 +103,5 @@
   <data name="AppsUnavailable" xml:space="preserve"><value>无法列出已安装的应用。</value></data>
   <data name="PageListWidth" xml:space="preserve"><value>页面列表宽度</value></data>
   <data name="SettingsWidth" xml:space="preserve"><value>设置窗格宽度</value></data>
+  <data name="Settings" xml:space="preserve"><value>设置</value></data>
 </root>

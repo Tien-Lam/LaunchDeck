@@ -103,4 +103,5 @@
   <data name="AppsUnavailable" xml:space="preserve"><value>Die installierten Apps konnten nicht aufgelistet werden.</value></data>
   <data name="PageListWidth" xml:space="preserve"><value>Breite der Seitenliste</value></data>
   <data name="SettingsWidth" xml:space="preserve"><value>Breite des Einstellungsbereichs</value></data>
+  <data name="Settings" xml:space="preserve"><value>Einstellungen</value></data>
 </root>

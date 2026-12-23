@@ -103,4 +103,5 @@
   <data name="AppsUnavailable" xml:space="preserve"><value>No se pudieron mostrar las aplicaciones instaladas.</value></data>
   <data name="PageListWidth" xml:space="preserve"><value>Ancho de la lista de páginas</value></data>
   <data name="SettingsWidth" xml:space="preserve"><value>Ancho del panel de configuración</value></data>
+  <data name="Settings" xml:space="preserve"><value>Configuración</value></data>
 </root>

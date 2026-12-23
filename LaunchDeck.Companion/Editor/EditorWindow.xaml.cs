@@ -25,6 +25,7 @@ public partial class EditorWindow : Window
             MessageDialog.Show(this, message, title, MessageBoxButton.OK);
         // Waits for layout, so the tile is already in its new place.
         vm.SelectionMoved += () => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, ScrollToSelectedTile);
+        vm.ItemAdded += FocusSelectedTile;
         vm.PageDeleted += FocusSelectedPage;
         DataContext = vm;
         _autoScroll.Tick += OnAutoScroll;

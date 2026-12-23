@@ -318,7 +318,7 @@ Only icons on the current page are loaded, at most four local icons and four fav
 
 - Every control has a name for screen readers. A tile's includes its type and size, and a page's its item count and whether it opens first.
 - Tab goes through the header, the pages, the preview and the inspector, in that order. Arrow keys move within the page list and the tiles.
-- The focus follows a tile or page that moves. When a button turns itself off, such as "Move up" at the top, the focus goes to the selected tile or page.
+- The focus follows a tile or page that moves, and goes to an item that was just added. When a button turns itself off, such as "Move up" at the top, the focus goes to the selected tile or page.
 - An item's problems and the column count are live regions, so changes to them are announced.
 - In the dialogs, Enter chooses the highlighted button and Escape the one that changes nothing. In a long list of problems, the arrow and page keys scroll, and the question stays in view.
 
