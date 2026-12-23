@@ -58,54 +58,68 @@ The page layout follows this hierarchy:
 
 ```
 Page (Background=#202020, RequestedTheme=Dark)
-  Page.Resources (brush definitions)
-  Grid (Padding=8)
-    ScrollViewer "ItemsScrollViewer"  -- vertical scrolling for overflow
-      GridView "ItemsGrid"           -- centered tile grid, XYFocusKeyboardNavigation
-        ItemsWrapGrid                -- 4-column horizontal wrap, centered
-        DataTemplate                 -- per-tile template (LaunchItem)
-    Button "EditButton"              -- circular gear button, bottom-right
-    TextBlock "LoadingState"         -- "Loading...", centered, Visibility=Collapsed
-    StackPanel "EmptyState"          -- centered message, Visibility=Collapsed
+  Page.Resources (brushes, TileContentTemplate, TileStyle)
+  Grid "RootGrid"                    -- reports width changes
+    Row 0 (*)
+      ScrollViewer "TileScroller"    -- vertical scrolling only
+        Canvas "TileCanvas"          -- one Button per item, positioned from the shared layout
+      TextBlock "LoadingState"       -- "Loading...", only before the first load finishes
+      StackPanel "EmptyState"        -- centered message, Visibility=Collapsed
+    Row 1 (Auto)
+      ProgressRing "IconProgress"    -- active while icons load
+      Button "EditButton"            -- circular gear button, right-aligned
 ```
 
-### GridView (ItemsGrid)
+The bottom row is separate, so the edit button and progress ring never cover a tile.
 
-- Bound to `Items` via `{x:Bind Items}` (an `ObservableCollection<LaunchItem>` on the page).
-- `SelectionMode="Single"` with `SingleSelectionFollowsFocus="True"` -- the focused tile is also the selected tile, providing a clear visual indicator for keyboard/controller navigation.
-- `IsItemClickEnabled="True"` with handler `OnItemClick`.
-- `XYFocusKeyboardNavigation="Enabled"` for reliable arrow key and D-pad navigation.
-- `TabNavigation="Once"` -- Tab enters the grid, arrow keys navigate within it.
+### State and rendering
 
-### ItemsWrapGrid (GridView.ItemsPanel)
+`WidgetState` in `LaunchDeck.Shared` holds everything the page shows except icons: the status and error, the current page, the tile positions and the tile that has (or should get) focus. It has no UI types, so it is unit tested. The code-behind reports events to it and draws the result:
 
-- `MaximumRowsOrColumns="4"` -- enforces a 4-column grid.
-- `Orientation="Horizontal"` -- items flow left-to-right, wrapping to new rows.
-- `ItemWidth="88"` / `ItemHeight="88"` -- each cell occupies 88x88 device-independent pixels.
+| Event | State call | Drawing |
+|-------|------------|---------|
+| Config loaded or failed | `CompleteLoad` | `Render` replaces all tiles, then icons load |
+| Widget resized | `Resize` | `PositionTiles` moves the existing tiles; config and icons are not reloaded |
+| Tile focused | `SetFocusedItem` | none |
+
+Each load has a generation number from `BeginLoad`. A result or icon from an older generation is dropped.
+
+### Tile positions
+
+Tiles use the `X`, `Y`, `Width` and `Height` of each `TilePlacement` from `GridLayout` (see [Tile Layout](ARCHITECTURE.md#tile-layout)). These already include the outer padding and centering, so the page adds none of its own. The canvas is `ContentHeight` tall, which drives scrolling.
 
 ---
 
 ## Tile Template
 
-Each tile is defined inside `GridView.ItemTemplate` as a `DataTemplate` with `x:DataType="models:LaunchItem"`.
+Each tile is a `Button` with `TileStyle`, so mouse, touch, keyboard, controller and screen readers all activate it through `Click`. Its content is a `LaunchItem` shown by `TileContentTemplate`.
 
 ```
-Grid "TileRoot" (80x80, CornerRadius=8, Padding=4, Background=TileBackground)
-  RenderTransform: CompositeTransform (RenderTransformOrigin=0.5,0.5)
-  Border "FocusBorder" (CornerRadius=8, TileFocusBorder, Opacity=0, keyboard/controller focus indicator)
-  Border "FeedbackOverlay" (CornerRadius=8, Opacity=0, overlay for launch feedback)
-  StackPanel (centered, Spacing=4)
-    Image (36x36, Stretch=Uniform, Source bound to IconSource)
-    TextBlock (FontSize=12, centered, CharacterEllipsis, MaxLines=1)
+Grid "TileRoot" (CompositeTransform for the press scale)
+  Border                    -- TileBackground, CornerRadius=8
+  Border "FocusFill"        -- hover color, shown while focused
+  Border "HoverFill"        -- hover color
+  Border "PressedFill"      -- pressed color
+  Border "FocusBorder"      -- 2px TileFocusBorder
+  Border "SuccessOverlay"   -- launch feedback
+  Border "FailureOverlay"   -- launch feedback
+  ContentPresenter
+    StackPanel (Image, TextBlock)
 ```
 
-Key properties:
-- **Tile size**: 80x80 within an 88x88 cell, giving 4px implicit margin per side.
-- **Corner radius**: 8px rounded corners.
-- **CompositeTransform**: Enables scale animations on press (RenderTransformOrigin centered at 0.5,0.5).
-- **FeedbackOverlay**: A `Border` layered behind content, used for success/failure color feedback animations.
-- **Icon**: 36x36, uniform stretch, bound to `LaunchItem.IconSource` with `Mode=OneWay` to pick up async icon loads.
-- **Label**: `FontSize="12"`, single line, `TextTrimming="CharacterEllipsis"` for overflow, `TextAlignment="Center"`.
+`TileMetrics.Measure` in `LaunchDeck.Shared` arranges the icon and label for the tile's size on screen. With the default 80px cells:
+
+| Tile | Arrangement | Icon | Label |
+|------|-------------|------|-------|
+| 1x1, 1x2 | Label below icon | 36px | 12px, 1 line |
+| 2x1 | Label beside icon | 36px | 12px, up to 2 lines |
+| 2x2 | Label below icon | 75px | 14px, up to 2 lines |
+
+- The label goes beside the icon when the tile is at least twice as wide as it is tall.
+- The icon is 45% of the shorter side, or less if a small cell would otherwise cut off the label.
+- Tiles whose shorter side is 140px or more use the larger label.
+- Labels that don't fit end in an ellipsis.
+- When `layout.showLabels` is false, the icon is 60% of the shorter side and centered. The name is still exposed to screen readers.
 
 ---
 
@@ -113,21 +127,17 @@ Key properties:
 
 ### Hover
 
-Pointer events animate the tile background over 150ms (was instant swap):
-
-- `PointerEntered` handler: animates `TileRoot.Background` to `TileBackgroundHover` (`#383838`) over 150ms using a `ColorAnimation` storyboard.
-- `PointerExited` handler: animates back to `TileBackground` (`#2D2D2D`) over 150ms.
+The button's `PointerOver` visual state fades in `HoverFill` (`#383838`) over 150ms, and `Normal` fades it out.
 
 ### Pressed
 
-Pointer press adds a scale-down effect:
+The `Pressed` visual state fades in `PressedFill` (`#252525`) and scales the tile to 0.95 over 100ms. It applies to pointer, keyboard and controller presses.
 
-- `PointerPressed` handler: animates background to `TileBackgroundPressed` (`#252525`) and scales the tile to 0.95 via `CompositeTransform.ScaleX`/`ScaleY` over 100ms.
-- `PointerReleased` / `PointerExited`: restores scale to 1.0 and returns to the appropriate background state.
+The states animate the opacity of layers inside each tile rather than a brush, because the brushes are shared by every tile.
 
 ### Launch and Dismiss
 
-On `ItemClick`, the widget launches the target app and dismisses the Game Bar overlay:
+On `Click`, the widget launches the target app and dismisses the Game Bar overlay:
 
 1. **URL and Store items** use `XboxGameBarWidget.LaunchUriAsync(uri)` so Game Bar owns overlay dismissal.
 2. **EXE items without arguments** also use `LaunchUriAsync` with the file path as a URI (guarded by `widget != null`).
@@ -138,12 +148,7 @@ On `ItemClick`, the widget launches the target app and dismisses the Game Bar ov
 
 ### Click Feedback
 
-After the launch completes, the `FeedbackOverlay` border flashes:
-
-1. The handler locates the `GridViewItem` container via `gridView.ContainerFromItem(item)`.
-2. It finds the `FeedbackOverlay` border inside the tile template.
-3. The overlay's `Background` is set to `LaunchSuccessBrush` or `LaunchFailureBrush`.
-4. The overlay's `Opacity` is animated from 1 to 0 over 400ms using a `DoubleAnimation` storyboard.
+After the launch completes, the tile goes to the `LaunchSucceeded` or `LaunchFailed` visual state, which shows `SuccessOverlay` or `FailureOverlay` and fades it out over 400ms.
 
 Note: In overlay mode, the feedback animation may not be visible since `LaunchUriAsync` dismisses Game Bar immediately.
 
@@ -151,11 +156,11 @@ Note: In overlay mode, the feedback animation may not be visible since `LaunchUr
 
 Tiles are focusable for gamepad and keyboard navigation:
 
-- `GridView` uses `SelectionMode="Single"` with `SingleSelectionFollowsFocus="True"` — the focused tile is always the selected tile.
-- Custom focus visual: a `FocusBorder` element inside each tile (2px `TileFocusBorder` border, `#60FFFFFF`) shows/hides via `GotFocus`/`LostFocus` handlers. System focus visuals are disabled.
-- Focused tiles also get the hover background color for additional visual emphasis.
-- On initial load/re-activation, `SelectedIndex` is set to 0 before icon loading starts. Keyboard focus is requested only when the widget is visible and not pinned, and any queued focus request is skipped if a launch starts first.
-- All tile colors are read from XAML resources via `GetResourceColor()` — no hardcoded values in code-behind.
+- A 2px `FocusBorder` (`#60FFFFFF`) and the hover color show on the focused tile. System focus visuals are disabled.
+- Tab enters the grid once. Arrow keys and the D-pad move between tiles.
+- `WidgetState.FocusedItemId` remembers the focused tile by item ID. It is kept across resizes and reloads while the item is still on the page; otherwise it becomes the first tile.
+- Focus is requested on activation, and after a reload that replaced a focused tile. The request is skipped if the widget is hidden or pinned, if a newer load has started, or if a launch starts first.
+- All tile colors are XAML resources, with no hardcoded values in code-behind.
 
 ---
 
@@ -170,9 +175,7 @@ A circular floating action button for opening the config editor:
 | FontSize            | 16                                           |
 | Width / Height      | 40 x 40                                      |
 | CornerRadius        | 20 (fully circular)                          |
-| HorizontalAlignment | Right                                        |
-| VerticalAlignment   | Bottom                                       |
-| Margin              | `0,0,8,8` (8px from right/bottom)            |
+| Position            | Own row below the tiles, 8px from the right  |
 | ToolTip             | "Edit configuration"                         |
 
 **Behavior** (`OnEditClick`):
@@ -262,7 +265,7 @@ The editor includes a "Select Store App" picker dialog (`StoreAppPickerWindow`) 
 
 ## Empty and Error States
 
-The `EmptyState` StackPanel is shown when the grid cannot display tiles. It is centered both vertically and horizontally with `Spacing="8"` and `Padding="16"`.
+The `EmptyState` StackPanel is shown when there are no tiles to display. It is centered both vertically and horizontally with `Spacing="8"` and `Padding="16"`.
 
 ### EmptyStateTitle
 
@@ -276,15 +279,13 @@ The `EmptyState` StackPanel is shown when the grid cannot display tiles. It is c
 
 ### Trigger Conditions
 
-The `ShowEmptyState(title, message)` method hides `ItemsScrollViewer` (and `LoadingState`) and shows `EmptyState`. It is called from `LoadConfigAsync()` under three conditions:
+`Render` shows `EmptyState` instead of the tiles for these `WidgetState.Status` values:
 
-| Condition                     | Title                   | Message                                          |
-|-------------------------------|-------------------------|--------------------------------------------------|
-| `ConfigLoadStatus.FileNotFound` | "No apps configured"    | "Click the gear button to add apps"              |
-| `ConfigLoadStatus.ParseError`   | "Invalid config file"   | "JSON parse error:\n{error}" (also validation errors) |
-| Default page has 0 items        | "No apps configured"    | "Click the gear button to add apps"              |
-
-When items are loaded successfully, `ItemsScrollViewer.Visibility` is set to `Visible`, `EmptyState.Visibility` to `Collapsed`, and `LoadingState` is shown while icons load then collapsed.
+| Status | Cause | Title | Message |
+|--------|-------|-------|---------|
+| `NoItems` | No config file, or the default page has 0 items | "No apps configured" | "Click the gear button to add apps" |
+| `InvalidConfig` | Parse or validation error | "Invalid config file" | "JSON parse error:\n{error}" |
+| `LoadError` | Companion not connected, or another load failure | "Load error" | The error |
 
 ---
 
@@ -307,7 +308,7 @@ Resizing is enabled in both directions:
 
 The widget is marked `PinningSupported`, `HomeMenuVisible`, `ActivateAfterInstall`, and `FavoriteAfterInstall`.
 
-At the default 400x350 size with 8px grid padding, the 4-column layout (4 x 88px = 352px) fits comfortably. At MinWidth 300, some horizontal scrolling or reflow may occur.
+With the default layout settings, the widget shows 4 columns at its default 400px width and 3 at the 300px minimum. Two columns of the largest allowed cells also fit 300px, so tiles are never cut off horizontally.
 
 ---
 
@@ -370,14 +371,16 @@ Implements `INotifyPropertyChanged` for data binding.
 
 | Property       | Type           | Binding     | Description                                     |
 |----------------|----------------|-------------|-------------------------------------------------|
+| `Id`           | `string`       | --          | Item ID from the config, used to track focus     |
 | `Name`         | `string`       | `x:Bind`    | Display label shown under the icon               |
 | `Type`         | `string`       | --          | Item type: `"exe"`, `"url"`, or `"store"`        |
 | `Path`         | `string`       | --          | Launch target (file path, URL, or store URI)     |
 | `Args`         | `string?`      | --          | Optional command-line arguments (EXE only)       |
 | `CustomIconPath` | `string?`    | --          | Optional user-specified icon file path           |
+| `Metrics`      | `TileMetrics`  | `OneWay`    | Icon and label arrangement; updated on resize    |
 | `IconSource`   | `BitmapImage?` | `OneWay`    | Resolved icon for display; raises PropertyChanged |
 
-The `IconSource` property is the only one with change notification, since icons are loaded asynchronously after the item is added to the collection. The `Image` element in the tile template binds to it with `Mode=OneWay`.
+`IconSource` and `Metrics` raise change notifications, because icons load after the tile is shown and the arrangement changes on resize. The other properties are fixed when the tile is created.
 
 ### Icon Resolution Order
 
@@ -392,16 +395,6 @@ In `LoadIconsAsync()`, icons are resolved per item in priority order:
    - `"url"` type: `ms-appx:///Assets/DefaultGlobe.png`
    - All others: `ms-appx:///Assets/DefaultApp.png`
 
-### Data Binding
-
-The page exposes `Items` as a public property:
-
-```csharp
-public ObservableCollection<LaunchItem> Items { get; } = new();
-```
-
-The `GridView.ItemsSource` binds to this via `{x:Bind Items}`. Because it is an `ObservableCollection`, adding or removing items automatically updates the grid without manual refresh.
-
 ---
 
 ## File Reference
@@ -412,6 +405,8 @@ The `GridView.ItemsSource` binds to this via `{x:Bind Items}`. Because it is an 
 | `LaunchDeck.Widget\LaunchDeckWidget.xaml.cs`    | Code-behind: loading, events, feedback   |
 | `LaunchDeck.Widget\App.xaml`                   | Application theme (`RequestedTheme=Dark`)|
 | `LaunchDeck.Widget\App.xaml.cs`                | Activation, App Service, lifecycle       |
+| `LaunchDeck.Shared\WidgetState.cs`            | What the widget shows: status, page, layout, focus |
+| `LaunchDeck.Shared\TileMetrics.cs`            | Icon and label arrangement per tile size |
 | `LaunchDeck.Widget\Models\LaunchItem.cs`       | Tile data model with INotifyPropertyChanged |
 | `LaunchDeck.Package\Package.appxmanifest`      | Widget registration, window sizing       |
 

@@ -1,14 +1,13 @@
 using System;
-using System.Collections.ObjectModel;
+using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Threading.Tasks;
 using Windows.ApplicationModel;
 using Windows.UI.Xaml;
+using Windows.UI.Xaml.Automation;
 using Windows.UI.Xaml.Controls;
-using Windows.UI.Xaml.Input;
 using Windows.UI.Xaml.Media;
-using Windows.UI.Xaml.Media.Animation;
 using Windows.UI.Xaml.Media.Imaging;
 using LaunchDeck.Shared;
 using LaunchDeck.Widget.Models;
@@ -24,11 +23,10 @@ public sealed partial class LaunchDeckWidget : Page
     private XboxGameBarWidget? _subscribedWidget;
     private readonly object _ensureCompanionLock = new();
     private Task? _ensureCompanionTask;
-    private int _loadGeneration;
     private int _launchGeneration;
-    private bool _focusLaunchedApps;
     private const int FocusAfterCompanionLaunchDelayMs = 350;
-    public ObservableCollection<LaunchItem> Items { get; } = new();
+    private readonly WidgetState _state = new();
+    private readonly Dictionary<string, Button> _tiles = new();
 
     public LaunchDeckWidget()
     {
@@ -44,6 +42,8 @@ public sealed partial class LaunchDeckWidget : Page
         EmptyStateTitle.Text = Localization.Get("EmptyNoAppsTitle");
         EmptyStateMessage.Text = Localization.Get("EmptyNoAppsMessage");
         ToolTipService.SetToolTip(EditButton, Localization.Get("EditConfigurationToolTip"));
+        AutomationProperties.SetName(EditButton, Localization.Get("EditConfigurationToolTip"));
+        AutomationProperties.SetName(IconProgress, Localization.Get("LoadingText"));
     }
 
     public async void ReloadAsync()
@@ -112,7 +112,8 @@ public sealed partial class LaunchDeckWidget : Page
         catch (Exception ex)
         {
             LogWidgetException("OnLoaded", ex);
-            ShowEmptyState(Localization.Get("EmptyLoadErrorTitle"), ex.Message);
+            _state.Fail(ex.Message);
+            Render();
         }
     }
 
@@ -124,7 +125,7 @@ public sealed partial class LaunchDeckWidget : Page
     internal void ReleaseForWidgetLifecycle()
     {
         _released = true;
-        _loadGeneration++;
+        _state.CancelLoads();
         UnsubscribeLifecycleEvents();
     }
 
@@ -262,96 +263,146 @@ public sealed partial class LaunchDeckWidget : Page
 
     private async Task LoadConfigAsync(bool requestInitialFocus = false)
     {
-        var loadGeneration = ++_loadGeneration;
-        (ConfigLoadStatus status, LaunchDeckConfig? config, string? configPath, string? error) result;
+        var loadGeneration = _state.BeginLoad();
+        ConfigLoadStatus status;
+        LaunchDeckConfig? config = null;
+        string? error;
         try
         {
-            result = await CompanionClient.LoadConfigAsync();
+            (status, config, _, error) = await CompanionClient.LoadConfigAsync();
         }
         catch (Exception ex)
         {
-            if (loadGeneration != _loadGeneration) return;
-            ShowEmptyState(Localization.Get("EmptyLoadErrorTitle"), ex.Message);
+            status = ConfigLoadStatus.LoadError;
+            error = ex.Message;
+        }
+
+        // Rebuilding the tiles drops focus, so note whether to put it back.
+        var hadTileFocus = _tiles.Values.Any(t => t.FocusState != FocusState.Unfocused);
+        if (!_state.CompleteLoad(loadGeneration, status, config, error))
             return;
-        }
-        if (loadGeneration != _loadGeneration) return;
 
-        var (status, config, configPath, error) = result;
-
-        if (status == ConfigLoadStatus.FileNotFound)
-        {
-            ShowEmptyState(Localization.Get("EmptyNoAppsTitle"),
-                Localization.Get("EmptyNoAppsMessage"));
+        Render();
+        if (_state.Status != WidgetStatus.Ready)
             return;
-        }
 
-        if (status == ConfigLoadStatus.LoadError)
+        IconProgress.IsActive = true;
+        try
         {
-            ShowEmptyState(Localization.Get("EmptyLoadErrorTitle"),
-                error ?? "Companion not connected");
-            return;
-        }
+            if (requestInitialFocus || hadTileFocus)
+                await RequestTileFocusAsync(loadGeneration);
 
-        if (status == ConfigLoadStatus.ParseError)
+            await LoadIconsAsync(_tiles.Values.Select(GetItem).ToArray(), loadGeneration);
+        }
+        finally
         {
-            ShowEmptyState(Localization.Get("EmptyInvalidConfigTitle"),
-                Localization.Format("EmptyInvalidConfigMessage", error ?? ""));
-            return;
+            if (_state.IsCurrent(loadGeneration))
+                IconProgress.IsActive = false;
         }
-
-        if (config == null || config.DefaultPage.Items.Count == 0)
-        {
-            ShowEmptyState(Localization.Get("EmptyNoAppsTitle"),
-                Localization.Get("EmptyNoAppsMessage"));
-            return;
-        }
-
-        _focusLaunchedApps = config.FocusLaunchedApps;
-
-        Items.Clear();
-        foreach (var item in config.DefaultPage.Items)
-        {
-            var launchItem = new LaunchItem
-            {
-                Name = item.Name,
-                Type = item.Type.ToString().ToLowerInvariant(),
-                Path = item.Path,
-                Args = item.Args,
-                CustomIconPath = item.Icon
-            };
-            Items.Add(launchItem);
-        }
-
-        ItemsScrollViewer.Visibility = Visibility.Visible;
-        EmptyState.Visibility = Visibility.Collapsed;
-        LoadingState.Visibility = Visibility.Visible;
-
-        if (Items.Count > 0)
-            await SelectFirstTileAsync(loadGeneration, requestInitialFocus);
-
-        var items = Items.ToArray();
-        await LoadIconsAsync(items, loadGeneration);
-
-        if (loadGeneration != _loadGeneration) return;
-        LoadingState.Visibility = Visibility.Collapsed;
     }
 
-    private async Task SelectFirstTileAsync(int loadGeneration, bool requestFocus)
+    /// <summary>Shows the current state, with new tiles. Does no file or IPC work; icons are loaded afterwards.</summary>
+    private void Render()
+    {
+        TileCanvas.Children.Clear();
+        _tiles.Clear();
+        IconProgress.IsActive = false;
+
+        var ready = _state.Status == WidgetStatus.Ready;
+        TileScroller.Visibility = ready ? Visibility.Visible : Visibility.Collapsed;
+        LoadingState.Visibility = _state.Status == WidgetStatus.Loading ? Visibility.Visible : Visibility.Collapsed;
+        EmptyState.Visibility = ready || _state.Status == WidgetStatus.Loading ? Visibility.Collapsed : Visibility.Visible;
+
+        switch (_state.Status)
+        {
+            case WidgetStatus.Ready:
+                CreateTiles();
+                PositionTiles();
+                break;
+            case WidgetStatus.NoItems:
+                SetEmptyText(Localization.Get("EmptyNoAppsTitle"), Localization.Get("EmptyNoAppsMessage"));
+                break;
+            case WidgetStatus.InvalidConfig:
+                SetEmptyText(Localization.Get("EmptyInvalidConfigTitle"),
+                    Localization.Format("EmptyInvalidConfigMessage", _state.Error ?? ""));
+                break;
+            case WidgetStatus.LoadError:
+                SetEmptyText(Localization.Get("EmptyLoadErrorTitle"), _state.Error ?? "Companion not connected");
+                break;
+        }
+    }
+
+    private void SetEmptyText(string title, string message)
+    {
+        EmptyStateTitle.Text = title;
+        EmptyStateMessage.Text = message;
+    }
+
+    private void CreateTiles()
+    {
+        // Placements are in item order, which is also the Tab and screen-reader order.
+        var items = _state.CurrentPage!.Items;
+        for (var i = 0; i < items.Count; i++)
+        {
+            var item = new LaunchItem(items[i], MeasureTile(_state.Layout!.Placements[i]));
+            var tile = new Button
+            {
+                Style = (Style)Resources["TileStyle"],
+                Padding = new Thickness(TileMetrics.Padding),
+                Content = item
+            };
+            AutomationProperties.SetName(tile, item.Name);
+            tile.Click += OnTileClick;
+            tile.GotFocus += OnTileGotFocus;
+            tile.LostFocus += OnTileLostFocus;
+            _tiles.Add(item.Id, tile);
+            TileCanvas.Children.Add(tile);
+        }
+    }
+
+    private void PositionTiles()
+    {
+        var layout = _state.Layout!;
+        TileCanvas.Width = layout.Grid.ContentWidth;
+        TileCanvas.Height = layout.ContentHeight;
+
+        foreach (var placement in layout.Placements)
+        {
+            var tile = _tiles[placement.ItemId];
+            Canvas.SetLeft(tile, placement.X);
+            Canvas.SetTop(tile, placement.Y);
+            if (tile.Width == placement.Width && tile.Height == placement.Height)
+                continue;
+
+            tile.Width = placement.Width;
+            tile.Height = placement.Height;
+            GetItem(tile).Metrics = MeasureTile(placement);
+        }
+    }
+
+    private TileMetrics MeasureTile(TilePlacement placement) =>
+        TileMetrics.Measure(placement, _state.Config!.Layout.ShowLabels);
+
+    private static LaunchItem GetItem(Button tile) => (LaunchItem)tile.Content;
+
+    private void OnRootSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        // Moves the existing tiles, so icons and focus stay as they are.
+        if (_state.Resize(e.NewSize.Width))
+            PositionTiles();
+    }
+
+    private async Task RequestTileFocusAsync(int loadGeneration)
     {
         // Do not let a queued focus request run after a launch has started.
         var launchGeneration = _launchGeneration;
         await Dispatcher.RunAsync(Windows.UI.Core.CoreDispatcherPriority.Low, () =>
         {
-            if (loadGeneration != _loadGeneration || Items.Count == 0)
+            if (!_state.IsCurrent(loadGeneration) || launchGeneration != _launchGeneration || !CanRequestTileFocus())
                 return;
 
-            ItemsGrid.SelectedIndex = 0;
-
-            if (!requestFocus || launchGeneration != _launchGeneration || !CanRequestTileFocus())
-                return;
-
-            var firstContainer = ItemsGrid.ContainerFromIndex(0) as GridViewItem;
-            firstContainer?.Focus(FocusState.Keyboard);
+            if (_state.FocusedItemId != null && _tiles.TryGetValue(_state.FocusedItemId, out var tile))
+                tile.Focus(FocusState.Keyboard);
         });
     }
 
@@ -375,7 +426,7 @@ public sealed partial class LaunchDeckWidget : Page
     {
         foreach (var item in items)
         {
-            if (loadGeneration != _loadGeneration) return;
+            if (!_state.IsCurrent(loadGeneration)) return;
 
             byte[]? iconData = null;
 
@@ -415,18 +466,18 @@ public sealed partial class LaunchDeckWidget : Page
                         stream.Seek(0);
                         await bitmap.SetSourceAsync(stream);
                     }
-                    if (loadGeneration != _loadGeneration) return;
+                    if (!_state.IsCurrent(loadGeneration)) return;
                     item.IconSource = bitmap;
                 }
                 catch
                 {
-                    if (loadGeneration != _loadGeneration) return;
+                    if (!_state.IsCurrent(loadGeneration)) return;
                     SetDefaultIcon(item);
                 }
             }
             else
             {
-                if (loadGeneration != _loadGeneration) return;
+                if (!_state.IsCurrent(loadGeneration)) return;
                 SetDefaultIcon(item);
             }
         }
@@ -452,132 +503,101 @@ public sealed partial class LaunchDeckWidget : Page
         item.IconSource = new BitmapImage(new Uri($"ms-appx:///Assets/{assetName}"));
     }
 
-    private void ShowEmptyState(string title, string message)
+    private async void OnTileClick(object sender, RoutedEventArgs e)
     {
-        ItemsScrollViewer.Visibility = Visibility.Collapsed;
-        LoadingState.Visibility = Visibility.Collapsed;
-        EmptyState.Visibility = Visibility.Visible;
-        EmptyStateTitle.Text = title;
-        EmptyStateMessage.Text = message;
-    }
+        var tile = (Button)sender;
+        var item = GetItem(tile);
+        // A failed reload clears the config; keep the default then.
+        var focusLaunchedApps = _state.Config?.FocusLaunchedApps ?? true;
 
-    private async void OnItemClick(object sender, ItemClickEventArgs e)
-    {
-        if (e.ClickedItem is LaunchItem item)
+        _launchGeneration++;
+        bool success;
+        bool dismissAfterCompanionLaunch = false;
+        var widget = App.Widget;
+        var launchId = Guid.NewGuid().ToString("N");
+        var focusDelayMs = focusLaunchedApps ? FocusAfterCompanionLaunchDelayMs : 0;
+        CompanionClient.RemoteLog($"widget-launch[{launchId}]: click type={item.Type} path={item.Path} argsPresent={!string.IsNullOrWhiteSpace(item.Args)} focusSetting={focusLaunchedApps}");
+
+        if (item.Type == "url" || item.Type == "store")
         {
-            _launchGeneration++;
-            bool success;
-            bool dismissAfterCompanionLaunch = false;
-            var widget = App.Widget;
-            var launchId = Guid.NewGuid().ToString("N");
-            var focusDelayMs = _focusLaunchedApps ? FocusAfterCompanionLaunchDelayMs : 0;
-            CompanionClient.RemoteLog($"widget-launch[{launchId}]: click type={item.Type} path={item.Path} argsPresent={!string.IsNullOrWhiteSpace(item.Args)} focusSetting={_focusLaunchedApps}");
-
-            if (item.Type == "url" || item.Type == "store")
+            if ((item.Type == "url" || item.Type == "store") && focusLaunchedApps)
             {
-                if ((item.Type == "url" || item.Type == "store") && _focusLaunchedApps)
+                success = await CompanionClient.LaunchAsync(
+                    item.Type,
+                    item.Path,
+                    item.Args,
+                    focusLaunchedApp: true,
+                    launchId: launchId,
+                    focusDelayMs: FocusAfterCompanionLaunchDelayMs);
+                dismissAfterCompanionLaunch = success;
+            }
+            else
+            {
+                // Use Game Bar's built-in launcher so Game Bar owns overlay dismissal.
+                try
                 {
-                    success = await CompanionClient.LaunchAsync(
-                        item.Type,
-                        item.Path,
-                        item.Args,
-                        focusLaunchedApp: true,
-                        launchId: launchId,
-                        focusDelayMs: FocusAfterCompanionLaunchDelayMs);
-                    dismissAfterCompanionLaunch = success;
+                    CompanionClient.RemoteLog($"widget-launch[{launchId}]: using LaunchUriAsync");
+                    success = widget != null
+                        ? await widget.LaunchUriAsync(new Uri(item.Path))
+                        : await CompanionClient.LaunchAsync(item.Type, item.Path, item.Args, focusLaunchedApps, launchId, focusDelayMs);
+                    dismissAfterCompanionLaunch = widget == null && success;
                 }
-                else
+                catch
                 {
-                    // Use Game Bar's built-in launcher so Game Bar owns overlay dismissal.
-                    try
-                    {
-                        CompanionClient.RemoteLog($"widget-launch[{launchId}]: using LaunchUriAsync");
-                        success = widget != null
-                            ? await widget.LaunchUriAsync(new Uri(item.Path))
-                            : await CompanionClient.LaunchAsync(item.Type, item.Path, item.Args, _focusLaunchedApps, launchId, focusDelayMs);
-                        dismissAfterCompanionLaunch = widget == null && success;
-                    }
-                    catch
-                    {
-                        CompanionClient.RemoteLog($"widget-launch[{launchId}]: LaunchUriAsync failed; falling back to companion");
-                        success = await CompanionClient.LaunchAsync(item.Type, item.Path, item.Args, _focusLaunchedApps, launchId, focusDelayMs);
-                        dismissAfterCompanionLaunch = success;
-                    }
+                    CompanionClient.RemoteLog($"widget-launch[{launchId}]: LaunchUriAsync failed; falling back to companion");
+                    success = await CompanionClient.LaunchAsync(item.Type, item.Path, item.Args, focusLaunchedApps, launchId, focusDelayMs);
+                    dismissAfterCompanionLaunch = success;
                 }
             }
-            else if (item.Type == "exe")
+        }
+        else if (item.Type == "exe")
+        {
+            if (focusLaunchedApps)
             {
-                if (_focusLaunchedApps)
+                success = await CompanionClient.LaunchAsync(
+                    item.Type,
+                    item.Path,
+                    item.Args,
+                    focusLaunchedApp: true,
+                    launchId: launchId,
+                    focusDelayMs: FocusAfterCompanionLaunchDelayMs);
+                dismissAfterCompanionLaunch = success;
+            }
+            // Try LaunchUriAsync with file: URI so Game Bar owns overlay dismissal.
+            // Falls back to companion Process.Start if it fails (e.g. exe with args)
+            else if (widget != null && string.IsNullOrEmpty(item.Args))
+            {
+                try
                 {
-                    success = await CompanionClient.LaunchAsync(
-                        item.Type,
-                        item.Path,
-                        item.Args,
-                        focusLaunchedApp: true,
-                        launchId: launchId,
-                        focusDelayMs: FocusAfterCompanionLaunchDelayMs);
-                    dismissAfterCompanionLaunch = success;
+                    CompanionClient.RemoteLog($"widget-launch[{launchId}]: using LaunchUriAsync");
+                    var fileUri = new Uri(item.Path);
+                    success = await widget.LaunchUriAsync(fileUri);
                 }
-                // Try LaunchUriAsync with file: URI so Game Bar owns overlay dismissal.
-                // Falls back to companion Process.Start if it fails (e.g. exe with args)
-                else if (widget != null && string.IsNullOrEmpty(item.Args))
+                catch
                 {
-                    try
-                    {
-                        CompanionClient.RemoteLog($"widget-launch[{launchId}]: using LaunchUriAsync");
-                        var fileUri = new Uri(item.Path);
-                        success = await widget.LaunchUriAsync(fileUri);
-                    }
-                    catch
-                    {
-                        CompanionClient.RemoteLog($"widget-launch[{launchId}]: LaunchUriAsync failed; falling back to companion");
-                        success = await CompanionClient.LaunchAsync(item.Type, item.Path, item.Args, _focusLaunchedApps, launchId, focusDelayMs);
-                        dismissAfterCompanionLaunch = success;
-                    }
-                }
-                else
-                {
-                    success = await CompanionClient.LaunchAsync(item.Type, item.Path, item.Args, _focusLaunchedApps, launchId, focusDelayMs);
+                    CompanionClient.RemoteLog($"widget-launch[{launchId}]: LaunchUriAsync failed; falling back to companion");
+                    success = await CompanionClient.LaunchAsync(item.Type, item.Path, item.Args, focusLaunchedApps, launchId, focusDelayMs);
                     dismissAfterCompanionLaunch = success;
                 }
             }
             else
             {
-                success = await CompanionClient.LaunchAsync(item.Type, item.Path, item.Args, _focusLaunchedApps, launchId, focusDelayMs);
+                success = await CompanionClient.LaunchAsync(item.Type, item.Path, item.Args, focusLaunchedApps, launchId, focusDelayMs);
                 dismissAfterCompanionLaunch = success;
             }
-
-            if (sender is GridView gridView)
-            {
-                var container = gridView.ContainerFromItem(item) as GridViewItem;
-                if (container != null)
-                {
-                    var overlay = FindChild<Border>(container, "FeedbackOverlay");
-                    if (overlay != null)
-                    {
-                        overlay.Background = success
-                            ? (SolidColorBrush)Resources["LaunchSuccessBrush"]
-                            : (SolidColorBrush)Resources["LaunchFailureBrush"];
-
-                        var fadeOut = new DoubleAnimation
-                        {
-                            From = 1.0,
-                            To = 0.0,
-                            Duration = new Duration(TimeSpan.FromMilliseconds(400)),
-                            EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn }
-                        };
-                        Storyboard.SetTarget(fadeOut, overlay);
-                        Storyboard.SetTargetProperty(fadeOut, "Opacity");
-                        var sb = new Storyboard();
-                        sb.Children.Add(fadeOut);
-                        sb.Begin();
-                    }
-                }
-            }
-
-            if (dismissAfterCompanionLaunch)
-                await TryMinimizeAfterCompanionLaunchAsync(launchId);
         }
+        else
+        {
+            success = await CompanionClient.LaunchAsync(item.Type, item.Path, item.Args, focusLaunchedApps, launchId, focusDelayMs);
+            dismissAfterCompanionLaunch = success;
+        }
+
+        // Go through the resting state so that repeating the same result plays again.
+        VisualStateManager.GoToState(tile, "NoLaunchFeedback", false);
+        VisualStateManager.GoToState(tile, success ? "LaunchSucceeded" : "LaunchFailed", false);
+
+        if (dismissAfterCompanionLaunch)
+            await TryMinimizeAfterCompanionLaunchAsync(launchId);
     }
 
     private static async Task TryMinimizeAfterCompanionLaunchAsync(string launchId)
@@ -610,61 +630,18 @@ public sealed partial class LaunchDeckWidget : Page
         CompanionClient.RemoteLog($"widget-lifecycle: {source} failed {ex.GetType().Name}: {ex.Message}");
     }
 
-    private Windows.UI.Color GetResourceColor(string key) =>
-        ((SolidColorBrush)Resources[key]).Color;
-
-    private void OnTilePointerEntered(object sender, PointerRoutedEventArgs e)
-    {
-        if (sender is Grid grid)
-            AnimateTileBackground(grid, GetResourceColor("TileBackgroundHover"), TimeSpan.FromMilliseconds(150));
-    }
-
-    private void OnTilePointerExited(object sender, PointerRoutedEventArgs e)
-    {
-        if (sender is Grid grid)
-        {
-            AnimateTileBackground(grid, GetResourceColor("TileBackground"), TimeSpan.FromMilliseconds(150));
-            AnimateTileScale(grid, 1.0, TimeSpan.FromMilliseconds(100));
-        }
-    }
-
-    private void OnTilePointerPressed(object sender, PointerRoutedEventArgs e)
-    {
-        if (sender is Grid grid)
-        {
-            AnimateTileBackground(grid, GetResourceColor("TileBackgroundPressed"), TimeSpan.FromMilliseconds(100));
-            AnimateTileScale(grid, 0.95, TimeSpan.FromMilliseconds(100));
-        }
-    }
-
-    private void OnTilePointerReleased(object sender, PointerRoutedEventArgs e)
-    {
-        if (sender is Grid grid)
-        {
-            AnimateTileBackground(grid, GetResourceColor("TileBackgroundHover"), TimeSpan.FromMilliseconds(100));
-            AnimateTileScale(grid, 1.0, TimeSpan.FromMilliseconds(100));
-        }
-    }
-
     private void OnTileGotFocus(object sender, RoutedEventArgs e)
     {
-        if (sender is Grid grid)
-        {
-            var border = FindChild<Border>(grid, "FocusBorder");
-            if (border != null) border.Opacity = 1;
-            AnimateTileBackground(grid, GetResourceColor("TileBackgroundHover"), TimeSpan.FromMilliseconds(100));
-        }
+        var tile = (Button)sender;
+        // Focus events arrive late, so this can be a tile that a reload has already replaced.
+        var itemId = GetItem(tile).Id;
+        if (_tiles.TryGetValue(itemId, out var current) && current == tile)
+            _state.SetFocusedItem(itemId);
+        VisualStateManager.GoToState(tile, "TileFocused", true);
     }
 
-    private void OnTileLostFocus(object sender, RoutedEventArgs e)
-    {
-        if (sender is Grid grid)
-        {
-            var border = FindChild<Border>(grid, "FocusBorder");
-            if (border != null) border.Opacity = 0;
-            AnimateTileBackground(grid, GetResourceColor("TileBackground"), TimeSpan.FromMilliseconds(100));
-        }
-    }
+    private void OnTileLostFocus(object sender, RoutedEventArgs e) =>
+        VisualStateManager.GoToState((Button)sender, "TileUnfocused", true);
 
     private async void OnEditClick(object sender, RoutedEventArgs e)
     {
@@ -673,60 +650,14 @@ public sealed partial class LaunchDeckWidget : Page
         {
             await EnsureCompanionAsync();
             if (!await CompanionClient.OpenEditorAsync())
-                ShowEmptyState(Localization.Get("EmptyLoadErrorTitle"), "Companion not connected");
+            {
+                _state.Fail("Companion not connected");
+                Render();
+            }
         }
         finally
         {
             EditButton.IsEnabled = true;
         }
-    }
-
-    private static void AnimateTileBackground(Grid grid, Windows.UI.Color color, TimeSpan duration)
-    {
-        var animation = new ColorAnimation
-        {
-            To = color,
-            Duration = new Duration(duration),
-            EnableDependentAnimation = true
-        };
-        Storyboard.SetTarget(animation, grid.Background);
-        Storyboard.SetTargetProperty(animation, "Color");
-        var sb = new Storyboard();
-        sb.Children.Add(animation);
-        sb.Begin();
-    }
-
-    private static void AnimateTileScale(Grid grid, double scale, TimeSpan duration)
-    {
-        if (grid.RenderTransform is CompositeTransform transform)
-        {
-            var scaleX = new DoubleAnimation { To = scale, Duration = new Duration(duration) };
-            var scaleY = new DoubleAnimation { To = scale, Duration = new Duration(duration) };
-            Storyboard.SetTarget(scaleX, transform);
-            Storyboard.SetTargetProperty(scaleX, "ScaleX");
-            Storyboard.SetTarget(scaleY, transform);
-            Storyboard.SetTargetProperty(scaleY, "ScaleY");
-            var sb = new Storyboard();
-            sb.Children.Add(scaleX);
-            sb.Children.Add(scaleY);
-            sb.Begin();
-        }
-    }
-
-    private static T? FindChild<T>(DependencyObject parent, string? name = null) where T : DependencyObject
-    {
-        var count = VisualTreeHelper.GetChildrenCount(parent);
-        for (int i = 0; i < count; i++)
-        {
-            var child = VisualTreeHelper.GetChild(parent, i);
-            if (child is T found)
-            {
-                if (name == null || (found is FrameworkElement fe && fe.Name == name))
-                    return found;
-            }
-            var result = FindChild<T>(child, name);
-            if (result != null) return result;
-        }
-        return null;
     }
 }

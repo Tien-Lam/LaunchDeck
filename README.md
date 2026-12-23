@@ -24,7 +24,7 @@ Or build from source — see [Build](#build) and [Deploy](#deploy) below.
 
 ## Features
 
-- Launch EXEs, URLs, and Microsoft Store apps from a dark-themed tile grid
+- Launch EXEs, URLs, and Microsoft Store apps from a dark-themed tile grid that adapts to the widget's size
 - Automatic icon extraction for EXEs, favicons for URLs, and package icons for Store apps
 - Built-in config editor with Store app picker — browse installed apps and add them with one click
 - Runs as a Game Bar widget — open with Win+G while gaming
