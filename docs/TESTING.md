@@ -151,15 +151,25 @@ Source under test: `LaunchDeck.Shared/LayoutEditor.cs`
 
 ### WidgetStateTests
 
-Tests what the widget shows after loads, failures, resizes, page switches and focus changes: the remembered page, the fallback when it is deleted, empty pages, and the remembered tile on each page. Also tests that a stale load or a late focus event is ignored.
+Tests what the widget shows after loads, failures, resizes, page switches and focus changes: the remembered page, the fallback when it is deleted, empty pages, and the remembered tile on each page. Also tests mixed tile sizes at 300, 400 and 600 pixels, and that a stale load, a late focus event or an icon for replaced tiles is ignored.
 
 Source under test: `LaunchDeck.Shared/WidgetState.cs`
 
 ### WidgetFocusTests
 
-Tests arrow-key and controller navigation between tiles, page tabs and the edit button, and where focus goes after a redraw. A seeded random test checks 400 mixed-span pages: every tile must be reachable from every other, and repeating one direction must never loop.
+Tests arrow-key and controller navigation between tiles, page tabs and the edit button, and where focus goes after a redraw. A seeded random test checks 400 mixed-span pages with 2 to 8 columns: every tile must be reachable from every other, and repeating one direction must never loop.
 
 Source under test: `LaunchDeck.Shared/FocusNavigator.cs`
+
+### WidgetDiagnosticsTests
+
+Tests the layout line that the widget logs: its numbers, the errors of a rejected config, and that names, paths and arguments are left out.
+
+Source under test: `LaunchDeck.Shared/WidgetDiagnostics.cs`
+
+### WidgetLocalizationTests
+
+Tests that every widget language has every string with the same placeholders, and that each key used in the widget's code exists. It reads copies of the widget's `.resw` and `.cs` files, because the UWP project can't be referenced.
 
 ### TileMetricsTests
 
@@ -366,9 +376,10 @@ Several areas of the codebase are not covered by automated tests due to runtime 
 The widget project is a UWP XAML app that runs inside the Xbox Game Bar host
 process. It requires the Game Bar runtime to instantiate `XboxGameBarWidget`
 objects and render XAML. There is no headless UWP test host that can simulate
-that hosting and rendering environment. Pure page state, placement, responsive
-layout, and focus-neighbor decisions should be extracted into Shared or another
-testable layer; only the actual Game Bar/XAML behavior remains manual-only.
+that hosting and rendering environment. Page state, placement, responsive
+layout, tile metrics, focus navigation and log text are therefore in Shared and
+unit tested. What stays manual, in the final phase, is the Game Bar and XAML
+behavior: drawing, real focus and controller input, scrolling, pinning and launches.
 
 ### App Service IPC
 

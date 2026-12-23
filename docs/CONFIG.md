@@ -322,8 +322,8 @@ The widget reloads the config automatically in response to:
 | Malformed JSON or broken config rule | Shows empty state: "Invalid config file" with the error message |
 | The only page has no items | Shows empty state: "No apps configured — Click the gear button to add apps" |
 | The current page has no items, but there are other pages | Shows empty state: "No apps on this page — Click the gear button to add apps", and keeps the page tabs |
-| Companion not connected | Shows empty state: "Load error — Companion not connected" |
-| App Service communication failure | Shows empty state: "Load error — App Service error" |
+| Companion not connected | Shows empty state: "Load error — The companion app isn't connected" |
+| App Service communication failure | Shows empty state: "Load error — The companion app didn't respond" |
 
 ---
 

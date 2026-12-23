@@ -28,7 +28,7 @@ public static class CompanionClient
     {
         var connection = App.CompanionConnection;
         if (connection == null)
-            return (ConfigLoadStatus.LoadError, null, null, "Companion not connected");
+            return (ConfigLoadStatus.LoadError, null, null, Localization.Get("ErrorCompanionNotConnected"));
 
         var configPath = ConfigLoader.GetDefaultConfigPath();
         var request = new ValueSet { ["action"] = "load-config", ["configPath"] = configPath };
@@ -36,7 +36,7 @@ public static class CompanionClient
         if (response.Status != AppServiceResponseStatus.Success)
         {
             RemoteLog($"widget: load-config AppService error: {response.Status}");
-            return (ConfigLoadStatus.LoadError, null, null, "App Service error");
+            return (ConfigLoadStatus.LoadError, null, null, Localization.Get("ErrorCompanionNoResponse"));
         }
 
         var msg = response.Message;
@@ -53,8 +53,8 @@ public static class CompanionClient
             }
             catch (Exception ex)
             {
-                RemoteLog($"widget: PARSE FAILED — {ex.GetType().Name}: {ex.Message}");
-                return (ConfigLoadStatus.ParseError, null, responsePath, $"Widget parse error: {ex.Message}");
+                RemoteLog($"widget: PARSE FAILED — {ex.GetType().Name}");
+                return (ConfigLoadStatus.ParseError, null, responsePath, ex.Message);
             }
         }
 

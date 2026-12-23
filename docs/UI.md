@@ -96,6 +96,23 @@ With two or more pages, a tab for each one sits in the bottom row, in config ord
 - If that page is deleted, the default page is shown.
 - An empty page shows a message, and the tabs stay.
 
+### Performance
+
+- Switching page or reloading creates one button for each item on that page. Resizing only moves them. [Placement has a time budget](ARCHITECTURE.md#tile-layout), and drawing a page does no file or IPC work.
+- Icons load one at a time, in item order, for the current page only. When the tiles are replaced, at most the one request already sent finishes, and its result is dropped.
+- The widget doesn't keep icons of other pages, so returning to a page requests them again. The companion answers EXE icons and favicons from its [icon cache](CONFIG.md#icon-resolution).
+
+### Layout log
+
+`WidgetDiagnostics.Describe` writes a `widget-layout` line to `companion.log` after each load and page switch, and when a resize changes the number of columns:
+
+```
+widget-layout: load status=Ready schema=2 pages=3 page=games items=12 columns=3 rows=5 narrowed=1
+widget-layout: load status=InvalidConfig rejected: layout.cellSize must be from 48 to 120, but is 500
+```
+
+`narrowed` counts tiles that are wider than the visible columns. A rejected config logs up to five broken layout or span rules, built only from setting names and numbers. Other errors are not described in the log, because their text can contain a name or path; the widget shows the full message. Item names, paths and arguments are never part of these lines.
+
 ### Tile positions
 
 Tiles use the `X`, `Y`, `Width` and `Height` of each `TilePlacement` from `GridLayout` (see [Tile Layout](ARCHITECTURE.md#tile-layout)). These already include the outer padding and centering, so the page adds none of its own. The canvas is `ContentHeight` tall, which drives scrolling.
@@ -288,7 +305,7 @@ The `EmptyState` StackPanel is shown when there are no tiles to display. It is c
 
 ### EmptyStateTitle
 
-- `FontSize="14"`, `FontWeight="SemiBold"`, centered.
+- `FontSize="14"`, `FontWeight="SemiBold"`, centered, `TextWrapping="Wrap"`.
 - Default text: "No apps configured".
 
 ### EmptyStateMessage
@@ -427,6 +444,7 @@ In `LoadIconsAsync()`, icons are resolved per item in priority order:
 | `LaunchDeck.Widget\App.xaml.cs`                | Activation, App Service, lifecycle       |
 | `LaunchDeck.Shared\WidgetState.cs`            | What the widget shows: status, page, layout, focus |
 | `LaunchDeck.Shared\FocusNavigator.cs`         | Arrow-key and controller navigation, focus after a redraw |
+| `LaunchDeck.Shared\WidgetDiagnostics.cs`      | Layout description for the log |
 | `LaunchDeck.Shared\TileMetrics.cs`            | Icon and label arrangement per tile size |
 | `LaunchDeck.Widget\Models\LaunchItem.cs`       | Tile data model with INotifyPropertyChanged |
 | `LaunchDeck.Package\Package.appxmanifest`      | Widget registration, window sizing       |
