@@ -14,5 +14,7 @@
   <data name="EmptyNoAppsMessage" xml:space="preserve"><value>点击齿轮按钮添加应用</value></data>
   <data name="EmptyNoAppsTitle" xml:space="preserve"><value>未配置应用</value></data>
   <data name="EmptyPageTitle" xml:space="preserve"><value>此页面没有应用</value></data>
+  <data name="ErrorCompanionNoResponse" xml:space="preserve"><value>配套应用没有响应</value></data>
+  <data name="ErrorCompanionNotConnected" xml:space="preserve"><value>配套应用未连接</value></data>
   <data name="LoadingText" xml:space="preserve"><value>正在加载...</value></data>
 </root>

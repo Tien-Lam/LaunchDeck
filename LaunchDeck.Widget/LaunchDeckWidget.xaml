@@ -280,7 +280,8 @@
             <TextBlock x:Name="EmptyStateTitle"
                        Text="No apps configured"
                        FontSize="14" FontWeight="SemiBold"
-                       TextAlignment="Center" />
+                       TextAlignment="Center"
+                       TextWrapping="Wrap" />
             <TextBlock x:Name="EmptyStateMessage"
                        FontSize="12"
                        TextAlignment="Center"

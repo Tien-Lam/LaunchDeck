@@ -10,11 +10,15 @@ public class WidgetFocusTests
     private static LaunchItemConfig Tile(string id, int columnSpan = 1, int rowSpan = 1) =>
         new() { Id = id, Name = id, ColumnSpan = columnSpan, RowSpan = rowSpan };
 
-    private static WidgetState Show(double width, IEnumerable<LaunchItemConfig> items, params string[] otherPages)
+    private static WidgetState Show(double width, IEnumerable<LaunchItemConfig> items, params string[] otherPages) =>
+        Show(new LayoutConfig(), width, items, otherPages);
+
+    private static WidgetState Show(LayoutConfig layout, double width, IEnumerable<LaunchItemConfig> items, params string[] otherPages)
     {
         var config = new LaunchDeckConfig
         {
             DefaultPageId = "home",
+            Layout = layout,
             Pages = { [0] = new LaunchPageConfig { Id = "home", Name = "Home", Items = items.ToList() } }
         };
         config.Pages.AddRange(otherPages.Select(id => new LaunchPageConfig { Id = id, Name = id }));
@@ -62,9 +66,11 @@ public class WidgetFocusTests
         var random = new Random(9);
         for (var page = 0; page < 400; page++)
         {
+            var columns = page % 7 + ConfigLimits.MinColumns;
+            var layout = new LayoutConfig { MaxColumns = columns };
             var items = Enumerable.Range(0, random.Next(2, 25))
-                .Select(i => Tile($"{page}-{i}", random.Next(1, 5), random.Next(1, 5))).ToArray();
-            var tiles = Show(new[] { 200, 300, 400, 600 }[page % 4], items).Layout!.Placements;
+                .Select(i => Tile($"{page}-{i}", random.Next(1, columns + 1), random.Next(1, ConfigLimits.MaxRowSpan + 1))).ToArray();
+            var tiles = Show(layout, 1000, items).Layout!.Placements;
 
             var next = tiles.Select((_, i) => Directions.Select(d => FocusNavigator.FindNeighbor(tiles, i, d))
                 .Where(n => n >= 0).ToArray()).ToArray();

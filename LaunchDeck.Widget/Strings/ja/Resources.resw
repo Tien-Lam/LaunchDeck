@@ -14,5 +14,7 @@
   <data name="EmptyNoAppsMessage" xml:space="preserve"><value>歯車ボタンをクリックしてアプリを追加します</value></data>
   <data name="EmptyNoAppsTitle" xml:space="preserve"><value>設定済みのアプリがありません</value></data>
   <data name="EmptyPageTitle" xml:space="preserve"><value>このページにはアプリがありません</value></data>
+  <data name="ErrorCompanionNoResponse" xml:space="preserve"><value>コンパニオン アプリが応答しませんでした</value></data>
+  <data name="ErrorCompanionNotConnected" xml:space="preserve"><value>コンパニオン アプリに接続されていません</value></data>
   <data name="LoadingText" xml:space="preserve"><value>読み込み中...</value></data>
 </root>
