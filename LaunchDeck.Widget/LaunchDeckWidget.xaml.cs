@@ -735,93 +735,45 @@ public sealed partial class LaunchDeckWidget : Page
         var focusLaunchedApps = _state.Config?.FocusLaunchedApps ?? true;
 
         _launchGeneration++;
-        bool success;
-        bool dismissAfterCompanionLaunch = false;
-        var widget = App.Widget;
         var launchId = Guid.NewGuid().ToString("N");
-        var focusDelayMs = focusLaunchedApps ? FocusAfterCompanionLaunchDelayMs : 0;
         CompanionClient.RemoteLog($"widget-launch[{launchId}]: click type={item.Type} path={item.Path} argsPresent={!string.IsNullOrWhiteSpace(item.Args)} focusSetting={focusLaunchedApps}");
 
-        if (item.Type == "url" || item.Type == "store")
-        {
-            if ((item.Type == "url" || item.Type == "store") && focusLaunchedApps)
-            {
-                success = await CompanionClient.LaunchAsync(
-                    item.Type,
-                    item.Path,
-                    item.Args,
-                    focusLaunchedApp: true,
-                    launchId: launchId,
-                    focusDelayMs: FocusAfterCompanionLaunchDelayMs);
-                dismissAfterCompanionLaunch = success;
-            }
-            else
-            {
-                // Use Game Bar's built-in launcher so Game Bar owns overlay dismissal.
-                try
-                {
-                    CompanionClient.RemoteLog($"widget-launch[{launchId}]: using LaunchUriAsync");
-                    success = widget != null
-                        ? await widget.LaunchUriAsync(new Uri(item.Path))
-                        : await CompanionClient.LaunchAsync(item.Type, item.Path, item.Args, focusLaunchedApps, launchId, focusDelayMs);
-                    dismissAfterCompanionLaunch = widget == null && success;
-                }
-                catch
-                {
-                    CompanionClient.RemoteLog($"widget-launch[{launchId}]: LaunchUriAsync failed; falling back to companion");
-                    success = await CompanionClient.LaunchAsync(item.Type, item.Path, item.Args, focusLaunchedApps, launchId, focusDelayMs);
-                    dismissAfterCompanionLaunch = success;
-                }
-            }
-        }
-        else if (item.Type == "exe")
-        {
-            if (focusLaunchedApps)
-            {
-                success = await CompanionClient.LaunchAsync(
-                    item.Type,
-                    item.Path,
-                    item.Args,
-                    focusLaunchedApp: true,
-                    launchId: launchId,
-                    focusDelayMs: FocusAfterCompanionLaunchDelayMs);
-                dismissAfterCompanionLaunch = success;
-            }
-            // Try LaunchUriAsync with file: URI so Game Bar owns overlay dismissal.
-            // Falls back to companion Process.Start if it fails (e.g. exe with args)
-            else if (widget != null && string.IsNullOrEmpty(item.Args))
-            {
-                try
-                {
-                    CompanionClient.RemoteLog($"widget-launch[{launchId}]: using LaunchUriAsync");
-                    var fileUri = new Uri(item.Path);
-                    success = await widget.LaunchUriAsync(fileUri);
-                }
-                catch
-                {
-                    CompanionClient.RemoteLog($"widget-launch[{launchId}]: LaunchUriAsync failed; falling back to companion");
-                    success = await CompanionClient.LaunchAsync(item.Type, item.Path, item.Args, focusLaunchedApps, launchId, focusDelayMs);
-                    dismissAfterCompanionLaunch = success;
-                }
-            }
-            else
-            {
-                success = await CompanionClient.LaunchAsync(item.Type, item.Path, item.Args, focusLaunchedApps, launchId, focusDelayMs);
-                dismissAfterCompanionLaunch = success;
-            }
-        }
-        else
-        {
-            success = await CompanionClient.LaunchAsync(item.Type, item.Path, item.Args, focusLaunchedApps, launchId, focusDelayMs);
-            dismissAfterCompanionLaunch = success;
-        }
+        // Game Bar closes itself after its own launches, but not after the companion's.
+        var launchedByGameBar = LaunchRoute.PrefersGameBar(item.Type, item.Args, focusLaunchedApps)
+            && await TryLaunchWithGameBarAsync(item.Path, launchId);
+        var success = launchedByGameBar || await CompanionClient.LaunchAsync(
+            item.Type,
+            item.Path,
+            item.Args,
+            focusLaunchedApps,
+            launchId,
+            focusDelayMs: focusLaunchedApps ? FocusAfterCompanionLaunchDelayMs : 0);
 
         // Go through the resting state so that repeating the same result plays again.
         VisualStateManager.GoToState(tile, "NoLaunchFeedback", false);
         VisualStateManager.GoToState(tile, success ? "LaunchSucceeded" : "LaunchFailed", false);
 
-        if (dismissAfterCompanionLaunch)
+        if (success && !launchedByGameBar)
             await TryMinimizeAfterCompanionLaunchAsync(launchId);
+    }
+
+    private static async Task<bool> TryLaunchWithGameBarAsync(string path, string launchId)
+    {
+        var widget = App.Widget;
+        if (widget == null)
+            return false;
+
+        try
+        {
+            var launched = await widget.LaunchUriAsync(new Uri(path));
+            CompanionClient.RemoteLog($"widget-launch[{launchId}]: LaunchUriAsync returned {launched}");
+            return launched;
+        }
+        catch (Exception ex)
+        {
+            CompanionClient.RemoteLog($"widget-launch[{launchId}]: LaunchUriAsync failed {ex.GetType().Name}: {ex.Message}");
+            return false;
+        }
     }
 
     private static async Task TryMinimizeAfterCompanionLaunchAsync(string launchId)

@@ -93,7 +93,7 @@ No exceptions are thrown to callers. All methods return result tuples or nullabl
 
 Launches an application via `Process.Start` with `UseShellExecute = true`. By default, the companion does not call `SetForegroundWindow`, `ShowWindow`, or any other foreground-forcing API after launch; foreground ownership is left to Windows, Game Bar, and the launched application.
 
-**Note:** The widget prefers `XboxGameBarWidget.LaunchUriAsync` for URL and Store launches so Game Bar owns overlay dismissal. The `launch` IPC action is normally the fallback for EXE items with arguments or when `LaunchUriAsync` is unavailable. Because `focusLaunchedApps` defaults to enabled, EXE launches use this action by default so the companion can foreground the launched process window when it can identify one. URL and Store launches continue to prefer `LaunchUriAsync`.
+**Note:** With `focusLaunchedApps` on, which is the default, the widget uses this action for every item. With it off, URL items and EXE items without arguments go to `XboxGameBarWidget.LaunchUriAsync` first, and this action is used if that does not launch them. Store items and EXE items with arguments always use this action. See [Launch and Dismiss](UI.md#launch-and-dismiss).
 
 **Request:**
 
