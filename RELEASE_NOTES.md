@@ -21,7 +21,7 @@ Version 1.1.6 and earlier cannot read the new format. If you may want to go back
 - With "Focus launched apps" off, Store apps open behind Game Bar.
 - Updating from version 1.1.6 or earlier while LaunchDeck is running takes about 30 seconds longer, because the old version closes slowly ([#103](https://github.com/Tien-Lam/LaunchDeck/issues/103)).
 
-The fixes were checked in test builds on one x64 Windows 11 PC: the editor's size at 250% and 300% scaling, touch with input simulated by Windows, and the page tabs with the keyboard. Controllers, a real finger or pen, ARM64 PCs, and what screen readers say were not tested by hand.
+The fixes were checked in test builds on one x64 PC with a preview build of Windows 11: the editor's size at 250% and 300% scaling, touch with input simulated by Windows, and the page tabs with the keyboard. Not tested by hand: controllers, a real finger or pen, ARM64 PCs, what screen readers say, and whether the touch keyboard opens when you tap a text field in the editor.
 
 ## Install or update
 
