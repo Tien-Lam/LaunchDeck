@@ -125,17 +125,16 @@ public sealed class EditorWindowTests : IDisposable
     [Fact]
     public void UnsavedChanges_IncludeANameBeingTyped() => WithWindow((window, vm) =>
     {
-        var editor = (EditorWindow)window;
-        Assert.False(editor.HasUnsavedChanges);
+        Assert.False(window.HasUnsavedChanges);
 
         vm.Tiles[0].BeginRename();
-        Assert.True(editor.HasUnsavedChanges);
+        Assert.True(window.HasUnsavedChanges);
         vm.Tiles[0].EndRename();
-        Assert.False(editor.HasUnsavedChanges);
+        Assert.False(window.HasUnsavedChanges);
 
         vm.SelectedTile = vm.Tiles[1];
         vm.MoveEarlierCommand.Execute(null);
-        Assert.True(editor.HasUnsavedChanges);
+        Assert.True(window.HasUnsavedChanges);
     });
 
     [Fact]
