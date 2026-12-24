@@ -476,22 +476,27 @@ public sealed partial class LaunchDeckWidget : Page
 
     private void OnPageTabLoaded(object sender, RoutedEventArgs e)
     {
+        // A tab that already has focus again after a reload stays in view instead.
         var tab = (ToggleButton)sender;
-        if (tab.IsChecked == true)
+        if (tab.IsChecked == true && GetFocusedTarget()?.Area != FocusArea.PageTab)
             ShowPageTab(tab);
     }
 
     private void OnPageTabGotFocus(object sender, RoutedEventArgs e)
     {
-        // Pressing a tab with the mouse or a finger must not move it away.
+        // Pressing a tab with the mouse or a finger must not move it away. A tab that a reload has
+        // already replaced is unfocused, because focus events arrive late.
         var tab = (ToggleButton)sender;
-        if (tab.FocusState != FocusState.Pointer)
+        if (tab.FocusState is FocusState.Keyboard or FocusState.Programmatic)
             ShowPageTab(tab);
     }
 
     // The scrolling that XAML does on focus can stop before the end of a tab.
     private void ShowPageTab(ToggleButton tab)
     {
+        // New tabs may not have a size yet.
+        PageTabsScroller.UpdateLayout();
+
         // The padding leaves room for the focus border, which is drawn outside the tab.
         var start = tab.TransformToVisual(PageTabs).TransformPoint(new Point()).X;
         var offset = FocusNavigator.ScrollToShow(
