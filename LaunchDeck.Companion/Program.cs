@@ -243,7 +243,10 @@ class Program
                 if (other != widget) other.Dispose();
 
             if (widget == null)
+            {
+                Log.Write("No widget process to watch");
                 return null;
+            }
 
             widget.Exited += (_, _) =>
             {

@@ -24,7 +24,7 @@ The App Service runs in-process with the widget (background task), giving the co
    - `AppServiceName = "com.launchdeck.service"`
    - `PackageFamilyName = Package.Current.Id.FamilyName`
 3. Registers `RequestReceived` handler for inbound messages.
-4. Registers `ServiceClosed` handler that signals an exit event.
+4. Registers `ServiceClosed` handler for step 6.
 5. Calls `OpenAsync()`. If the status is not `AppServiceConnectionStatus.Success`, exits once no editor is open.
 6. Waits until `ServiceClosed` fires or the widget process ends, because Windows does not always report `ServiceClosed`. It then waits until no editor is open, and exits. It exits at once if another companion asks it to, or if Windows does and the editor has no unsaved changes. If another companion asks it to reconnect, it goes back to step 2.
 
@@ -33,7 +33,7 @@ The App Service runs in-process with the widget (background task), giving the co
 1. The system calls `OnBackgroundActivated` when the companion opens the connection.
 2. The widget checks `args.TaskInstance.TriggerDetails` for `AppServiceTriggerDetails`.
 3. Stores the `AppServiceConnection` in the static `App.CompanionConnection` property, making it available to all widget code.
-4. Registers a `ServiceClosed` handler on `_companionConnection` that nulls `CompanionConnection` and calls `TryRelaunchCompanion()` — this is the actual reconnection trigger when the companion process exits or the pipe breaks.
+4. Registers a `ServiceClosed` handler on the connection that nulls `CompanionConnection`, unless a newer connection has replaced it, and calls `TryRelaunchCompanion()` — this is the actual reconnection trigger when the companion process exits or the pipe breaks.
 5. Registers a `Canceled` handler on the background task that disposes the `AppServiceConnection` (to trigger `ServiceClosed` on the companion side), clears `CompanionConnection`, and completes the deferral.
 6. On app suspension (`OnSuspending`), `CompanionConnection` is set to `null`.
 
@@ -42,7 +42,7 @@ The App Service runs in-process with the widget (background task), giving the co
 The connection ends when either:
 
 - The companion process exits (widget receives task cancellation).
-- The widget suspends or is closed (companion receives `ServiceClosed`).
+- The widget suspends or is closed. The companion receives `ServiceClosed`, or notices that the widget process has ended.
 - The system reclaims the background task.
 
 If the connection drops, the widget calls `TryRelaunchCompanion()` which retries with exponential backoff (1s, 2s, 4s delays between attempts). When the companion reconnects, the widget fires the `CompanionConnected` event, which triggers a config reload so the grid is refreshed automatically.

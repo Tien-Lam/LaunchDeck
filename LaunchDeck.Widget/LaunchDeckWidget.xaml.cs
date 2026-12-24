@@ -124,6 +124,10 @@ public sealed partial class LaunchDeckWidget : Page
 
             await EnsureCompanionAsync();
             await LoadConfigAsync(requestInitialFocus: true);
+            // Suspended or closed during the load.
+            if (_released)
+                return;
+
             SubscribeLifecycleEvents();
         }
         catch (Exception ex)
@@ -264,14 +268,22 @@ public sealed partial class LaunchDeckWidget : Page
         if (!_minimizedAfterLaunch)
             return;
 
-        var mode = widget.GameBarDisplayMode;
-        CompanionClient.RemoteLog($"widget-restore: mode={mode} state={widget.WindowState}");
-        if (mode != XboxGameBarDisplayMode.Foreground)
-            return;
+        try
+        {
+            var mode = widget.GameBarDisplayMode;
+            CompanionClient.RemoteLog($"widget-restore: mode={mode} state={widget.WindowState}");
+            if (mode != XboxGameBarDisplayMode.Foreground)
+                return;
 
-        _minimizedAfterLaunch = false;
-        if (widget.WindowState == XboxGameBarWidgetWindowState.Minimized)
-            await widget.RestoreAsync();
+            _minimizedAfterLaunch = false;
+            if (widget.WindowState == XboxGameBarWidgetWindowState.Minimized)
+                await widget.RestoreAsync();
+        }
+        catch (Exception ex)
+        {
+            // The user can still show the widget, and it must load either way.
+            LogWidgetException("RestoreAfterLaunch", ex);
+        }
     }
 
     // If the user shows the widget first and minimizes it again, it must stay minimized.

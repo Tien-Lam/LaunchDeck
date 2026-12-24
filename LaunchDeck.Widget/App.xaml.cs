@@ -13,8 +13,6 @@ namespace LaunchDeck.Widget;
 sealed partial class App : Application
 {
     private XboxGameBarWidget? _widget;
-    private AppServiceConnection? _companionConnection;
-    private BackgroundTaskDeferral? _appServiceDeferral;
     private Task? _companionRelaunchTask;
     private LaunchDeckWidget? _page;
 
@@ -108,15 +106,19 @@ sealed partial class App : Application
 
         if (args.TaskInstance.TriggerDetails is AppServiceTriggerDetails details)
         {
-            _appServiceDeferral = args.TaskInstance.GetDeferral();
-            _companionConnection = details.AppServiceConnection;
-            CompanionConnection = _companionConnection;
+            // Late events of an older connection must not affect a newer one.
+            var deferral = args.TaskInstance.GetDeferral();
+            var connection = details.AppServiceConnection;
+            CompanionConnection = connection;
 
             Services.CompanionClient.RaiseCompanionConnected();
 
-            _companionConnection.RequestReceived += Services.CompanionClient.OnCompanionMessage;
-            _companionConnection.ServiceClosed += (_, _) =>
+            connection.RequestReceived += Services.CompanionClient.OnCompanionMessage;
+            connection.ServiceClosed += (_, _) =>
             {
+                if (CompanionConnection != null && CompanionConnection != connection)
+                    return;
+
                 CompanionConnection = null;
                 ScheduleCompanionRelaunch();
             };
@@ -125,11 +127,11 @@ sealed partial class App : Application
             {
                 // Dispose connection to trigger ServiceClosed on the companion side,
                 // so it releases the mutex and exits instead of becoming a zombie
-                try { _companionConnection?.Dispose(); }
+                try { connection.Dispose(); }
                 catch { }
-                _companionConnection = null;
-                CompanionConnection = null;
-                _appServiceDeferral?.Complete();
+                if (CompanionConnection == connection)
+                    CompanionConnection = null;
+                deferral.Complete();
             };
         }
     }
