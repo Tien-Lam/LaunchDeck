@@ -10,6 +10,7 @@
         WindowStartupLocation="CenterScreen"
         Closing="OnWindowClosing"
         PreviewKeyDown="OnWindowPreviewKeyDown"
+        TouchDown="OnTouchDown"
         Icon="/LaunchDeck.Companion;component/Assets/Icon.png">
     <Window.Resources>
         <ResourceDictionary>

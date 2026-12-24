@@ -296,6 +296,8 @@ Every mouse action has a keyboard shortcut. The shortcuts work while a tile has 
 | Undo / redo | Header buttons | Ctrl+Z / Ctrl+Y or Ctrl+Shift+Z |
 | Save | "Save and Refresh" | Ctrl+S |
 
+With touch, a swipe over the preview scrolls it, also when it starts on a tile, so tiles can't be dragged by touch. A long press opens the tile's right-click menu, which can move, resize and delete it. The resize handle and the sliders can be dragged: `OnTouchDown` keeps the pane around them from taking the finger to scroll. For this, the companion's project file turns on WPF's pointer-based touch input: the older one does not start in a companion launched by the widget, and touch would then only act as a mouse.
+
 The shortcuts are also shown in the right-click menus and in the tooltips of the buttons, with the key names of the user's language.
 
 **Dragging.** The other tiles move to where they would end up, and the dragged tile's faded copy marks its new place. A small tile can fill an earlier hole, so that place can be before the pointer. The preview scrolls when the pointer is near its edge. Dropping on another page in the page list moves the tile to the end of that page, with everything about it unchanged. The current page stays open. Pressing Escape, dropping anywhere else, losing the mouse to another window or switching pages cancels the drag. The change is made with `LayoutEditor`, the same as with the keyboard.

@@ -15,6 +15,11 @@
   <ItemGroup>
     <InternalsVisibleTo Include="LaunchDeck.Tests" />
   </ItemGroup>
+  <!-- WPF's older touch input does not start in a companion launched by the widget. Touch then only acts as a mouse,
+       so a swipe moves tiles instead of scrolling. This uses Windows' pointer messages instead. -->
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="Switch.System.Windows.Input.Stylus.EnablePointerSupport" Value="true" />
+  </ItemGroup>
   <ItemGroup>
     <Resource Include="Assets\Icon.png" />
   </ItemGroup>
