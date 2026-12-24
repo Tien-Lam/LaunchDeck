@@ -573,6 +573,17 @@ public sealed class EditorWindowTests : IDisposable
         }
     });
 
+    /// <summary>Without it, touch only acts as a mouse in the installed editor, and a swipe moves tiles.</summary>
+    [Fact]
+    public void TheCompanion_UsesPointerInputForTouch()
+    {
+        var config = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "LaunchDeck.Companion.runtimeconfig.json"));
+        using var json = System.Text.Json.JsonDocument.Parse(config);
+
+        Assert.True(json.RootElement.GetProperty("runtimeOptions").GetProperty("configProperties")
+            .GetProperty("Switch.System.Windows.Input.Stylus.EnablePointerSupport").GetBoolean());
+    }
+
     [Theory]
     [InlineData(2736, 1776, 1120, 700)]
     // A 2736x1824 screen at 300% scaling
