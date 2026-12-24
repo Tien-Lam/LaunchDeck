@@ -117,12 +117,14 @@ public sealed partial class LaunchDeckWidget : Page
 
         try
         {
+            // After the app was suspended, Game Bar may already be open. Not after the load, because
+            // a launch during it minimizes the widget on purpose.
+            if (_subscribedWidget != null)
+                await RestoreAfterLaunchAsync(_subscribedWidget);
+
             await EnsureCompanionAsync();
             await LoadConfigAsync(requestInitialFocus: true);
             SubscribeLifecycleEvents();
-            // After the app was suspended, Game Bar may already be open.
-            if (_subscribedWidget != null)
-                await RestoreAfterLaunchAsync(_subscribedWidget);
         }
         catch (Exception ex)
         {
@@ -153,10 +155,10 @@ public sealed partial class LaunchDeckWidget : Page
 
         try
         {
+            _subscribedWidget = App.Widget;
             App.Widget.VisibleChanged += OnWidgetVisibleChanged;
             App.Widget.GameBarDisplayModeChanged += OnGameBarDisplayModeChanged;
             App.Widget.WindowStateChanged += OnWidgetWindowStateChanged;
-            _subscribedWidget = App.Widget;
         }
         catch (Exception ex)
         {
