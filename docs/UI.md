@@ -244,7 +244,7 @@ The window's code-behind only follows the mouse and keyboard and opens dialogs. 
 - **Preview** (center): the current page at the widget's smallest, default or largest width (300, 400 or 600 pixels), and how many columns fit. The choice is not saved. Click a tile to select it, or the background to select nothing. An empty page says so.
 - **Inspector** (right): the selected item's fields, or the [page and layout settings](#pages-and-layout-settings) when nothing is selected.
 
-The window opens at 1120x700, or smaller if the screen has less room, and can shrink to 820x480. On a screen with less room than that, for example a small one at a high display scaling, it can shrink to the size of the screen. The panes shrink with it and scroll when needed.
+The window opens at 1120x700, or smaller if the screen has less room, and can shrink to 820x480. On a screen with less room than that, for example a small one at a high display scaling, it opens at the size of the screen. The panes shrink with the window and scroll when needed, but on a screen narrower than 820 the right side of the inspector is cut off.
 
 ### Inspector
 

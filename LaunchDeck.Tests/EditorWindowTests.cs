@@ -580,13 +580,16 @@ public sealed class EditorWindowTests : IDisposable
     // Smaller than the minimum size
     [InlineData(683, 336, 683, 336)]
     public void OnASmallScreen_TheWindowFits(double areaWidth, double areaHeight, double width, double height) =>
-        WithWindow((window, _) =>
+        WpfThread.Run(() =>
         {
+            // Not shown, because Windows also limits it to the size of the test machine's screen.
+            var window = new EditorWindow(Path.Combine(_dir, "config.json"), null);
             window.FitTo(new Size(areaWidth, areaHeight));
-            Pump();
 
-            Assert.Equal(width, window.ActualWidth, 1.0);
-            Assert.Equal(height, window.ActualHeight, 1.0);
+            Assert.Equal((width, height), (window.Width, window.Height));
+            // A larger minimum size would win.
+            Assert.True(window.MinWidth <= width && window.MinHeight <= height);
+            window.Close();
         });
 
     private void WithWindow(Action<EditorWindow, EditorViewModel> test)
