@@ -89,7 +89,7 @@ Each load has a generation number from `BeginLoad`, and a result from an older l
 
 ### Pages
 
-With two or more pages, a tab for each one sits in the bottom row, in config order. Names wider than 110px are trimmed; the tooltip and screen-reader name have the full text. If the tabs don't fit beside the edit button, they scroll sideways.
+With two or more pages, a tab for each one sits in the bottom row, in config order. Names wider than 110px are trimmed; the tooltip and screen-reader name have the full text. If the tabs don't fit beside the edit button, they scroll sideways. The scrolling includes the strip's padding, so the focus border of a tab at the edge is not cut off.
 
 - A newly opened widget shows the default page.
 - While the widget stays open, it remembers the page last picked, including when it is hidden, reloaded or disconnected. This is not saved to disk.

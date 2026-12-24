@@ -4,6 +4,7 @@ using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Threading.Tasks;
 using Windows.ApplicationModel;
+using Windows.Foundation;
 using Windows.System;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Automation;
@@ -662,6 +663,14 @@ public sealed partial class LaunchDeckWidget : Page
     {
         if (_state.CurrentPage != null && _pageTabs.TryGetValue(_state.CurrentPage.Id, out var tab))
             RedirectTabFocus(args, tab);
+    }
+
+    // Scrolling stops at the edge of the tab, but its focus border is drawn just outside it.
+    private void OnPageTabsBringIntoViewRequested(UIElement sender, BringIntoViewRequestedEventArgs args)
+    {
+        var rect = args.TargetRect;
+        args.TargetRect = new Rect(rect.X - PageTabs.Padding.Left, rect.Y,
+            rect.Width + PageTabs.Padding.Left + PageTabs.Padding.Right, rect.Height);
     }
 
     // Tab goes to the remembered tile or the current page, instead of the first one in the group.
