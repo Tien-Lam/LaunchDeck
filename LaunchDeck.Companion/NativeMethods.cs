@@ -54,6 +54,15 @@ internal static class NativeMethods
     [DllImport("user32.dll")]
     private static extern bool IsIconic(nint hWnd);
 
+    [DllImport("user32.dll")]
+    private static extern nint GetAncestor(nint hWnd, uint flags);
+
+    [DllImport("user32.dll")]
+    private static extern int GetWindowLong(nint hWnd, int index);
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmGetWindowAttribute(nint hWnd, int attribute, out int value, int size);
+
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetClassName(nint hWnd, char[] className, int maxCount);
 
@@ -81,8 +90,14 @@ internal static class NativeMethods
     private const int SW_RESTORE = 9;
     private const string CoreWindowClass = "Windows.UI.Core.CoreWindow";
     private const string AppFrameClass = "ApplicationFrameWindow";
+    private const uint GA_ROOTOWNER = 3;
+    private const int GWL_EXSTYLE = -20;
+    private const int WS_EX_TOPMOST = 0x8;
+    private const int DWMWA_CLOAKED = 14;
     // How long to wait for a Store app to get its own window frame.
     private const int StoreFrameTimeoutMs = 2000;
+    // Other windows can still move while Game Bar closes, so look again after this time.
+    private const int FrontRecheckMs = 300;
 
     internal static ForegroundObservation GetForegroundObservation()
     {
@@ -156,15 +171,16 @@ internal static class NativeMethods
             attempts++;
             await Task.Delay(intervalMs);
 
-            // Windows first gives a Store app a bare window and then puts it in a frame. Focusing the
-            // bare window leaves the frame behind other windows, so wait for the frame.
+            // Windows gives a Store app a bare window, and moves it into a frame once it has the focus.
+            // The frame then still lies behind other windows, so focus the bare window and raise the frame.
             if (process != null && launchedProcessId is { } pid && isStoreApp)
             {
                 var frame = FindAppFrame(pid);
                 if (frame != nint.Zero)
                 {
                     targetWindow = GetWindowSnapshot(frame);
-                    if (await TryFocusWindowAsync(frame, [], events, "app-frame"))
+                    if (await TryFocusWindowAsync(frame, [], events, "app-frame", isAppFrame: true) &&
+                        await StaysInFrontAsync(frame, events))
                     {
                         return BuildFocusResult(
                             success: true,
@@ -182,7 +198,11 @@ internal static class NativeMethods
                 }
 
                 if (stopwatch.ElapsedMilliseconds < StoreFrameTimeoutMs && !NeedsNoFrame(process))
+                {
+                    // No names: another window of the same app in the foreground doesn't count.
+                    targetWindow = (await TryFocusProcessMainWindowAsync(process, [], events)).TargetWindow ?? targetWindow;
                     continue;
+                }
             }
 
             if (process != null)
@@ -316,6 +336,44 @@ internal static class NativeMethods
         }, nint.Zero);
 
         return frame;
+    }
+
+    /// <summary>
+    /// True if the frame has the focus and no ordinary window lies above it. The focus alone proves nothing:
+    /// the app's window inside the frame can have it while the frame is behind another program.
+    /// </summary>
+    private static bool IsAppFrameInFront(nint frame, nint foreground)
+    {
+        // Also true for a window inside the frame, and for a dialog that the app opened on it.
+        bool BelongsToFrame(nint hWnd) => hWnd == frame || GetAncestor(hWnd, GA_ROOTOWNER) == frame;
+
+        if (!BelongsToFrame(foreground))
+            return false;
+
+        var inFront = false;
+        // Goes from the front window to the back one.
+        EnumWindows((hWnd, _) =>
+        {
+            if (!IsWindowVisible(hWnd) || IsIconic(hWnd) || IsCloaked(hWnd))
+                return true;
+
+            inFront = BelongsToFrame(hWnd);
+            // Windows that always stay on top, such as the taskbar, don't count, unless the app's own does.
+            return !inFront && (GetWindowLong(hWnd, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
+        }, nint.Zero);
+
+        return inFront;
+    }
+
+    private static bool IsCloaked(nint hWnd) =>
+        DwmGetWindowAttribute(hWnd, DWMWA_CLOAKED, out var cloaked, sizeof(int)) == 0 && cloaked != 0;
+
+    private static async Task<bool> StaysInFrontAsync(nint frame, List<string> events)
+    {
+        await Task.Delay(FrontRecheckMs);
+        var stays = IsAppFrameInFront(frame, GetForegroundWindow());
+        if (!stays) events.Add("app-frame: moved behind another window");
+        return stays;
     }
 
     /// <summary>True if waiting for a frame is pointless, for example for Notepad, which has an ordinary window.</summary>
@@ -496,14 +554,19 @@ internal static class NativeMethods
         string[] expectedProcessNames,
         List<string> events,
         string source,
-        bool restore = true)
+        bool restore = true,
+        bool isAppFrame = false)
     {
         if (hWnd == nint.Zero)
             return false;
 
         var before = GetForegroundSnapshot();
         var target = GetWindowSnapshot(hWnd);
-        if (IsExpectedForeground(before, target, expectedProcessNames))
+        bool HasFocus(WindowSnapshot foreground) => isAppFrame
+            ? IsAppFrameInFront(hWnd, foreground.HWnd)
+            : IsExpectedForeground(foreground, target, expectedProcessNames);
+
+        if (HasFocus(before))
         {
             events.Add($"{source}: already foreground target={target.Describe()} foreground={before.Describe()}");
             return true;
@@ -516,9 +579,11 @@ internal static class NativeMethods
         SendInput(1, new Input[1], Marshal.SizeOf<Input>());
         if (SetForegroundWindow(hWnd))
         {
+            // The app's window in the frame can have the focus already, and then only this raises the frame.
+            if (isAppFrame) BringWindowToTop(hWnd);
             await Task.Delay(75);
             var direct = GetForegroundSnapshot();
-            if (IsExpectedForeground(direct, target, expectedProcessNames))
+            if (HasFocus(direct))
             {
                 events.Add($"{source}: target={target.Describe()} before={before.Describe()} after={direct.Describe()} success=True");
                 return true;
@@ -555,7 +620,7 @@ internal static class NativeMethods
 
         await Task.Delay(75);
         var after = GetForegroundSnapshot();
-        var success = IsExpectedForeground(after, target, expectedProcessNames);
+        var success = HasFocus(after);
         events.Add($"{source}: target={target.Describe()} before={before.Describe()} setForeground={setForeground} lastError={lastError} after={after.Describe()} success={success}");
         return success;
     }

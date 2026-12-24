@@ -15,6 +15,9 @@ Arrange your launcher the way you want it, with pages, larger tiles and a new ed
 - Store apps now open when "Focus launched apps" is off.
 - The pinned widget now follows the transparency set in Game Bar. It was almost fully see-through before.
 - Tooltips no longer stay on the desktop after Game Bar closes.
+- Launched apps come to the front more reliably, and maximized windows keep their size.
+- The widget shows itself again the next time you open Game Bar after a launch.
+- Links without a site icon show a globe instead of a plain green square.
 
 ## Your existing config
 
@@ -26,12 +29,9 @@ Version 1.1.6 and earlier cannot read the new format. If you may want to go back
 
 - Programs that only start another app, such as `calc.exe`, open behind Game Bar. Add the app as a Store item instead.
 - With "Focus launched apps" off, Store apps open behind Game Bar.
-- While the LaunchDeck editor is open, Store apps can open behind it ([#110](https://github.com/Tien-Lam/LaunchDeck/issues/110)).
-- Notepad sometimes opens behind Game Bar ([#104](https://github.com/Tien-Lam/LaunchDeck/issues/104)).
-- After some launches, the widget is minimized the next time you open Game Bar. Select LaunchDeck in the bar to show it ([#100](https://github.com/Tien-Lam/LaunchDeck/issues/100)).
-- Updating while LaunchDeck is running takes about 30 seconds longer than it should ([#103](https://github.com/Tien-Lam/LaunchDeck/issues/103)).
+- Updating from version 1.1.6 or earlier while LaunchDeck is running takes about 30 seconds longer, because the old version closes slowly ([#103](https://github.com/Tien-Lam/LaunchDeck/issues/103)). Later updates are not affected.
 
-Tested by hand on one x64 Windows 11 PC at 200% scaling in English. Touch, controllers, ARM64 PCs, widgets other than 400 pixels wide, other scaling levels, other languages, what screen readers say, and using the widget after the PC sleeps ([#95](https://github.com/Tien-Lam/LaunchDeck/issues/95)) were not tested by hand. Automated tests cover the layout at 300, 400 and 600 pixels, and that every language has every text.
+Tested by hand on one x64 Windows 11 PC at 200% scaling with Windows in English. The widget was checked at 300, 400 and 600 pixels wide, and with its Japanese texts. Touch, controllers, ARM64 PCs, other scaling levels, the editor in other languages, what screen readers say, and using the widget after the PC sleeps ([#95](https://github.com/Tien-Lam/LaunchDeck/issues/95)) were not tested by hand. Automated tests cover the layout at 300, 400 and 600 pixels, and that every language has every text.
 
 ## Install or update
 

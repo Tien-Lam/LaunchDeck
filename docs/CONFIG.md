@@ -296,7 +296,7 @@ The widget (UWP) cannot read arbitrary filesystem paths due to the UWP sandbox. 
 
 ### Load Sequence
 
-1. **Widget starts** -- `LaunchDeckWidget.OnLoaded` fires and calls `EnsureCompanionAsync()`, which launches the companion via `FullTrustProcessLauncher.LaunchFullTrustProcessForCurrentAppAsync()` and then polls for the App Service connection with 3 retry attempts (100ms polling x 100 iterations per attempt).
+1. **Widget starts** -- `LaunchDeckWidget.OnLoaded` fires and calls `Start()`, which calls `EnsureCompanionAsync()`. That launches the companion via `FullTrustProcessLauncher.LaunchFullTrustProcessForCurrentAppAsync()` and then polls for the App Service connection with 3 retry attempts (100ms polling x 100 iterations per attempt).
 
 2. **Widget requests config** -- `CompanionClient.LoadConfigAsync()` sends a `ValueSet` message:
    ```
