@@ -161,7 +161,7 @@ Source under test: `LaunchDeck.Shared/WidgetState.cs`
 
 ### WidgetFocusTests
 
-Tests arrow-key and controller navigation between tiles, page tabs and the edit button, and where focus goes after a redraw. A seeded random test checks 400 mixed-span pages with 2 to 8 columns: every tile must be reachable from every other, and repeating one direction must never loop.
+Tests arrow-key and controller navigation between tiles, page tabs and the edit button, where focus goes after a redraw, and how far the tabs scroll to show the focused one. A seeded random test checks 400 mixed-span pages with 2 to 8 columns: every tile must be reachable from every other, and repeating one direction must never loop.
 
 Source under test: `LaunchDeck.Shared/FocusNavigator.cs`
 

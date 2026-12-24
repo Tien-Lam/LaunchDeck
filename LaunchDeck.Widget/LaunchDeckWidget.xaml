@@ -238,14 +238,14 @@
                           HorizontalScrollMode="Auto"
                           HorizontalScrollBarVisibility="Hidden"
                           VerticalScrollMode="Disabled"
-                          VerticalScrollBarVisibility="Disabled">
+                          VerticalScrollBarVisibility="Disabled"
+                          BringIntoViewOnFocusChange="False">
                 <StackPanel x:Name="PageTabs"
                             Orientation="Horizontal"
                             Spacing="4"
                             Padding="3"
                             TabFocusNavigation="Once"
-                            GettingFocus="OnPageTabsGettingFocus"
-                            BringIntoViewRequested="OnPageTabsBringIntoViewRequested"/>
+                            GettingFocus="OnPageTabsGettingFocus"/>
             </ScrollViewer>
             <ProgressRing x:Name="IconProgress"
                           Grid.Column="1"

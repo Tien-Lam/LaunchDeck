@@ -155,6 +155,16 @@ public static class FocusNavigator
         return best;
     }
 
+    /// <summary>The scroll offset, closest to the current one, at which the range from start to end is in view.</summary>
+    public static double ScrollToShow(double offset, double viewport, double start, double end)
+    {
+        if (end > offset + viewport)
+            offset = end - viewport;
+
+        // Last, so that a range wider than the viewport shows its start.
+        return Math.Min(offset, start);
+    }
+
     /// <summary>The cells a tile covers on screen, along and across the direction of movement. Ends are exclusive.</summary>
     private static (int Start, int End, int CrossStart, int CrossEnd) GetCells(TilePlacement tile, bool horizontal) =>
         horizontal

@@ -468,16 +468,32 @@ public sealed partial class LaunchDeckWidget : Page
             SetToolTip(tab, page.Name);
             tab.Click += OnPageTabClick;
             tab.Loaded += OnPageTabLoaded;
+            tab.GotFocus += OnPageTabGotFocus;
             _pageTabs.Add(page.Id, tab);
             PageTabs.Children.Add(tab);
         }
     }
 
-    private static void OnPageTabLoaded(object sender, RoutedEventArgs e)
+    private void OnPageTabLoaded(object sender, RoutedEventArgs e)
     {
         var tab = (ToggleButton)sender;
         if (tab.IsChecked == true)
-            tab.StartBringIntoView();
+            ShowPageTab(tab);
+    }
+
+    private void OnPageTabGotFocus(object sender, RoutedEventArgs e) => ShowPageTab((ToggleButton)sender);
+
+    // The scrolling that XAML does on focus can stop before the end of a tab.
+    private void ShowPageTab(ToggleButton tab)
+    {
+        // The padding leaves room for the focus border, which is drawn outside the tab.
+        var start = tab.TransformToVisual(PageTabs).TransformPoint(new Point()).X;
+        var offset = FocusNavigator.ScrollToShow(
+            PageTabsScroller.HorizontalOffset,
+            PageTabsScroller.ViewportWidth,
+            start - PageTabs.Padding.Left,
+            start + tab.ActualWidth + PageTabs.Padding.Right);
+        PageTabsScroller.ChangeView(offset, null, null);
     }
 
     private async void OnPageTabClick(object sender, RoutedEventArgs e)
@@ -663,14 +679,6 @@ public sealed partial class LaunchDeckWidget : Page
     {
         if (_state.CurrentPage != null && _pageTabs.TryGetValue(_state.CurrentPage.Id, out var tab))
             RedirectTabFocus(args, tab);
-    }
-
-    // Scrolling stops at the edge of the tab, but its focus border is drawn just outside it.
-    private void OnPageTabsBringIntoViewRequested(UIElement sender, BringIntoViewRequestedEventArgs args)
-    {
-        var rect = args.TargetRect;
-        args.TargetRect = new Rect(rect.X - PageTabs.Padding.Left, rect.Y,
-            rect.Width + PageTabs.Padding.Left + PageTabs.Padding.Right, rect.Height);
     }
 
     // Tab goes to the remembered tile or the current page, instead of the first one in the group.

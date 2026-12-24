@@ -151,4 +151,16 @@ public class WidgetFocusTests
         Assert.Equal("edit", Name(FocusNavigator.Restore(state, FocusTarget.Tile("d"))));
         Assert.Equal("edit", Name(FocusNavigator.Restore(state, FocusTarget.PageTab("home"))));
     }
+
+    // Prevents: a focused page tab that stays partly out of view, or tabs that move for no reason.
+    [Theory]
+    [InlineData(0, 0, 130, 0)]
+    [InlineData(0, 100, 230, 30)]
+    [InlineData(300, 134, 264, 134)]
+    [InlineData(100, 134, 264, 100)]
+    [InlineData(0, 50, 300, 50)]
+    public void ScrollToShow_ScrollsJustFarEnough(double offset, double start, double end, double expected)
+    {
+        Assert.Equal(expected, FocusNavigator.ScrollToShow(offset, viewport: 200, start, end));
+    }
 }
