@@ -8,7 +8,7 @@ using System.Windows.Threading;
 namespace LaunchDeck.Companion.Editor;
 
 /// <summary>
-/// Mouse and keyboard input on the preview and the page list. What a drag or resize results in is decided by
+/// Mouse, touch and keyboard input on the preview and the page list. What a drag or resize results in is decided by
 /// <see cref="EditorViewModel"/>; this only follows the pointer.
 /// </summary>
 public partial class EditorWindow
@@ -24,6 +24,16 @@ public partial class EditorWindow
     private TileViewModel? _resizing;
     private Point _resizeFrom;
     private Size _resizeStart;
+
+    /// <summary>
+    /// The scrolling pane around a resize handle or slider would take the finger to scroll, and the mouse input
+    /// that they work with would then stop. A handled touch can't start scrolling but still acts as the mouse.
+    /// </summary>
+    private void OnTouchDown(object sender, TouchEventArgs e)
+    {
+        var source = e.OriginalSource as DependencyObject;
+        e.Handled = FindAncestor<Thumb>(source) != null || FindAncestor<Slider>(source) != null;
+    }
 
     private void OnSurfaceMouseDown(object sender, MouseButtonEventArgs e)
     {

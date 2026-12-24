@@ -137,6 +137,36 @@ public sealed class EditorWindowTests : IDisposable
         Assert.True(window.HasUnsavedChanges);
     });
 
+    /// <summary>A pane that scrolls by touch would otherwise take the finger, and they would not move.</summary>
+    [Fact]
+    public void ResizeHandleAndSliders_KeepTheFinger() => WithWindow((window, vm) =>
+    {
+        // Shown only while no tile is selected.
+        Assert.All(FindAll<Slider>(window), slider => Assert.True(Touch(slider)));
+
+        vm.SelectedTile = vm.Tiles[1];
+        Pump();
+        var tiles = (ListBox)window.FindName("TileList");
+
+        Assert.True(Touch(Assert.Single(FindAll<Thumb>(tiles), t => t.IsVisible)));
+        Assert.False(Touch(Container(window, "TileList", vm.Tiles[1])));
+
+        static bool Touch(UIElement target)
+        {
+            var args = new TouchEventArgs(new Finger(), 0) { RoutedEvent = UIElement.TouchDownEvent };
+            target.RaiseEvent(args);
+            return args.Handled;
+        }
+    });
+
+    private sealed class Finger() : TouchDevice(1)
+    {
+        public override TouchPointCollection GetIntermediateTouchPoints(IInputElement relativeTo) => [];
+
+        public override TouchPoint GetTouchPoint(IInputElement relativeTo) =>
+            new(this, new Point(), new Rect(), TouchAction.Down);
+    }
+
     [Fact]
     public void UndoDuringAResize_EndsIt() => WithWindow((window, vm) =>
     {

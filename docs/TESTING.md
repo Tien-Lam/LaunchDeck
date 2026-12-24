@@ -303,7 +303,7 @@ Source under test: `LaunchDeck.Companion/Editor/EditorViewModel.cs`, `EditorHist
 
 ### EditorWindowTests
 
-Opens the real editor window off-screen and checks tile positions, selection, the minimum window size that the window fits a small screen, and that the companion is set up for touch. It also checks that every control has a name for screen readers, the Tab order, and that the focus follows moved tiles. Any WPF binding error fails the test, because a mistyped binding compiles and only shows up at run time. Window tests share one WPF thread (`WpfThread`), since a process can only have one WPF `Application`.
+Opens the real editor window off-screen and checks tile positions, selection, the minimum window size, that the window fits a small screen, and that the companion is set up for touch. It also checks that every control has a name for screen readers, the Tab order, and that the focus follows moved tiles. Any WPF binding error fails the test, because a mistyped binding compiles and only shows up at run time. Window tests share one WPF thread (`WpfThread`), since a process can only have one WPF `Application`.
 
 Source under test: `LaunchDeck.Companion/Editor/EditorWindow.xaml`, `EditorTheme.xaml`
 
@@ -550,7 +550,7 @@ environment, checklist results, and linked defects on that GitHub issue.
 - **Manage pages:** Add, rename, reorder, duplicate and delete pages in the editor. Drag a tile onto another page. Choose which page opens first, save, and verify the widget follows.
 - **Layout settings:** Change the columns, tile size, spacing and names on tiles, and preview at 300, 400 and 600 pixels. Save and verify the widget looks like the preview at the same width.
 - **Editor with a keyboard and Narrator:** Add, name, move, resize and delete a tile without the mouse. Verify that Narrator reads the tile, its size, its problems and the dialogs.
-- **Editor with touch:** Select tiles, scroll the preview, and move and resize with the buttons. Dragging a tile by touch scrolls instead.
+- **Editor with touch:** Select tiles, scroll the preview, and move and resize with the buttons. Drag the resize handle and the sliders. Dragging a tile by touch scrolls instead.
 - **Unsaved changes prompt:** Make a change (add, edit, delete, or reorder), then close the window. Verify a themed dialog appears with Save / Don't Save / Cancel options.
 - **Store App Picker scrolling:** Open the Store App Picker and verify smooth scrolling with touch, keyboard arrows, and mouse wheel.
 - **Icon display:** Verify EXE items show extracted icons and URL items show favicons.
