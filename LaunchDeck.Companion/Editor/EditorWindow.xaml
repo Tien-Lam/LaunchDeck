@@ -58,7 +58,7 @@
             </StackPanel>
         </DockPanel>
 
-        <!-- Proportional widths shrink with the window; the minimums fit the window's minimum width. -->
+        <!-- Proportional widths shrink with the window; the minimums fit the minimum width set above. -->
         <Grid Margin="20,0,20,20">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="2*" MinWidth="170"/>
