@@ -55,7 +55,7 @@ internal static class NativeMethods
     private static extern bool IsIconic(nint hWnd);
 
     [DllImport("user32.dll")]
-    private static extern bool IsChild(nint hWndParent, nint hWnd);
+    private static extern nint GetAncestor(nint hWnd, uint flags);
 
     [DllImport("user32.dll")]
     private static extern int GetWindowLong(nint hWnd, int index);
@@ -90,6 +90,7 @@ internal static class NativeMethods
     private const int SW_RESTORE = 9;
     private const string CoreWindowClass = "Windows.UI.Core.CoreWindow";
     private const string AppFrameClass = "ApplicationFrameWindow";
+    private const uint GA_ROOTOWNER = 3;
     private const int GWL_EXSTYLE = -20;
     private const int WS_EX_TOPMOST = 0x8;
     private const int DWMWA_CLOAKED = 14;
@@ -343,22 +344,25 @@ internal static class NativeMethods
     /// </summary>
     private static bool IsAppFrameInFront(nint frame, nint foreground)
     {
-        if (foreground != frame && !IsChild(frame, foreground))
+        // Also true for a window inside the frame, and for a dialog that the app opened on it.
+        bool BelongsToFrame(nint hWnd) => hWnd == frame || GetAncestor(hWnd, GA_ROOTOWNER) == frame;
+
+        if (!BelongsToFrame(foreground))
             return false;
 
-        var front = nint.Zero;
+        var inFront = false;
         // Goes from the front window to the back one.
         EnumWindows((hWnd, _) =>
         {
-            if (!IsWindowVisible(hWnd) || IsIconic(hWnd) || IsCloaked(hWnd) ||
-                (GetWindowLong(hWnd, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0)
+            if (!IsWindowVisible(hWnd) || IsIconic(hWnd) || IsCloaked(hWnd))
                 return true;
 
-            front = hWnd;
-            return false;
+            inFront = BelongsToFrame(hWnd);
+            // Windows that always stay on top, such as the taskbar, don't count, unless the app's own does.
+            return !inFront && (GetWindowLong(hWnd, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
         }, nint.Zero);
 
-        return front == frame;
+        return inFront;
     }
 
     private static bool IsCloaked(nint hWnd) =>
