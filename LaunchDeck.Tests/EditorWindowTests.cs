@@ -121,6 +121,22 @@ public sealed class EditorWindowTests : IDisposable
         Assert.Contains("\"Typed\"", File.ReadAllText(Path.Combine(_dir, "config.json")));
     });
 
+    // Prevents: an update of LaunchDeck closing the editor and losing the changes.
+    [Fact]
+    public void UnsavedChanges_IncludeANameBeingTyped() => WithWindow((window, vm) =>
+    {
+        Assert.False(window.HasUnsavedChanges);
+
+        vm.Tiles[0].BeginRename();
+        Assert.True(window.HasUnsavedChanges);
+        vm.Tiles[0].EndRename();
+        Assert.False(window.HasUnsavedChanges);
+
+        vm.SelectedTile = vm.Tiles[1];
+        vm.MoveEarlierCommand.Execute(null);
+        Assert.True(window.HasUnsavedChanges);
+    });
+
     [Fact]
     public void UndoDuringAResize_EndsIt() => WithWindow((window, vm) =>
     {

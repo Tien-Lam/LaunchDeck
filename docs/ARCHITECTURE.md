@@ -91,14 +91,15 @@ All communication uses `ValueSet` messages over `AppServiceConnection`. Every re
 - Launched by widget via `FullTrustProcessLauncher` on load
 - Named mutex (`Local\LaunchDeckCompanion`) prevents duplicate instances. A second companion asks the first to reconnect and then exits, or replaces it if it does not answer; see [IPC](IPC.md#connection-lifecycle)
 - Logs diagnostics to `%LOCALAPPDATA%\LaunchDeck\companion.log` via `Log.cs`
-- Registers a `ServiceClosed` handler that signals an exit event, so the companion exits when the App Service connection closes (Game Bar dismisses widget)
+- Exits when the App Service connection closes or the widget process ends, but not before an open editor is closed
+- `ShutdownListener` has a hidden window through which Windows asks the companion to close, for example to update or remove the package. It agrees unless the editor has unsaved changes. Windows then waits 30 seconds, in which the user can save, before it ends the process
 - On the widget side, the `ServiceClosed` handler sets `CompanionConnection = null` and calls `TryRelaunchCompanion()` with exponential backoff (1s, 2s, 4s) to re-establish the connection
 - `OutputType=WinExe` -- no console window
 
 ### Game Bar Integration
 - Widget registered as `microsoft.gameBarUIExtension` in `LaunchDeck.Package/Package.appxmanifest` (not the UWP project's own manifest)
-- Hardcoded dark theme (`#202020` background, `RequestedTheme="Dark"`) -- subscribes to Game Bar `RequestedOpacityChanged` and `VisibleChanged` events (opacity adjusts background alpha; showing the widget reloads the config, hiding it closes any open tooltip) but not theme events
-- The companion launches items and, with `focusLaunchedApps` on (the default), brings the launched app to the front when possible. It waits briefly first, so Game Bar can close its overlay. With the setting off, URL items and EXE items without arguments go through `XboxGameBarWidget.LaunchUriAsync` instead, so Game Bar closes itself; the companion is the fallback. Launches carry a correlation ID in the log. Successful companion launches minimize the widget when it is not pinned. See [Launch and Dismiss](UI.md#launch-and-dismiss).
+- Hardcoded dark theme (`#202020` background, `RequestedTheme="Dark"`) -- subscribes to Game Bar `RequestedOpacityChanged`, `VisibleChanged`, `GameBarDisplayModeChanged` and `WindowStateChanged` events (opacity adjusts background alpha; showing the widget reloads the config, hiding it closes any open tooltip; the last two restore a widget that a launch minimized) but not theme events
+- The companion launches items and, with `focusLaunchedApps` on (the default), brings the launched app to the front when possible. It waits briefly first, so Game Bar can close its overlay. With the setting off, URL items and EXE items without arguments go through `XboxGameBarWidget.LaunchUriAsync` instead, so Game Bar closes itself; the companion is the fallback. Launches carry a correlation ID in the log. Successful companion launches minimize the widget when it is not pinned, and it restores itself the next time Game Bar opens. See [Launch and Dismiss](UI.md#launch-and-dismiss).
 - User-facing package, widget, and editor strings are resource-backed. The package and UWP widget use `Strings\<language>\Resources.resw`; the WPF companion editor uses `Resources\Strings*.resx`.
 - Deploy via `deploy.ps1` (`Add-AppxPackage -Register`) or VS (F5)
 

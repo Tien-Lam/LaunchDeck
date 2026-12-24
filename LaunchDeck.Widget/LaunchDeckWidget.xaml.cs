@@ -24,6 +24,7 @@ public sealed partial class LaunchDeckWidget : Page
     private bool _eventsSubscribed;
     private bool _released;
     private bool _hidden;
+    private bool _minimizedAfterLaunch;
     private ToolTip? _lastToolTip;
     private XboxGameBarWidget? _subscribedWidget;
     private readonly object _ensureCompanionLock = new();
@@ -105,7 +106,10 @@ public sealed partial class LaunchDeckWidget : Page
         }
     }
 
-    private async void OnLoaded(object sender, RoutedEventArgs e)
+    private void OnLoaded(object sender, RoutedEventArgs e) => Start();
+
+    /// <summary>Starts or, after the app was suspended, restarts the work of the widget.</summary>
+    internal async void Start()
     {
         _released = false;
         // Before the first load, which can take a while, so that hiding the widget closes a tooltip.
@@ -113,13 +117,22 @@ public sealed partial class LaunchDeckWidget : Page
 
         try
         {
+            // After the app was suspended, Game Bar may already be open. Not after the load, because
+            // a launch during it minimizes the widget on purpose.
+            if (_subscribedWidget != null)
+                await RestoreAfterLaunchAsync(_subscribedWidget);
+
             await EnsureCompanionAsync();
             await LoadConfigAsync(requestInitialFocus: true);
+            // Suspended or closed during the load.
+            if (_released)
+                return;
+
             SubscribeLifecycleEvents();
         }
         catch (Exception ex)
         {
-            LogWidgetException("OnLoaded", ex);
+            LogWidgetException("Start", ex);
             _state.Fail(ex.Message);
             Render();
         }
@@ -146,8 +159,10 @@ public sealed partial class LaunchDeckWidget : Page
 
         try
         {
-            App.Widget.VisibleChanged += OnWidgetVisibleChanged;
             _subscribedWidget = App.Widget;
+            App.Widget.VisibleChanged += OnWidgetVisibleChanged;
+            App.Widget.GameBarDisplayModeChanged += OnGameBarDisplayModeChanged;
+            App.Widget.WindowStateChanged += OnWidgetWindowStateChanged;
         }
         catch (Exception ex)
         {
@@ -195,6 +210,12 @@ public sealed partial class LaunchDeckWidget : Page
         try { widget.VisibleChanged -= OnWidgetVisibleChanged; }
         catch (Exception ex) { LogWidgetException("Unsubscribe VisibleChanged", ex); }
 
+        try { widget.GameBarDisplayModeChanged -= OnGameBarDisplayModeChanged; }
+        catch (Exception ex) { LogWidgetException("Unsubscribe GameBarDisplayModeChanged", ex); }
+
+        try { widget.WindowStateChanged -= OnWidgetWindowStateChanged; }
+        catch (Exception ex) { LogWidgetException("Unsubscribe WindowStateChanged", ex); }
+
         try { widget.RequestedOpacityChanged -= OnWidgetRequestedOpacityChanged; }
         catch (Exception ex) { LogWidgetException("Unsubscribe RequestedOpacityChanged", ex); }
     }
@@ -233,6 +254,46 @@ public sealed partial class LaunchDeckWidget : Page
 
             // Until the other events are subscribed, the first load is still running or has failed.
             return visible && _eventsSubscribed ? LoadConfigAsync() : Task.CompletedTask;
+        });
+    }
+
+    // Launching minimizes the widget so that Game Bar closes. Show it again the next time Game Bar opens.
+    private async void OnGameBarDisplayModeChanged(XboxGameBarWidget sender, object args)
+    {
+        await RunOnWidgetDispatcherAsync("GameBarDisplayModeChanged", () => RestoreAfterLaunchAsync(sender));
+    }
+
+    private async Task RestoreAfterLaunchAsync(XboxGameBarWidget widget)
+    {
+        if (!_minimizedAfterLaunch)
+            return;
+
+        try
+        {
+            var mode = widget.GameBarDisplayMode;
+            CompanionClient.RemoteLog($"widget-restore: mode={mode} state={widget.WindowState}");
+            if (mode != XboxGameBarDisplayMode.Foreground)
+                return;
+
+            _minimizedAfterLaunch = false;
+            if (widget.WindowState == XboxGameBarWidgetWindowState.Minimized)
+                await widget.RestoreAsync();
+        }
+        catch (Exception ex)
+        {
+            // The user can still show the widget, and it must load either way.
+            LogWidgetException("RestoreAfterLaunch", ex);
+        }
+    }
+
+    // If the user shows the widget first and minimizes it again, it must stay minimized.
+    private async void OnWidgetWindowStateChanged(XboxGameBarWidget sender, object args)
+    {
+        await RunOnWidgetDispatcherAsync("WindowStateChanged", () =>
+        {
+            if (sender.WindowState == XboxGameBarWidgetWindowState.Restored)
+                _minimizedAfterLaunch = false;
+            return Task.CompletedTask;
         });
     }
 
@@ -777,7 +838,7 @@ public sealed partial class LaunchDeckWidget : Page
         }
     }
 
-    private static async Task TryMinimizeAfterCompanionLaunchAsync(string launchId)
+    private async Task TryMinimizeAfterCompanionLaunchAsync(string launchId)
     {
         var widget = App.Widget;
         if (widget == null)
@@ -788,6 +849,7 @@ public sealed partial class LaunchDeckWidget : Page
             if (!widget.Pinned)
             {
                 CompanionClient.RemoteLog($"widget-launch[{launchId}]: minimizing unpinned widget after companion launch");
+                _minimizedAfterLaunch = true;
                 await widget.MinimizeAsync();
             }
             else
@@ -797,6 +859,7 @@ public sealed partial class LaunchDeckWidget : Page
         }
         catch (Exception ex)
         {
+            _minimizedAfterLaunch = false;
             // Some Game Bar host states reject MinimizeAsync; launching still succeeded.
             CompanionClient.RemoteLog($"widget-launch[{launchId}]: MinimizeAsync failed {ex.GetType().Name}: {ex.Message}");
         }

@@ -15,6 +15,9 @@ public partial class EditorWindow : Window
 {
     private EditorViewModel ViewModel => (EditorViewModel)DataContext;
 
+    /// <summary>A name still being typed on a tile or page counts as a change.</summary>
+    internal bool HasUnsavedChanges => ViewModel.IsDirty || ViewModel.Renaming != null;
+
     public EditorWindow(string configPath, Action? onSaved)
     {
         InitializeComponent();

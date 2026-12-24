@@ -212,6 +212,10 @@ Tests the companion process launch logic (`LaunchDeck.Companion.LaunchHandler`) 
 
 Source under test: `LaunchDeck.Companion/LaunchHandler.cs`
 
+### ShutdownListenerTests
+
+Tests how the companion answers when Windows asks it to close (`LaunchDeck.Companion.ShutdownListener`): it closes only once Windows confirms, and refuses while the editor has unsaved changes.
+
 ### FocusTargetResolverTests
 
 Tests how the companion decides which process to bring to the front (`LaunchDeck.Companion.FocusTargetResolver`): the process name of an EXE item, and the browser's path in the registered open command for a URL.
@@ -534,6 +538,9 @@ environment, checklist results, and linked defects on that GitHub issue.
 - **Tooltips:** Point at the edit button until its tooltip shows, then press Win+G. Verify the tooltip disappears with the widget and shows again after you reopen Game Bar. Repeat with a page tab that has a long name.
 - **EXE launch:** Click an EXE-type item. Verify the application starts.
 - **Focus behavior:** With the default `Focus launched apps` setting on, launch EXE, URL, and Store items from an active game. Verify EXE launches are foregrounded when Windows exposes a process/window, and verify Store apps still dismiss Game Bar consistently. Turn the setting off, save, then launch an EXE, a URL and a Store item again. Verify each one opens once, and that LaunchDeck does not pull focus back after the target starts.
+- **Launch with the editor open:** With the editor open and in front, launch a Store item such as Calculator, then again with one Calculator already open. Verify the new window opens in front of the editor.
+- **Widget after a launch:** Launch an EXE item from the unpinned widget, then press Win+G. Verify the widget shows again. Minimize it yourself, close and reopen Game Bar, and verify it stays minimized.
+- **Update and removal:** Update or remove the package while the widget is in use. Verify it takes a few seconds and that Windows logs no hang for `LaunchDeck.Companion`. Repeat with unsaved changes in the editor, and verify you get time to save.
 - **URL launch:** Click a URL-type item. Verify the browser opens to the correct URL.
 - **Store app launch:** Click a store-type item. Verify the store app launches.
 - **Editor comes to the front:** With another program in front, open Game Bar and click the gear button. Verify the editor appears in front of that program. Repeat with the editor already open behind it, and with a maximized editor, which must stay maximized.

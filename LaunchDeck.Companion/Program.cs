@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using LaunchDeck.Shared;
@@ -20,6 +21,7 @@ class Program
     private static AppServiceConnection? _connection;
     private static readonly ManualResetEvent ExitEvent = new(false);
     private static readonly AutoResetEvent ReconnectEvent = new(false);
+    private static readonly ManualResetEvent ServiceClosedEvent = new(false);
     private static EventWaitHandle? _reconnectAcknowledgedEvent;
     private static EventWaitHandle? _takeoverAcknowledgedEvent;
     private static int _reconnectRequested;
@@ -86,6 +88,8 @@ class Program
                 null,
                 Timeout.InfiniteTimeSpan,
                 executeOnlyOnce: false);
+
+            ShutdownListener.Start(() => !EditorManager.HasUnsavedChanges, OnShutdownRequested);
 
             return await RunAppServiceLoopAsync();
         }
@@ -185,8 +189,8 @@ class Program
     {
         while (true)
         {
-            ExitEvent.Reset();
             ReconnectEvent.Reset();
+            ServiceClosedEvent.Reset();
             Interlocked.Exchange(ref _reconnectRequested, 0);
 
             using var connection = new AppServiceConnection
@@ -201,17 +205,20 @@ class Program
 
             var status = await connection.OpenAsync();
             Log.Write($"AppService.OpenAsync -> {status}");
-            if (status != AppServiceConnectionStatus.Success)
-            {
-                _connection = null;
-                return 1;
-            }
+            var connected = status == AppServiceConnectionStatus.Success;
+            using var widget = connected ? WatchWidgetProcess() : null;
 
-            var signaled = WaitHandle.WaitAny(new WaitHandle[] { ExitEvent, ReconnectEvent });
+            var signaled = connected
+                ? WaitHandle.WaitAny(new WaitHandle[] { ExitEvent, ReconnectEvent, ServiceClosedEvent })
+                : 2;
 
             connection.RequestReceived -= OnRequestReceived;
             connection.ServiceClosed -= OnServiceClosed;
             _connection = null;
+
+            // The user can still be editing after Game Bar has closed the widget.
+            if (signaled == 2)
+                signaled = WaitHandle.WaitAny(new WaitHandle[] { ExitEvent, ReconnectEvent, EditorManager.Closed });
 
             if (signaled == 1)
             {
@@ -219,7 +226,41 @@ class Program
                 continue;
             }
 
-            return 0;
+            return connected ? 0 : 1;
+        }
+    }
+
+    /// <summary>Windows does not always report ServiceClosed when the widget ends, so also watch its process.</summary>
+    private static Process? WatchWidgetProcess()
+    {
+        Process? widget = null;
+        try
+        {
+            // One that is just closing can still be there.
+            var processes = Process.GetProcessesByName("LaunchDeck.Widget");
+            widget = processes.OrderByDescending(NativeMethods.GetProcessStartTime).FirstOrDefault();
+            foreach (var other in processes)
+                if (other != widget) other.Dispose();
+
+            if (widget == null)
+            {
+                Log.Write("No widget process to watch");
+                return null;
+            }
+
+            widget.Exited += (_, _) =>
+            {
+                Log.Write("Widget process ended - exiting once no editor is open");
+                ServiceClosedEvent.Set();
+            };
+            widget.EnableRaisingEvents = true;
+            return widget;
+        }
+        catch (Exception ex)
+        {
+            Log.Write($"Cannot watch the widget process: {ex.GetType().Name}: {ex.Message}");
+            widget?.Dispose();
+            return null;
         }
     }
 
@@ -232,7 +273,13 @@ class Program
             return;
         }
 
-        Log.Write("ServiceClosed - exiting");
+        Log.Write("ServiceClosed - exiting once no editor is open");
+        ServiceClosedEvent.Set();
+    }
+
+    private static void OnShutdownRequested()
+    {
+        Log.Write("Windows asked the companion to close; exiting");
         ExitEvent.Set();
     }
 

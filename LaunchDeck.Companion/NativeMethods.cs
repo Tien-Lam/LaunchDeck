@@ -51,7 +51,38 @@ internal static class NativeMethods
     [DllImport("user32.dll")]
     private static extern nint GetLastActivePopup(nint hWnd);
 
+    [DllImport("user32.dll")]
+    private static extern bool IsIconic(nint hWnd);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetClassName(nint hWnd, char[] className, int maxCount);
+
+    [DllImport("user32.dll")]
+    private static extern uint SendInput(uint count, Input[] inputs, int size);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Input
+    {
+        public uint Type;
+        public MouseInput Mouse;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MouseInput
+    {
+        public int X;
+        public int Y;
+        public uint MouseData;
+        public uint Flags;
+        public uint Time;
+        public nint ExtraInfo;
+    }
+
     private const int SW_RESTORE = 9;
+    private const string CoreWindowClass = "Windows.UI.Core.CoreWindow";
+    private const string AppFrameClass = "ApplicationFrameWindow";
+    // How long to wait for a Store app to get its own window frame.
+    private const int StoreFrameTimeoutMs = 2000;
 
     internal static ForegroundObservation GetForegroundObservation()
     {
@@ -104,6 +135,7 @@ internal static class NativeMethods
         WindowSnapshot? targetWindow = null;
         var launchedProcessId = TryGetProcessId(process);
         var launchedProcessName = TryGetProcessName(process);
+        var isStoreApp = string.Equals(launchType, "store", StringComparison.OrdinalIgnoreCase);
 
         if (processNames.Length == 0)
         {
@@ -123,6 +155,35 @@ internal static class NativeMethods
         {
             attempts++;
             await Task.Delay(intervalMs);
+
+            // Windows first gives a Store app a bare window and then puts it in a frame. Focusing the
+            // bare window leaves the frame behind other windows, so wait for the frame.
+            if (process != null && launchedProcessId is { } pid && isStoreApp)
+            {
+                var frame = FindAppFrame(pid);
+                if (frame != nint.Zero)
+                {
+                    targetWindow = GetWindowSnapshot(frame);
+                    if (await TryFocusWindowAsync(frame, [], events, "app-frame"))
+                    {
+                        return BuildFocusResult(
+                            success: true,
+                            reason: "focused launched app frame",
+                            attempts,
+                            stopwatch,
+                            processNames,
+                            launchedProcessId,
+                            launchedProcessName,
+                            targetWindow,
+                            events);
+                    }
+
+                    continue;
+                }
+
+                if (stopwatch.ElapsedMilliseconds < StoreFrameTimeoutMs && !NeedsNoFrame(process))
+                    continue;
+            }
 
             if (process != null)
             {
@@ -232,6 +293,53 @@ internal static class NativeMethods
         };
     }
 
+    /// <summary>The frame that holds this process's window, or zero if it has none (yet).</summary>
+    private static nint FindAppFrame(int processId)
+    {
+        var frame = nint.Zero;
+        EnumWindows((hWnd, _) =>
+        {
+            if (!IsWindowVisible(hWnd) || GetClassName(hWnd) != AppFrameClass)
+                return true;
+
+            EnumChildWindows(hWnd, (child, _) =>
+            {
+                GetWindowThreadProcessId(child, out var childProcessId);
+                if (childProcessId != processId)
+                    return true;
+
+                frame = hWnd;
+                return false;
+            }, nint.Zero);
+
+            return frame == nint.Zero;
+        }, nint.Zero);
+
+        return frame;
+    }
+
+    /// <summary>True if waiting for a frame is pointless, for example for Notepad, which has an ordinary window.</summary>
+    private static bool NeedsNoFrame(Process process)
+    {
+        try
+        {
+            process.Refresh();
+            // A process that handed over to a running one has exited, and never gets a window.
+            return process.HasExited ||
+                   process.MainWindowHandle != nint.Zero && GetClassName(process.MainWindowHandle) != CoreWindowClass;
+        }
+        catch
+        {
+            return true;
+        }
+    }
+
+    private static string GetClassName(nint hWnd)
+    {
+        var name = new char[256];
+        return new string(name, 0, GetClassName(hWnd, name, name.Length));
+    }
+
     private static async Task<(bool Success, WindowSnapshot? TargetWindow)> TryFocusProcessMainWindowAsync(
         Process process,
         string[] expectedProcessNames,
@@ -311,7 +419,7 @@ internal static class NativeMethods
         return (false, targetWindow);
     }
 
-    private static DateTime GetProcessStartTime(Process process)
+    internal static DateTime GetProcessStartTime(Process process)
     {
         try { return process.StartTime; }
         catch { return DateTime.MinValue; }
@@ -401,6 +509,22 @@ internal static class NativeMethods
             return true;
         }
 
+        // Showing a maximized window this way would shrink it.
+        if (restore && IsIconic(hWnd)) ShowWindow(hWnd, SW_RESTORE);
+
+        // Windows lets the process that sent the last input change the foreground window. This input does nothing.
+        SendInput(1, new Input[1], Marshal.SizeOf<Input>());
+        if (SetForegroundWindow(hWnd))
+        {
+            await Task.Delay(75);
+            var direct = GetForegroundSnapshot();
+            if (IsExpectedForeground(direct, target, expectedProcessNames))
+            {
+                events.Add($"{source}: target={target.Describe()} before={before.Describe()} after={direct.Describe()} success=True");
+                return true;
+            }
+        }
+
         var foregroundWindow = before.HWnd;
         var currentThreadId = GetCurrentThreadId();
         var targetThreadId = GetWindowThreadProcessId(hWnd, out _);
@@ -416,8 +540,6 @@ internal static class NativeMethods
         var lastError = 0;
         try
         {
-            // Also shrinks a maximized window.
-            if (restore) ShowWindow(hWnd, SW_RESTORE);
             BringWindowToTop(hWnd);
             SetFocus(hWnd);
             setForeground = SetForegroundWindow(hWnd);

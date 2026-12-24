@@ -13,9 +13,8 @@ namespace LaunchDeck.Widget;
 sealed partial class App : Application
 {
     private XboxGameBarWidget? _widget;
-    private AppServiceConnection? _companionConnection;
-    private BackgroundTaskDeferral? _appServiceDeferral;
     private Task? _companionRelaunchTask;
+    private LaunchDeckWidget? _page;
 
     public static AppServiceConnection? CompanionConnection { get; private set; }
     public static XboxGameBarWidget? Widget { get; private set; }
@@ -24,6 +23,7 @@ sealed partial class App : Application
     {
         this.InitializeComponent();
         this.Suspending += OnSuspending;
+        this.Resuming += OnResuming;
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
@@ -62,6 +62,7 @@ sealed partial class App : Application
                     Widget = _widget;
 
                     rootFrame.Navigate(typeof(LaunchDeckWidget));
+                    _page = rootFrame.Content as LaunchDeckWidget;
                     Window.Current.Closed += OnWindowClosed;
                     Window.Current.Activate();
                 }
@@ -93,6 +94,7 @@ sealed partial class App : Application
         if (Window.Current.Content is Frame { Content: LaunchDeckWidget page })
             page.ReleaseForWidgetLifecycle();
 
+        _page = null;
         _widget = null;
         Widget = null;
     }
@@ -104,15 +106,19 @@ sealed partial class App : Application
 
         if (args.TaskInstance.TriggerDetails is AppServiceTriggerDetails details)
         {
-            _appServiceDeferral = args.TaskInstance.GetDeferral();
-            _companionConnection = details.AppServiceConnection;
-            CompanionConnection = _companionConnection;
+            // Late events of an older connection must not affect a newer one.
+            var deferral = args.TaskInstance.GetDeferral();
+            var connection = details.AppServiceConnection;
+            CompanionConnection = connection;
 
             Services.CompanionClient.RaiseCompanionConnected();
 
-            _companionConnection.RequestReceived += Services.CompanionClient.OnCompanionMessage;
-            _companionConnection.ServiceClosed += (_, _) =>
+            connection.RequestReceived += Services.CompanionClient.OnCompanionMessage;
+            connection.ServiceClosed += (_, _) =>
             {
+                if (CompanionConnection != null && CompanionConnection != connection)
+                    return;
+
                 CompanionConnection = null;
                 ScheduleCompanionRelaunch();
             };
@@ -121,11 +127,11 @@ sealed partial class App : Application
             {
                 // Dispose connection to trigger ServiceClosed on the companion side,
                 // so it releases the mutex and exits instead of becoming a zombie
-                try { _companionConnection?.Dispose(); }
+                try { connection.Dispose(); }
                 catch { }
-                _companionConnection = null;
-                CompanionConnection = null;
-                _appServiceDeferral?.Complete();
+                if (CompanionConnection == connection)
+                    CompanionConnection = null;
+                deferral.Complete();
             };
         }
     }
@@ -156,8 +162,26 @@ sealed partial class App : Application
     private void OnSuspending(object sender, SuspendingEventArgs e)
     {
         var deferral = e.SuspendingOperation.GetDeferral();
-        ReleaseWidget();
+        // Keep the widget: after resuming, Game Bar goes on with the same one.
+        _page?.ReleaseForWidgetLifecycle();
         CompanionConnection = null;
         deferral.Complete();
+    }
+
+    private async void OnResuming(object sender, object e)
+    {
+        var page = _page;
+        if (page == null)
+            return;
+
+        try
+        {
+            // Resuming is not raised on the page's thread.
+            await page.Dispatcher.RunAsync(Windows.UI.Core.CoreDispatcherPriority.Normal, page.Start);
+        }
+        catch
+        {
+            // The widget was closed in the meantime.
+        }
     }
 }

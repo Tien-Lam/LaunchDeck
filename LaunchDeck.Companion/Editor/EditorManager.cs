@@ -10,8 +10,32 @@ public static class EditorManager
 {
     private static Thread? _staThread;
     private static System.Windows.Threading.Dispatcher? _dispatcher;
-    private static Window? _editorWindow;
+    private static Editor.EditorWindow? _editorWindow;
     private static readonly object Lock = new();
+    private static readonly ManualResetEvent ClosedEvent = new(true);
+
+    /// <summary>Set while no editor is open.</summary>
+    internal static WaitHandle Closed => ClosedEvent;
+
+    /// <summary>Can be called from any thread. True also if the editor does not answer.</summary>
+    internal static bool HasUnsavedChanges
+    {
+        get
+        {
+            var window = _editorWindow;
+            if (window == null) return false;
+            try
+            {
+                return window.Dispatcher.Invoke(() => window.HasUnsavedChanges,
+                    System.Windows.Threading.DispatcherPriority.Send, CancellationToken.None, TimeSpan.FromSeconds(2));
+            }
+            catch (Exception ex)
+            {
+                Log.Write($"EditorManager: unsaved changes unknown — {Log.Describe(ex)}");
+                return true;
+            }
+        }
+    }
 
     private static void EnsureStaThread()
     {
@@ -63,11 +87,13 @@ public static class EditorManager
 
             Log.Write("EditorManager: creating new window");
             _editorWindow = new Editor.EditorWindow(configPath, onSaved);
+            ClosedEvent.Reset();
             _editorWindow.Closed += (_, _) =>
             {
                 Log.Write("EditorManager: window closed");
                 lock (Lock)
                     _editorWindow = null;
+                ClosedEvent.Set();
             };
             _editorWindow.Show();
             _ = BringToFrontAsync(_editorWindow);
