@@ -17,7 +17,25 @@ public static class EditorManager
     /// <summary>Set while no editor is open.</summary>
     internal static WaitHandle Closed => ClosedEvent;
 
-    internal static bool HasUnsavedChanges => _editorWindow?.HasUnsavedChanges == true;
+    /// <summary>Can be called from any thread. True also if the editor does not answer.</summary>
+    internal static bool HasUnsavedChanges
+    {
+        get
+        {
+            var window = _editorWindow;
+            if (window == null) return false;
+            try
+            {
+                return window.Dispatcher.Invoke(() => window.HasUnsavedChanges,
+                    System.Windows.Threading.DispatcherPriority.Send, CancellationToken.None, TimeSpan.FromSeconds(2));
+            }
+            catch (Exception ex)
+            {
+                Log.Write($"EditorManager: unsaved changes unknown — {Log.Describe(ex)}");
+                return true;
+            }
+        }
+    }
 
     private static void EnsureStaThread()
     {
@@ -33,8 +51,6 @@ public static class EditorManager
 #pragma warning disable WPF0001
                 app.ThemeMode = ThemeMode.Dark;
 #pragma warning restore WPF0001
-                // Otherwise WPF closes the editor even if the user cancels.
-                app.SessionEnding += (_, e) => e.Cancel = HasUnsavedChanges;
             }
             _dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
             ready.Set();

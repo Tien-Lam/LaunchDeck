@@ -238,7 +238,7 @@ class Program
         {
             // One that is just closing can still be there.
             var processes = Process.GetProcessesByName("LaunchDeck.Widget");
-            widget = processes.OrderByDescending(p => p.StartTime).FirstOrDefault();
+            widget = processes.OrderByDescending(NativeMethods.GetProcessStartTime).FirstOrDefault();
             foreach (var other in processes)
                 if (other != widget) other.Dispose();
 

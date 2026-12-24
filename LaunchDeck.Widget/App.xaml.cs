@@ -16,7 +16,7 @@ sealed partial class App : Application
     private AppServiceConnection? _companionConnection;
     private BackgroundTaskDeferral? _appServiceDeferral;
     private Task? _companionRelaunchTask;
-    private Frame? _rootFrame;
+    private LaunchDeckWidget? _page;
 
     public static AppServiceConnection? CompanionConnection { get; private set; }
     public static XboxGameBarWidget? Widget { get; private set; }
@@ -56,7 +56,6 @@ sealed partial class App : Application
 
                     var rootFrame = new Frame();
                     Window.Current.Content = rootFrame;
-                    _rootFrame = rootFrame;
 
                     _widget = new XboxGameBarWidget(
                         widgetArgs,
@@ -65,6 +64,7 @@ sealed partial class App : Application
                     Widget = _widget;
 
                     rootFrame.Navigate(typeof(LaunchDeckWidget));
+                    _page = rootFrame.Content as LaunchDeckWidget;
                     Window.Current.Closed += OnWindowClosed;
                     Window.Current.Activate();
                 }
@@ -96,7 +96,7 @@ sealed partial class App : Application
         if (Window.Current.Content is Frame { Content: LaunchDeckWidget page })
             page.ReleaseForWidgetLifecycle();
 
-        _rootFrame = null;
+        _page = null;
         _widget = null;
         Widget = null;
     }
@@ -161,14 +161,15 @@ sealed partial class App : Application
     {
         var deferral = e.SuspendingOperation.GetDeferral();
         // Keep the widget: after resuming, Game Bar goes on with the same one.
-        (_rootFrame?.Content as LaunchDeckWidget)?.ReleaseForWidgetLifecycle();
+        _page?.ReleaseForWidgetLifecycle();
         CompanionConnection = null;
         deferral.Complete();
     }
 
     private async void OnResuming(object sender, object e)
     {
-        if (_rootFrame?.Content is not LaunchDeckWidget page)
+        var page = _page;
+        if (page == null)
             return;
 
         try

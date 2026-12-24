@@ -419,7 +419,7 @@ internal static class NativeMethods
         return (false, targetWindow);
     }
 
-    private static DateTime GetProcessStartTime(Process process)
+    internal static DateTime GetProcessStartTime(Process process)
     {
         try { return process.StartTime; }
         catch { return DateTime.MinValue; }

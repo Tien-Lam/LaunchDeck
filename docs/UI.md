@@ -465,11 +465,11 @@ After initial load, the widget re-invokes `LoadConfigAsync()` on three events:
 - **`CompanionClient.CompanionConnected`** — fired when a new App Service connection is established (see `OnBackgroundActivated`), ensuring config is loaded even if the companion restarted.
 - **`widget.VisibleChanged`** — fired when the Game Bar overlay is shown or hidden. Only reloads when it is shown. Catches saves that were missed while the widget was suspended. When the widget is hidden instead, it closes any open tooltip, because Game Bar would leave it on the desktop.
 
-These subscriptions are registered once in `OnLoaded` (guarded by `_eventsSubscribed`). `VisibleChanged` is registered before the first load, so tooltips also close while it runs, but it only reloads once the others are registered.
+These subscriptions are registered in `Start()` (guarded by `_eventsSubscribed`), which runs when the page loads and when the app resumes. `VisibleChanged` is registered before the first load, so tooltips also close while it runs, but it only reloads once the others are registered.
 
-### OnSuspending
+### Suspending and Resuming
 
-Nulls the widget and companion connection references, then completes the deferral.
+`OnSuspending` cancels the page's work, unsubscribes from its events and drops the companion connection. It keeps the widget, because Game Bar goes on with the same one after the app resumes. `OnResuming` then calls the page's `Start()`, which reconnects, reloads the config and subscribes again.
 
 ---
 

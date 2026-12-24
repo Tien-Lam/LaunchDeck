@@ -15,10 +15,8 @@ public partial class EditorWindow : Window
 {
     private EditorViewModel ViewModel => (EditorViewModel)DataContext;
 
-    // Read from other threads, which must not use DataContext.
-    private readonly EditorViewModel _viewModel;
-
-    internal bool HasUnsavedChanges => _viewModel.IsDirty;
+    /// <summary>A name still being typed on a tile or page counts as a change.</summary>
+    internal bool HasUnsavedChanges => ViewModel.IsDirty || ViewModel.Renaming != null;
 
     public EditorWindow(string configPath, Action? onSaved)
     {
@@ -32,7 +30,6 @@ public partial class EditorWindow : Window
         vm.SelectionMoved += () => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, ScrollToSelectedTile);
         vm.ItemAdded += FocusSelectedTile;
         vm.PageDeleted += FocusSelectedPage;
-        _viewModel = vm;
         DataContext = vm;
         _autoScroll.Tick += OnAutoScroll;
         // Posted so that showing this window returns to the companion before the dialog blocks.
