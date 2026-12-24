@@ -573,6 +573,22 @@ public sealed class EditorWindowTests : IDisposable
         }
     });
 
+    [Theory]
+    [InlineData(2736, 1776, 1120, 700)]
+    // A 2736x1824 screen at 300% scaling
+    [InlineData(912, 560, 912, 560)]
+    // Smaller than the minimum size
+    [InlineData(683, 336, 683, 336)]
+    public void OnASmallScreen_TheWindowFits(double areaWidth, double areaHeight, double width, double height) =>
+        WithWindow((window, _) =>
+        {
+            window.FitTo(new Size(areaWidth, areaHeight));
+            Pump();
+
+            Assert.Equal(width, window.ActualWidth, 1.0);
+            Assert.Equal(height, window.ActualHeight, 1.0);
+        });
+
     private void WithWindow(Action<EditorWindow, EditorViewModel> test)
     {
         var path = Path.Combine(_dir, "config.json");

@@ -303,7 +303,7 @@ Source under test: `LaunchDeck.Companion/Editor/EditorViewModel.cs`, `EditorHist
 
 ### EditorWindowTests
 
-Opens the real editor window off-screen and checks tile positions, selection and the minimum window size. It also checks that every control has a name for screen readers, the Tab order, and that the focus follows moved tiles. Any WPF binding error fails the test, because a mistyped binding compiles and only shows up at run time. Window tests share one WPF thread (`WpfThread`), since a process can only have one WPF `Application`.
+Opens the real editor window off-screen and checks tile positions, selection, the minimum window size and that the window fits a small screen. It also checks that every control has a name for screen readers, the Tab order, and that the focus follows moved tiles. Any WPF binding error fails the test, because a mistyped binding compiles and only shows up at run time. Window tests share one WPF thread (`WpfThread`), since a process can only have one WPF `Application`.
 
 Source under test: `LaunchDeck.Companion/Editor/EditorWindow.xaml`, `EditorTheme.xaml`
 

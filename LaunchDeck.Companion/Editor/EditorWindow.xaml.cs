@@ -36,6 +36,27 @@ public partial class EditorWindow : Window
         ContentRendered += (_, _) => Dispatcher.BeginInvoke(vm.ShowLoadError);
     }
 
+    /// <summary>
+    /// Limits the size to the screen it opens on. Must be called before it is shown, so that it is centered with
+    /// the new size. At a high display scaling, it would otherwise open with its title bar outside the screen.
+    /// </summary>
+    internal void FitToScreen()
+    {
+        // CenterScreen centers on the screen with the mouse pointer.
+        var pixels = System.Windows.Forms.Screen.FromPoint(System.Windows.Forms.Cursor.Position).WorkingArea;
+        var dpi = VisualTreeHelper.GetDpi(this);
+        FitTo(new Size(pixels.Width / dpi.DpiScaleX, pixels.Height / dpi.DpiScaleY));
+    }
+
+    internal void FitTo(Size area)
+    {
+        // The minimum size wins over the size, so it must fit too.
+        MinWidth = Math.Min(MinWidth, area.Width);
+        MinHeight = Math.Min(MinHeight, area.Height);
+        Width = Math.Min(Width, area.Width);
+        Height = Math.Min(Height, area.Height);
+    }
+
     private void ScrollToSelectedTile()
     {
         if (TileList.ItemContainerGenerator.ContainerFromItem(ViewModel.SelectedTile) is ListBoxItem tile)

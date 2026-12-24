@@ -95,6 +95,7 @@ public static class EditorManager
                     _editorWindow = null;
                 ClosedEvent.Set();
             };
+            _editorWindow.FitToScreen();
             _editorWindow.Show();
             _ = BringToFrontAsync(_editorWindow);
         });
