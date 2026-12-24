@@ -238,7 +238,8 @@
                           HorizontalScrollMode="Auto"
                           HorizontalScrollBarVisibility="Hidden"
                           VerticalScrollMode="Disabled"
-                          VerticalScrollBarVisibility="Disabled">
+                          VerticalScrollBarVisibility="Disabled"
+                          BringIntoViewOnFocusChange="False">
                 <StackPanel x:Name="PageTabs"
                             Orientation="Horizontal"
                             Spacing="4"

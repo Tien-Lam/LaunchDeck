@@ -4,6 +4,7 @@ using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Threading.Tasks;
 using Windows.ApplicationModel;
+using Windows.Foundation;
 using Windows.System;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Automation;
@@ -467,16 +468,43 @@ public sealed partial class LaunchDeckWidget : Page
             SetToolTip(tab, page.Name);
             tab.Click += OnPageTabClick;
             tab.Loaded += OnPageTabLoaded;
+            tab.GotFocus += OnPageTabGotFocus;
             _pageTabs.Add(page.Id, tab);
             PageTabs.Children.Add(tab);
         }
     }
 
-    private static void OnPageTabLoaded(object sender, RoutedEventArgs e)
+    private void OnPageTabLoaded(object sender, RoutedEventArgs e)
     {
+        // A tab that already has focus again after a reload stays in view instead.
         var tab = (ToggleButton)sender;
-        if (tab.IsChecked == true)
-            tab.StartBringIntoView();
+        if (tab.IsChecked == true && GetFocusedTarget()?.Area != FocusArea.PageTab)
+            ShowPageTab(tab);
+    }
+
+    private void OnPageTabGotFocus(object sender, RoutedEventArgs e)
+    {
+        // Pressing a tab with the mouse or a finger must not move it away. A tab that a reload has
+        // already replaced is unfocused, because focus events arrive late.
+        var tab = (ToggleButton)sender;
+        if (tab.FocusState is FocusState.Keyboard or FocusState.Programmatic)
+            ShowPageTab(tab);
+    }
+
+    // The scrolling that XAML does on focus can stop before the end of a tab.
+    private void ShowPageTab(ToggleButton tab)
+    {
+        // New tabs may not have a size yet.
+        PageTabsScroller.UpdateLayout();
+
+        // The padding leaves room for the focus border, which is drawn outside the tab.
+        var start = tab.TransformToVisual(PageTabs).TransformPoint(new Point()).X;
+        var offset = FocusNavigator.ScrollToShow(
+            PageTabsScroller.HorizontalOffset,
+            PageTabsScroller.ViewportWidth,
+            start - PageTabs.Padding.Left,
+            start + tab.ActualWidth + PageTabs.Padding.Right);
+        PageTabsScroller.ChangeView(offset, null, null);
     }
 
     private async void OnPageTabClick(object sender, RoutedEventArgs e)
