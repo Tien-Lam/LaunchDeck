@@ -12,11 +12,11 @@ Three fixes for the new editor and the page tabs in 1.2.0. What came with that v
 
 LaunchDeck reads your current config without changing it, and shows it as one page. The file is rewritten in the new format the first time you save in the editor, and the old one is kept as `config.json.bak` until the next save.
 
-Version 1.1.6 and earlier cannot read the new format. If you may want to go back, copy `config.json` somewhere safe before your first save, and follow the steps for [going back](https://github.com/Tien-Lam/LaunchDeck/blob/main/docs/CONFIG.md#going-back-to-version-116-or-earlier). Version 1.2.0 uses the same format as this one.
+Version 1.1.6 and earlier cannot read the new format. If you may want to go back, copy `config.json` somewhere safe before your first save, and follow the steps for [going back](https://github.com/Tien-Lam/LaunchDeck/blob/main/docs/CONFIG.md#going-back-to-version-116-or-earlier). Version 1.2.0 uses the same format as this one. See also [where the files are](https://github.com/Tien-Lam/LaunchDeck/blob/main/docs/CONFIG.md#private-copy-for-the-installed-app) and [how to recover](https://github.com/Tien-Lam/LaunchDeck/blob/main/docs/CONFIG.md#saving-backup-and-recovery).
 
 ## Known limitations
 
-- On our test PC, Game Bar closes when the PC goes to sleep, and the widget closes with it. Open Game Bar again to get it back. Windows also recorded there that Game Bar stopped responding for about 10 seconds while going to sleep ([#125](https://github.com/Tien-Lam/LaunchDeck/issues/125)).
+- On our test PC, Game Bar closes when the PC goes to sleep, and the widget closes with it. Open Game Bar again to get it back. With the LaunchDeck widget loaded, Windows also recorded there that Game Bar stopped responding, about 10 seconds into the sleep. The cause is not known yet ([#125](https://github.com/Tien-Lam/LaunchDeck/issues/125)).
 - Programs that only start another app, such as `calc.exe`, open behind Game Bar. Add the app as a Store item instead.
 - With "Focus launched apps" off, Store apps open behind Game Bar.
 - Updating from version 1.1.6 or earlier while LaunchDeck is running takes about 30 seconds longer, because the old version closes slowly ([#103](https://github.com/Tien-Lam/LaunchDeck/issues/103)).
