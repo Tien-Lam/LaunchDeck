@@ -481,7 +481,13 @@ public sealed partial class LaunchDeckWidget : Page
             ShowPageTab(tab);
     }
 
-    private void OnPageTabGotFocus(object sender, RoutedEventArgs e) => ShowPageTab((ToggleButton)sender);
+    private void OnPageTabGotFocus(object sender, RoutedEventArgs e)
+    {
+        // Pressing a tab with the mouse or a finger must not move it away.
+        var tab = (ToggleButton)sender;
+        if (tab.FocusState != FocusState.Pointer)
+            ShowPageTab(tab);
+    }
 
     // The scrolling that XAML does on focus can stop before the end of a tab.
     private void ShowPageTab(ToggleButton tab)

@@ -89,7 +89,7 @@ Each load has a generation number from `BeginLoad`, and a result from an older l
 
 ### Pages
 
-With two or more pages, a tab for each one sits in the bottom row, in config order. Names wider than 110px are trimmed; the tooltip and screen-reader name have the full text. If the tabs don't fit beside the edit button, they scroll sideways. A tab that gets focus is scrolled fully into view, including its focus border. The widget does this itself (`FocusNavigator.ScrollToShow`), because XAML's own scrolling on focus can stop before the end of a tab.
+With two or more pages, a tab for each one sits in the bottom row, in config order. Names wider than 110px are trimmed; the tooltip and screen-reader name have the full text. If the tabs don't fit beside the edit button, they scroll sideways. A tab that gets focus, other than from a mouse or touch press, is scrolled fully into view, including its focus border. The widget does this itself (`FocusNavigator.ScrollToShow`), because XAML's own scrolling on focus can stop before the end of a tab.
 
 - A newly opened widget shows the default page.
 - While the widget stays open, it remembers the page last picked, including when it is hidden, reloaded or disconnected. This is not saved to disk.
