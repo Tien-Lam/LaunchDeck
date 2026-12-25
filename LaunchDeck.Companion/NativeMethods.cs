@@ -90,6 +90,32 @@ internal static class NativeMethods
         public nint ExtraInfo;
     }
 
+    [DllImport("user32.dll", EntryPoint = "SendInput")]
+    private static extern uint SendKeys(uint count, KeyInput[] inputs, int size);
+
+    /// <summary>The same size as <see cref="Input"/>, which is a union in Windows.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    private struct KeyInput
+    {
+        public uint Type;
+        public KeyData Key;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct KeyData
+    {
+        public ushort VirtualKey;
+        public ushort ScanCode;
+        public uint Flags;
+        public uint Time;
+        public nint ExtraInfo;
+        private readonly uint _unused1;
+        private readonly uint _unused2;
+    }
+
+    private const uint INPUT_KEYBOARD = 1;
+    private const uint KEYEVENTF_EXTENDEDKEY = 1;
+    private const uint KEYEVENTF_KEYUP = 2;
     private const int SW_RESTORE = 9;
     private const string CoreWindowClass = "Windows.UI.Core.CoreWindow";
     private const string AppFrameClass = "ApplicationFrameWindow";
@@ -111,6 +137,27 @@ internal static class NativeMethods
         DwmSetWindowAttribute(hWnd, DWMWA_USE_IMMERSIVE_DARK_MODE, 1, sizeof(int));
         DwmSetWindowAttribute(hWnd, DWMWA_CAPTION_COLOR, 0x202020, sizeof(int));
     };
+
+    /// <summary>The window in front if it belongs to this process, or 0.</summary>
+    internal static nint GetOwnForegroundWindow()
+    {
+        var window = GetForegroundWindow();
+        GetWindowThreadProcessId(window, out var processId);
+        return processId == Environment.ProcessId ? window : 0;
+    }
+
+    /// <summary>Presses and releases a key. It goes to the window in front.</summary>
+    internal static void PressKey(ushort virtualKey)
+    {
+        if (virtualKey == 0) return;
+        // The arrow and menu keys. Without the flag, they are the ones on the number pad.
+        var flags = virtualKey is >= 0x25 and <= 0x28 or 0x5D ? KEYEVENTF_EXTENDEDKEY : 0;
+        SendKeys(2,
+        [
+            new KeyInput { Type = INPUT_KEYBOARD, Key = new KeyData { VirtualKey = virtualKey, Flags = flags } },
+            new KeyInput { Type = INPUT_KEYBOARD, Key = new KeyData { VirtualKey = virtualKey, Flags = flags | KEYEVENTF_KEYUP } }
+        ], Marshal.SizeOf<KeyInput>());
+    }
 
     internal static ForegroundObservation GetForegroundObservation()
     {

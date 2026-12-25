@@ -14,6 +14,11 @@
         KeyDown="OnWindowKeyDown"
         SizeChanged="OnWindowSizeChanged"
         TouchDown="OnTouchDown"
+        PreviewMouseDown="OnWindowMouseInput"
+        PreviewMouseMove="OnWindowMouseInput"
+        PreviewMouseUp="OnWindowMouseInput"
+        PreviewTouchMove="OnWindowTouchMove"
+        PreviewTouchUp="OnWindowTouchUp"
         Icon="/LaunchDeck.Companion;component/Assets/Icon.png">
     <Window.Resources>
         <ResourceDictionary>
@@ -40,7 +45,7 @@
     </Window.Resources>
 
     <DockPanel Background="{StaticResource PageBackground}">
-        <Grid DockPanel.Dock="Top" Margin="12,8">
+        <Grid x:Name="Header" DockPanel.Dock="Top" Margin="12,8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition/>
                 <ColumnDefinition Width="Auto"/>
@@ -150,6 +155,7 @@
                                 BorderBrush="{StaticResource CardBorder}" BorderThickness="1" CornerRadius="4">
                             <!-- Takes the mouse during a drag, so the list doesn't select the tiles it passes over. -->
                             <Grid x:Name="PreviewSurface" Width="{Binding PreviewWidth}" MinHeight="250"
+                                  PreviewTouchDown="OnSurfaceTouchDown" Stylus.IsPressAndHoldEnabled="False"
                                   PreviewMouseLeftButtonDown="OnSurfaceMouseDown"
                                   PreviewMouseMove="OnSurfaceMouseMove"
                                   PreviewMouseLeftButtonUp="OnSurfaceMouseUp"
@@ -245,7 +251,7 @@
                                    Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolToVis}}"/>
                     </Grid>
                 </DockPanel>
-                <ScrollViewer FocusVisualStyle="{x:Null}" AutomationProperties.Name="{localization:Loc Settings}" GotKeyboardFocus="OnInspectorFocused" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                <ScrollViewer x:Name="PanelScroller" FocusVisualStyle="{x:Null}" AutomationProperties.Name="{localization:Loc Settings}" GotKeyboardFocus="OnInspectorFocused" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                               PanningMode="VerticalOnly">
                 <Grid Margin="0,0,12,0">
                     <TextBlock Text="{localization:Loc SelectTileHint}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,48,0,0"

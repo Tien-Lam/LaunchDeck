@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Net.Http;
 using System.Security.Cryptography;
@@ -18,6 +19,24 @@ internal static class MissingMembers
         public static int Clamp(int value, int min, int max) => Math.Max(min, Math.Min(max, value));
 
         public static double Clamp(double value, double min, double max) => Math.Max(min, Math.Min(max, value));
+    }
+
+    extension(Environment)
+    {
+        public static int ProcessId => Process.GetCurrentProcess().Id;
+
+        public static long TickCount64 => Stopwatch.GetTimestamp() / (Stopwatch.Frequency / 1000);
+    }
+
+    extension(Enum)
+    {
+        public static T[] GetValues<T>() where T : struct, Enum => (T[])Enum.GetValues(typeof(T));
+    }
+
+    extension(Stopwatch)
+    {
+        public static TimeSpan GetElapsedTime(long started) =>
+            TimeSpan.FromSeconds((Stopwatch.GetTimestamp() - started) / (double)Stopwatch.Frequency);
     }
 
     extension(Convert)

@@ -303,7 +303,23 @@ Every mouse action has a keyboard shortcut. The shortcuts work while a tile has 
 | Close the settings, or go back to the preview in a narrow window | Close button | Escape |
 | Save | "Save" | Ctrl+S |
 
-With touch, a swipe over the preview scrolls it, also when it starts on a tile, so tiles can't be dragged by touch. A long press opens the tile's right-click menu, which can move, resize and delete it. The resize handle and the sliders can be dragged: `OnTouchDown` keeps the pane around them from taking the finger to scroll. For this, the companion's project file turns on WPF's pointer-based touch input: the older one does not start in a companion launched by the widget, and touch would then only act as a mouse.
+**Touch.** A swipe over the preview scrolls it, also when it starts on a tile. Holding a tile for 0.4 seconds picks it up: it is outlined, and can then be dragged like with the mouse. Lifting the finger without moving opens the tile's right-click menu instead. `OnHeld` stops the scrolling and follows the finger itself, because Windows only passes a touch on as the mouse once it is over. The resize handle and the sliders can be dragged at once: `OnTouchDown` keeps the pane around them from taking the finger to scroll. For this, the companion's project file turns on WPF's pointer-based touch input: the older one does not start in a companion launched by the widget, and touch would then only act as a mouse.
+
+**On-screen keyboard.** Windows' touch keyboard lies over the lower part of the screen. `OnScreenKeyboard` follows where it is, and the editor's content then ends above it, with the focused field scrolled into view. When less than 320 pixels are left, the header is hidden until the keyboard closes. A window too low on the screen to show a field above the keyboard moves up. A floating keyboard doesn't change anything.
+
+**Controller.** `Gamepad` reads XInput controllers while the editor or one of its dialogs is in front. WPF has no controller support, so the editor moves the focus itself, to the nearest control in the direction pressed (`SpatialFocus`), and otherwise presses the key that does the same. That also works in menus and in Windows' file dialog.
+
+| Button | Action |
+|--------|--------|
+| Direction buttons, left stick | Move to the next tile, page tab or control, change a slider, or move in a menu or in text |
+| A | Press the button, open the menu or list, edit the tile, or show the on-screen keyboard for a field |
+| B | Back, like Escape. From a field, back to the tile |
+| X | Open the menu of the tile or page |
+| Left / right shoulder | Previous / next page. In a file dialog, the right one goes to its next part |
+| Menu | Save |
+| View | Close the editor |
+
+While the on-screen keyboard is open, the controller only controls the keyboard, which newer versions of Windows support. B closes it. A button that was already held when the editor came to the front does nothing until it is released.
 
 The shortcuts are also shown in the right-click menus and in the tooltips of the buttons, with the key names of the user's language.
 

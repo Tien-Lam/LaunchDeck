@@ -171,6 +171,417 @@ public sealed class EditorWindowTests : IDisposable
             new(this, new Point(), new Rect(), TouchAction.Down);
     }
 
+    // A finger that WPF follows like a real one, including the scrolling.
+    private sealed class RealFinger : TouchDevice
+    {
+        private static int _nextId = 100;
+        private readonly Visual _root;
+        private Point _at;
+
+        public RealFinger(Visual root, Point at) : base(_nextId++)
+        {
+            (_root, _at) = (root, at);
+            SetActiveSource(PresentationSource.FromVisual(root)!);
+            Activate();
+            ReportDown();
+        }
+
+        public void MoveTo(Point at)
+        {
+            _at = at;
+            ReportMove();
+            Pump();
+        }
+
+        public void Lift()
+        {
+            ReportUp();
+            Deactivate();
+            Pump();
+        }
+
+        public void Lose()
+        {
+            Deactivate();
+            Pump();
+        }
+
+        public override TouchPointCollection GetIntermediateTouchPoints(IInputElement relativeTo) => [GetTouchPoint(relativeTo)];
+
+        public override TouchPoint GetTouchPoint(IInputElement? relativeTo)
+        {
+            var at = relativeTo is UIElement element && element != _root ? _root.TransformToVisual(element).Transform(_at) : _at;
+            return new TouchPoint(this, at, new Rect(at, new Size(1, 1)), TouchAction.Move);
+        }
+    }
+
+    private static void Wait(int milliseconds)
+    {
+        var frame = new DispatcherFrame();
+        var timer = new DispatcherTimer(TimeSpan.FromMilliseconds(milliseconds), DispatcherPriority.Background,
+            (_, _) => frame.Continue = false, Dispatcher.CurrentDispatcher);
+        Dispatcher.PushFrame(frame);
+        timer.Stop();
+    }
+
+    private static Point MiddleOf(FrameworkElement element, Visual root) =>
+        element.TransformToAncestor(root).Transform(new Point(element.ActualWidth / 2, element.ActualHeight / 2));
+
+    [Theory]
+    [InlineData("lift")]
+    [InlineData("lose")]
+    [InlineData("menu")]
+    [InlineData("tab")]
+    [InlineData("swipe")]
+    public void AFinger_DragsATileItHeldFirst(string how) => WithWindow((window, vm) =>
+    {
+        var root = (FrameworkElement)window.Content;
+        var from = MiddleOf(Container(window, "TileList", vm.Tiles[1]), root);
+        var finger = new RealFinger(root, from);
+        if (how != "swipe") Wait(500);
+        if (how != "menu")
+        {
+            var to = MiddleOf(Container(window, how == "tab" ? "PageList" : "TileList", how == "tab" ? vm.Pages[1] : vm.Tiles[0]), root);
+            // The start of the large tile, so that the drop goes before it.
+            if (how == "lift") to -= new Vector(60, 60);
+            finger.MoveTo(from + (to - from) / 2);
+            // As the list does when Windows passes the finger on as the mouse.
+            if (how == "lift") vm.SelectedTile = vm.Tiles.First(t => t.Id == "a");
+            finger.MoveTo(to);
+        }
+        if (how == "lose") finger.Lose();
+        else finger.Lift();
+
+        Assert.Equal(how switch { "lift" => ["b", "a"], "tab" => ["a"], _ => ["a", "b"] }, vm.Tiles.Select(t => t.Id));
+        if (how == "lift") Assert.Equal("b", vm.SelectedTile!.Id);
+        Assert.Null(vm.GestureTile);
+        var menu = ((ListBox)window.FindName("TileList")).ContextMenu!;
+        Assert.Equal(how == "menu", menu.IsOpen);
+        // Below the tile, not at the mouse pointer.
+        if (how == "menu") Assert.Equal((PlacementMode.Bottom, vm.Tiles[1].X), (menu.Placement, menu.PlacementRectangle.X));
+        menu.IsOpen = false;
+        // It scrolls again.
+        Assert.Equal(PanningMode.Both, ((ScrollViewer)window.FindName("PreviewScroller")).PanningMode);
+    });
+
+    // Prevents: the menu closing at once, because the focus goes back to the tile.
+    [Fact]
+    public void HoldingATile_OpensItsMenuEachTime() => WithWindow((window, vm) =>
+    {
+        var root = (FrameworkElement)window.Content;
+        var menu = ((ListBox)window.FindName("TileList")).ContextMenu!;
+        for (var i = 0; i < 2; i++)
+        {
+            var finger = new RealFinger(root, MiddleOf(Container(window, "TileList", vm.Tiles[1]), root));
+            Wait(500);
+            finger.Lift();
+            Wait(50);
+
+            Assert.True(menu.IsOpen, $"Closed after hold {i + 1}");
+            Assert.False(Keyboard.FocusedElement is ListBoxItem && i > 0);
+            menu.IsOpen = false;
+            Pump();
+            Assert.Same(Container(window, "TileList", vm.Tiles[1]), Keyboard.FocusedElement);
+        }
+    });
+
+    [Fact]
+    public void ASecondFinger_EndsADrag() => WithWindow((window, vm) =>
+    {
+        var root = (FrameworkElement)window.Content;
+        var from = MiddleOf(Container(window, "TileList", vm.Tiles[1]), root);
+        var finger = new RealFinger(root, from);
+        Wait(500);
+        finger.MoveTo(from - new Vector(60, 0));
+        Assert.NotNull(vm.GestureTile);
+
+        var second = new RealFinger(root, from);
+
+        Assert.Null(vm.GestureTile);
+        Assert.False(((UIElement)window.FindName("DragGhost")).IsVisible);
+        finger.Lift();
+        second.Lift();
+        Assert.Equal(["a", "b"], vm.Tiles.Select(t => t.Id));
+        Assert.Equal(PanningMode.Both, ((ScrollViewer)window.FindName("PreviewScroller")).PanningMode);
+    });
+
+    [Fact]
+    public void ASwipe_ScrollsThePreview() => WithWindow((window, vm) =>
+    {
+        for (var i = 0; i < 40; i++)
+            vm.AddExeCommand.Execute(null);
+        vm.SelectedTile = null;
+        Pump();
+        var scroller = (ScrollViewer)window.FindName("PreviewScroller");
+        scroller.ScrollToHome();
+        Pump();
+        var root = (FrameworkElement)window.Content;
+        var from = MiddleOf(Container(window, "TileList", vm.Tiles[5]), root);
+
+        var finger = new RealFinger(root, from);
+        for (var y = 10; y <= 120; y += 10)
+        {
+            finger.MoveTo(from - new Vector(0, y));
+            Wait(16);
+        }
+        var scrolled = scroller.VerticalOffset;
+        finger.Lift();
+
+        Assert.True(scrolled > 50, $"Scrolled {scrolled}");
+        Assert.False(vm.HasSelection);
+    });
+
+    /// <summary>Presses controller buttons, and passes the keys they stand for to the focused control.</summary>
+    private static Action<GamepadButtons> UseGamepad(EditorWindow window, List<Key> keys)
+    {
+        window.PressKey = keys.Add;
+        return button =>
+        {
+            window.OnGamepadPressed(window, button);
+            Pump();
+        };
+    }
+
+    [Theory]
+    [InlineData(960)]
+    [InlineData(600)]
+    public void AController_ReachesEveryControl(double width) => WithWindow((window, vm) =>
+    {
+        window.Width = width;
+        // With one page, because moving to another tab shows other tiles.
+        vm.SelectedPage = vm.Pages[1];
+        vm.DeletePageCommand.Execute(null);
+        vm.SelectedTile = vm.Tiles[1];
+        vm.MoveEarlierCommand.Execute(null);
+        Pump();
+        var press = UseGamepad(window, []);
+        press(GamepadButtons.Down);
+        Assert.Same(Container(window, "TileList", vm.SelectedTile!), Keyboard.FocusedElement);
+
+        // Tries every direction from every control it gets to.
+        var reached = new HashSet<object> { Keyboard.FocusedElement };
+        var queue = new Queue<IInputElement>(reached.Cast<IInputElement>());
+        while (queue.TryDequeue(out var from))
+        {
+            foreach (var direction in new[] { GamepadButtons.Up, GamepadButtons.Down, GamepadButtons.Left, GamepadButtons.Right })
+            {
+                from.Focus();
+                // Within the text, a direction moves the cursor.
+                if (from is TextBox box) box.CaretIndex = direction == GamepadButtons.Left ? 0 : box.Text.Length;
+                press(direction);
+                if (reached.Add(Keyboard.FocusedElement)) queue.Enqueue(Keyboard.FocusedElement);
+            }
+        }
+
+        var missed = FindAll<Control>(window).Where(c => c.IsVisible && c.IsEnabled && c.Focusable && c.IsTabStop &&
+            c is ButtonBase or TextBoxBase or MenuItem or ListBoxItem && c.IsVisible && c.IsEnabled && !reached.Contains(c)).ToList();
+        Assert.True(missed.Count == 0, string.Join(", ", missed));
+        Assert.True(reached.Count >= 12, $"Only {reached.Count} controls");
+    });
+
+    [Fact]
+    public void AController_EditsATileAndGoesBack() => WithWindow((window, vm) =>
+    {
+        window.Width = 600;
+        Pump();
+        var keys = new List<Key>();
+        var press = UseGamepad(window, keys);
+        Container(window, "TileList", vm.Tiles[0]).Focus();
+
+        press(GamepadButtons.Right);
+        Assert.Same(vm.Tiles[1], vm.SelectedTile);
+
+        press(GamepadButtons.A);
+        Assert.True(vm.ShowsPanel);
+        Assert.Same(window.FindName("NameField"), Keyboard.FocusedElement);
+        press(GamepadButtons.Down);
+        Assert.NotSame(window.FindName("NameField"), Keyboard.FocusedElement);
+
+        press(GamepadButtons.B);
+        Assert.Equal([Key.Escape], keys);
+        vm.ClosePanelCommand.Execute(null);
+        press(GamepadButtons.RightShoulder);
+        Assert.Same(vm.Pages[1], vm.SelectedPage);
+        Assert.Same(Container(window, "PageList", vm.Pages[1]), Keyboard.FocusedElement);
+        press(GamepadButtons.View);
+        Assert.False(window.IsVisible);
+    });
+
+    // Prevents: tiles and tabs that are scrolled out of view being skipped, because a button beside them is nearer.
+    [Theory]
+    [InlineData(960, 640)]
+    [InlineData(600, 640)]
+    [InlineData(600, 400)]
+    public void AController_GoesThroughLongPagesAndManyTabs(double width, double height) => WithWindow((window, vm) =>
+    {
+        (window.Width, window.Height) = (width, height);
+        for (var i = 0; i < 12; i++)
+            vm.DuplicatePageCommand.Execute(null);
+        vm.SelectedPage = vm.Pages[0];
+        for (var i = 0; i < 40; i++)
+            vm.AddExeCommand.Execute(null);
+        vm.ClosePanelCommand.Execute(null);
+        vm.Gap = 16;
+        vm.SelectedTile = vm.Tiles[0];
+        Pump();
+        var press = UseGamepad(window, []);
+        Container(window, "TileList", vm.Tiles[0]).Focus();
+
+        var rows = vm.Tiles.Select(t => t.Y).Distinct().Order().ToList();
+        // The first tile is two rows high.
+        rows.RemoveAt(1);
+        Assert.Equal(rows, Walk(GamepadButtons.Down));
+        Assert.Equal(rows.AsEnumerable().Reverse(), Walk(GamepadButtons.Up));
+
+        press(GamepadButtons.Up);
+        Assert.Same(Container(window, "PageList", vm.Pages[0]), Keyboard.FocusedElement);
+        for (var i = 1; i < vm.Pages.Count; i++)
+        {
+            press(GamepadButtons.Right);
+            Assert.Same(vm.Pages[i], vm.SelectedPage);
+        }
+
+        // The rows it stops at until it leaves the tiles.
+        List<double> Walk(GamepadButtons direction)
+        {
+            var visited = new List<double>();
+            while (Keyboard.FocusedElement is ListBoxItem { DataContext: TileViewModel tile } && visited.LastOrDefault(-1) != tile.Y)
+            {
+                visited.Add(tile.Y);
+                if (tile.Y == (direction == GamepadButtons.Down ? rows[^1] : rows[0])) break;
+                press(direction);
+            }
+            return visited;
+        }
+    });
+
+    // Prevents: holding Down in the fields of one item ending in those of another.
+    [Fact]
+    public void AController_StaysInThePanelAtItsEnd() => WithWindow((window, vm) =>
+    {
+        for (var i = 0; i < 40; i++)
+            vm.AddExeCommand.Execute(null);
+        vm.SelectedTile = vm.Tiles[1];
+        Pump();
+        var press = UseGamepad(window, []);
+        ((UIElement)window.FindName("NameField")).Focus();
+
+        for (var i = 0; i < 12; i++)
+            press(GamepadButtons.Down);
+
+        Assert.Same(vm.Tiles[1], vm.SelectedTile);
+        Assert.IsType<ToggleButton>(Keyboard.FocusedElement);
+        press(GamepadButtons.Left);
+        Assert.IsType<ListBoxItem>(Keyboard.FocusedElement);
+    });
+
+    [Fact]
+    public void AController_PassesTheTabsWithoutSwitchingThePage() => WithWindow((window, vm) =>
+    {
+        var press = UseGamepad(window, []);
+        var tile = Container(window, "TileList", vm.Tiles[0]);
+        // The tab of the other page is the one above it.
+        var other = Container(window, "PageList", vm.Pages[1]);
+        Assert.True(MiddleOf(tile, window).X > other.TranslatePoint(new Point(), window).X);
+        tile.Focus();
+
+        press(GamepadButtons.Up);
+        Assert.Same(Container(window, "PageList", vm.Pages[0]), Keyboard.FocusedElement);
+        Assert.Same(vm.Pages[0], vm.SelectedPage);
+        press(GamepadButtons.Up);
+        Assert.IsType<MenuItem>(Keyboard.FocusedElement);
+        press(GamepadButtons.Down);
+        Assert.Same(Container(window, "PageList", vm.Pages[0]), Keyboard.FocusedElement);
+        press(GamepadButtons.Right);
+        Assert.Same(vm.Pages[1], vm.SelectedPage);
+    });
+
+    [Fact]
+    public void AController_OpensMenusAndMovesInThem() => WithWindow((window, vm) =>
+    {
+        var keys = new List<Key>();
+        var press = UseGamepad(window, keys);
+        var menu = FindAll<MenuItem>(window).First(m => m.IsVisible);
+        menu.Focus();
+
+        press(GamepadButtons.A);
+        menu.IsSubmenuOpen = true;
+        Pump();
+        press(GamepadButtons.Down);
+        press(GamepadButtons.A);
+        press(GamepadButtons.B);
+        menu.IsSubmenuOpen = false;
+
+        Assert.Equal([Key.Enter, Key.Down, Key.Enter, Key.Escape], keys);
+    });
+
+    [Fact]
+    public void ADirection_ChangesASliderAndMovesInText() => WithWindow((window, vm) =>
+    {
+        var keys = new List<Key>();
+        var press = UseGamepad(window, keys);
+        vm.IsSettingsOpen = true;
+        Pump();
+        var slider = FindAll<Slider>(window).First();
+        slider.Focus();
+        press(GamepadButtons.Right);
+        Assert.Equal([Key.Right], keys);
+        press(GamepadButtons.Down);
+        Assert.Same(FindAll<Slider>(window).Last(), Keyboard.FocusedElement);
+        Assert.True(vm.IsSettingsOpen);
+
+        vm.SelectedTile = vm.Tiles[0];
+        Pump();
+        var name = (TextBox)window.FindName("NameField");
+        name.Focus();
+        name.CaretIndex = 1;
+        press(GamepadButtons.Left);
+        Assert.Equal([Key.Right, Key.Left], keys);
+        // At the end of the text, it leaves the field.
+        name.CaretIndex = 0;
+        press(GamepadButtons.Left);
+        Assert.Equal(2, keys.Count);
+        Assert.IsType<ListBoxItem>(Keyboard.FocusedElement);
+    });
+
+    [Fact]
+    public void TheOnScreenKeyboard_LeavesTheFocusedFieldInView() => WithWindow((window, vm) =>
+    {
+        (window.Width, window.Height) = (640, 400);
+        vm.SelectedTile = vm.Tiles[0];
+        vm.EditItemCommand.Execute(null);
+        FindAll<Expander>(window).Single().IsExpanded = true;
+        Pump();
+        var content = (FrameworkElement)window.Content;
+        var height = content.ActualHeight;
+        var field = FindAll<TextBox>(window).Last(b => b.IsVisible);
+        field.Focus();
+        var top = content.PointToScreen(new Point(0, 200));
+
+        window.MakeRoomForKeyboard(new Rect(top.X - 100, top.Y, 2000, 1000));
+        Pump();
+        Assert.Equal(200, content.ActualHeight, 1);
+        Assert.InRange(MiddleOf(field, content).Y, 0, 200);
+
+        // The space left stays the same when it is reported again, also before the window was laid out.
+        window.MakeRoomForKeyboard(new Rect(top.X - 100, top.Y - 20, 2000, 1000));
+        window.MakeRoomForKeyboard(new Rect(top.X - 100, top.Y, 2000, 1000));
+        Pump();
+        Assert.Equal(200, content.ActualHeight, 1);
+
+        // Too low on the screen to show anything above the keyboard.
+        var from = window.Top;
+        window.MakeRoomForKeyboard(new Rect(top.X - 100, top.Y - 180, 2000, 1000));
+        Pump();
+        Assert.Equal(from - 100, window.Top, 1);
+        Assert.Equal(120, content.ActualHeight, 1);
+
+        window.MakeRoomForKeyboard(Rect.Empty);
+        Pump();
+        Assert.Equal(height, content.ActualHeight, 1);
+        Assert.True(((UIElement)window.FindName("SettingsButton")).IsVisible);
+    });
+
     [Fact]
     public void UndoDuringAResize_EndsIt() => WithWindow((window, vm) =>
     {
@@ -538,6 +949,10 @@ public sealed class EditorWindowTests : IDisposable
             }
 
             var details = (ScrollViewer)dialog.FindName("Details");
+            var keys = new List<Key>();
+            window.PressKey = keys.Add;
+            window.OnGamepadPressed(dialog, GamepadButtons.Down);
+            Assert.Equal([Key.Down], keys);
             Press((UIElement)Keyboard.FocusedElement, Key.End);
             details.UpdateLayout();
             Assert.True(details.VerticalOffset > 0);

@@ -312,7 +312,7 @@ class Program
 
     private static void TerminateOtherCompanionProcesses()
     {
-        var currentProcessId = Process.GetCurrentProcess().Id;
+        var currentProcessId = Environment.ProcessId;
         foreach (var process in Process.GetProcessesByName("LaunchDeck.Companion"))
         {
             using (process)

@@ -1,5 +1,3 @@
-using System.Diagnostics;
-
 namespace LaunchDeck.Tests;
 
 /// <summary>Members of newer .NET versions that only the tests use. The companion has its own list.</summary>
@@ -18,11 +16,5 @@ internal static class MissingTestMembers
             if (overwrite) File.Delete(destination);
             File.Move(source, destination);
         }
-    }
-
-    extension(Stopwatch)
-    {
-        public static TimeSpan GetElapsedTime(long started) =>
-            TimeSpan.FromSeconds((Stopwatch.GetTimestamp() - started) / (double)Stopwatch.Frequency);
     }
 }

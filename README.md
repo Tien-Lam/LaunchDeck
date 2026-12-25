@@ -27,7 +27,7 @@ Or build from source — see [Build](#build) and [Deploy](#deploy) below.
 - Launch EXEs, URLs, and Microsoft Store apps from a dark-themed tile grid that adapts to the widget's size
 - Named pages, with keyboard and controller navigation
 - Automatic icon extraction for EXEs, favicons for URLs, and package icons for Store apps
-- Built-in config editor with a live preview — drag, resize and rename tiles, manage pages and layout, and undo any change
+- Built-in config editor with a live preview — drag, resize and rename tiles, manage pages and layout, and undo any change, with mouse, touch, keyboard or controller
 - Store app picker — browse installed apps and add them with one click
 - Runs as a Game Bar widget — open with Win+G while gaming
 - Brings launched apps to the front by default, with a setting to turn foreground forcing off

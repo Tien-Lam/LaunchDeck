@@ -301,11 +301,17 @@ Tests that editing a config of 20 pages with 100 items each stays within 50 ms p
 
 Source under test: `LaunchDeck.Companion/Editor/EditorViewModel.cs`, `EditorHistory.cs`, `TileIconLoader.cs`
 
+### GamepadTests
+
+Tests which direction the stick counts as, that a held direction repeats and a held button doesn't, that a button held from before is ignored, and which control is found in a direction. `EditorWindowTests` checks that a controller reaches every control.
+
+Source under test: `LaunchDeck.Companion/Editor/Gamepad.cs`, `SpatialFocus.cs`
+
 ### EditorWindowTests
 
-Opens the real editor window off-screen and checks tile positions, selection, the minimum window size, that the window fits a small screen, that a narrow window shows either the preview or the panel, and that the companion is set up for touch. It also checks that every control has a name for screen readers, the Tab order, and that the focus follows moved tiles. Any WPF binding error fails the test, because a mistyped binding compiles and only shows up at run time. Window tests share one WPF thread (`WpfThread`), since a process can only have one WPF `Application`.
+Opens the real editor window off-screen and checks tile positions, selection, the minimum window size, that the window fits a small screen, that a narrow window shows either the preview or the panel, and that the companion is set up for touch. It simulates a finger that scrolls and drags, controller buttons and the on-screen keyboard. It also checks that every control has a name for screen readers, the Tab order, and that the focus follows moved tiles. Any WPF binding error fails the test, because a mistyped binding compiles and only shows up at run time. Window tests share one WPF thread (`WpfThread`), since a process can only have one WPF `Application`.
 
-Source under test: `LaunchDeck.Companion/Editor/EditorWindow.xaml`, `EditorTheme.xaml`
+Source under test: `LaunchDeck.Companion/Editor/EditorWindow.xaml` and its code-behind, `EditorTheme.xaml`
 
 ### ConfigLoaderPathTests
 
@@ -550,7 +556,8 @@ environment, checklist results, and linked defects on that GitHub issue.
 - **Manage pages:** Add, rename, reorder, duplicate and delete pages in the editor. Drag a tile onto another page. Choose which page opens first, save, and verify the widget follows.
 - **Layout settings:** Change the columns, tile size, spacing and names on tiles, and preview at 300, 400 and 600 pixels. Save and verify the widget looks like the preview at the same width.
 - **Editor with a keyboard and Narrator:** Add, name, move, resize and delete a tile without the mouse. Verify that Narrator reads the tile, its size, its problems and the dialogs.
-- **Editor with touch:** Select tiles, scroll the preview, and move and resize with the buttons. Drag the resize handle and the sliders. Dragging a tile by touch scrolls instead.
+- **Editor with touch:** Select tiles, scroll the preview, and move and resize with the buttons. Drag the resize handle and the sliders. Hold a tile, then drag it, also onto another page's tab, and hold one without moving to open its menu. Tap the Name and Path fields and "Custom icon", and verify that the on-screen keyboard doesn't cover the field, also on a small screen.
+- **Editor with a controller:** With only a controller, open the editor from Game Bar, add, name, move, resize and delete a tile, choose an EXE in the file dialog, change the settings and save. Verify that the focus is always visible, and that the buttons do nothing in the editor while a game or Game Bar is in front.
 - **Editor on a small screen:** Make the editor window as small as it goes, or use a handheld. Verify that selecting a tile shows a bar below the preview, that "Edit" and the settings button replace the preview and Escape brings it back, and that nothing is cut off.
 - **Unsaved changes prompt:** Make a change (add, edit, delete, or reorder), then close the window. Verify a themed dialog appears with Save / Don't Save / Cancel options.
 - **Store App Picker scrolling:** Open the Store App Picker and verify smooth scrolling with touch, keyboard arrows, and mouse wheel.

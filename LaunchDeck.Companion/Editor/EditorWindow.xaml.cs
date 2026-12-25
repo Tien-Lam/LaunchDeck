@@ -39,6 +39,7 @@ public partial class EditorWindow : Window
         };
         DataContext = vm;
         _autoScroll.Tick += OnAutoScroll;
+        _holdTimer.Tick += OnHeld;
         // Posted so that showing this window returns to the companion before the dialog blocks.
         ContentRendered += (_, _) => Dispatcher.BeginInvoke(vm.ShowLoadError);
     }
@@ -64,8 +65,11 @@ public partial class EditorWindow : Window
         Height = Math.Min(Height, area.Height);
     }
 
-    private void OnWindowSizeChanged(object sender, SizeChangedEventArgs e) =>
+    private void OnWindowSizeChanged(object sender, SizeChangedEventArgs e)
+    {
         ViewModel.IsNarrow = e.NewSize.Width < EditorViewModel.SideBySideWidth;
+        FitAboveKeyboard();
+    }
 
     private void ScrollToSelectedTile()
     {
