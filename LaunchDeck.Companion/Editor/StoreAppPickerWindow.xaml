@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:localization="clr-namespace:LaunchDeck.Companion.Localization"
         Title="{localization:Loc SelectStoreApp}"
-        FontFamily="Segoe UI Variable, Segoe UI" FontSize="14" Foreground="White"
+        FontFamily="Segoe UI Variable, Segoe UI" FontSize="12" Foreground="White"
         Width="400" Height="500"
         MinWidth="300" MinHeight="300"
         WindowStartupLocation="CenterOwner"

@@ -35,7 +35,6 @@
         <Setter Property="BorderBrush" Value="{StaticResource ControlStroke}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="11,5,11,6"/>
-        <Setter Property="FontSize" Value="14"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource ControlFocus}"/>
@@ -163,6 +162,29 @@
         </Style.Triggers>
     </Style>
 
+    <!-- Scroll bars over the content instead of beside it, so that the content doesn't move when they appear -->
+    <Style x:Key="OverlayScroller" TargetType="ScrollViewer">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollViewer">
+                    <Grid Background="{TemplateBinding Background}">
+                        <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Margin="{TemplateBinding Padding}"
+                                                Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                CanContentScroll="{TemplateBinding CanContentScroll}"/>
+                        <ScrollBar x:Name="PART_VerticalScrollBar" HorizontalAlignment="Right"
+                                   Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}"
+                                   Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                   Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"/>
+                        <ScrollBar x:Name="PART_HorizontalScrollBar" Orientation="Horizontal" VerticalAlignment="Bottom"
+                                   Maximum="{TemplateBinding ScrollableWidth}" ViewportSize="{TemplateBinding ViewportWidth}"
+                                   Value="{Binding HorizontalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                   Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Menus -->
     <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
         <Setter Property="Template">
@@ -257,7 +279,6 @@
         <Setter Property="HorizontalContentAlignment" Value="Left"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Foreground" Value="{StaticResource ControlText}"/>
-        <Setter Property="FontSize" Value="14"/>
         <Setter Property="Padding" Value="12,8"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="ScrollViewer.PanningMode" Value="VerticalOnly"/>
@@ -292,6 +313,7 @@
     <Style TargetType="ContextMenu">
         <Setter Property="Foreground" Value="{StaticResource ControlText}"/>
         <Setter Property="FontFamily" Value="Segoe UI Variable, Segoe UI"/>
+        <Setter Property="FontSize" Value="12"/>
         <Setter Property="Grid.IsSharedSizeScope" Value="True"/>
         <Setter Property="HasDropShadow" Value="False"/>
         <Setter Property="Template">
@@ -342,7 +364,6 @@
         <Setter Property="CaretBrush" Value="{StaticResource ControlText}"/>
         <Setter Property="SelectionBrush" Value="{x:Static editor:WindowsAccent.Fill}"/>
         <Setter Property="Background" Value="{StaticResource ControlFill}"/>
-        <Setter Property="FontSize" Value="14"/>
         <Setter Property="Padding" Value="10,5,6,6"/>
         <Setter Property="ContextMenu" Value="{StaticResource TextMenu}"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
@@ -355,7 +376,8 @@
                         <Border Background="{TemplateBinding Background}" BorderBrush="{StaticResource ControlStroke}" BorderThickness="1" CornerRadius="4"/>
                         <!-- The stronger line at the bottom follows the rounded corners. -->
                         <Border x:Name="Underline" BorderBrush="{StaticResource ControlStrokeStrong}" BorderThickness="0,0,0,1" CornerRadius="4"/>
-                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" Focusable="False"
+                        <!-- WPF passes the text box's Padding on to this one. -->
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                       HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
                     </Grid>
@@ -384,7 +406,6 @@
     <!-- Check box -->
     <Style TargetType="CheckBox">
         <Setter Property="Foreground" Value="{StaticResource ControlText}"/>
-        <Setter Property="FontSize" Value="14"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource ControlFocus}"/>
         <Setter Property="Template">
@@ -491,7 +512,6 @@
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Foreground" Value="{StaticResource ControlText}"/>
-        <Setter Property="FontSize" Value="14"/>
         <Setter Property="Padding" Value="12,8"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource ControlFocus}"/>
         <Setter Property="Template">
@@ -546,7 +566,6 @@
         <Setter Property="HorizontalContentAlignment" Value="Left"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Foreground" Value="{StaticResource ControlText}"/>
-        <Setter Property="FontSize" Value="14"/>
         <Setter Property="MinHeight" Value="40"/>
         <Setter Property="Padding" Value="12,0"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
@@ -576,7 +595,6 @@
     <Style TargetType="ComboBox">
         <Setter Property="Foreground" Value="{StaticResource ControlText}"/>
         <Setter Property="Background" Value="{StaticResource ControlFill}"/>
-        <Setter Property="FontSize" Value="14"/>
         <Setter Property="Padding" Value="12,5,0,7"/>
         <Setter Property="MaxDropDownHeight" Value="360"/>
         <Setter Property="ScrollViewer.PanningMode" Value="VerticalOnly"/>
@@ -656,7 +674,6 @@
     </Style>
     <Style TargetType="Expander">
         <Setter Property="Foreground" Value="{StaticResource ControlText}"/>
-        <Setter Property="FontSize" Value="14"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Expander">
@@ -665,11 +682,14 @@
                                       Foreground="{TemplateBinding Foreground}" FontSize="{TemplateBinding FontSize}"
                                       Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}"
                                       IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"/>
-                        <ContentPresenter x:Name="ExpandSite" Margin="0,12,0,0" Visibility="Collapsed" Focusable="False"/>
+                        <Border x:Name="Card" Background="{StaticResource ControlFillPressed}" BorderBrush="{StaticResource ControlStroke}"
+                                BorderThickness="1" CornerRadius="4" Padding="16,16,16,0" Margin="0,4,0,0" Visibility="Collapsed">
+                            <ContentPresenter x:Name="ExpandSite" Focusable="False"/>
+                        </Border>
                     </DockPanel>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsExpanded" Value="True">
-                            <Setter TargetName="ExpandSite" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="Card" Property="Visibility" Value="Visible"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
