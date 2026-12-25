@@ -40,7 +40,14 @@ internal static class WpfThread
         { IsBackground = true };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
-        return started.Task.Result;
+        var dispatcher = started.Task.Result;
+        // .NET Framework runs the tests in an AppDomain, and unloading it can hang while WPF still runs.
+        AppDomain.CurrentDomain.DomainUnload += (_, _) =>
+        {
+            dispatcher.InvokeShutdown();
+            thread.Join(TimeSpan.FromSeconds(10));
+        };
+        return dispatcher;
     }
 }
 
