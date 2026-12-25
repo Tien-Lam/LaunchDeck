@@ -1,0 +1,110 @@
+using System;
+using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading;
+
+namespace LaunchDeck.Companion;
+
+/// <summary>
+/// Runs the editor in a second companion process. WPF never returns most of its memory, and the
+/// companion runs for as long as the widget does, so the editor must not be opened in the companion itself.
+/// </summary>
+internal static class EditorProcess
+{
+    internal const string Argument = "--editor";
+
+    private static readonly object Lock = new();
+    private static readonly ManualResetEvent ClosedEvent = new(true);
+    private static Process? _process;
+    private static EventWaitHandle? _savedEvent;
+    private static RegisteredWaitHandle? _savedRegistration;
+    private static string? _savedEventName;
+
+    /// <summary>Set while no editor started by this process is open.</summary>
+    internal static WaitHandle Closed => ClosedEvent;
+
+    /// <summary>The open editor that this process started, if any.</summary>
+    internal static int? ProcessId
+    {
+        get { lock (Lock) return _process?.Id; }
+    }
+
+    /// <summary>
+    /// Opens the editor, or brings it to the front if it is open. Calls <paramref name="onSaved"/> on
+    /// another thread each time the editor has saved the config.
+    /// </summary>
+    internal static void Open(string configPath, Action onSaved, string? companionPath = null)
+    {
+        lock (Lock)
+        {
+            ListenForSaves(configPath, onSaved);
+
+            if (_process != null)
+            {
+                Log.Write("EditorProcess: editor already open, activating");
+                using var activate = CreateEvent("Activate", configPath);
+                activate.Set();
+                return;
+            }
+
+            var start = new ProcessStartInfo(companionPath ?? Environment.ProcessPath!) { UseShellExecute = false };
+            start.ArgumentList.Add(Argument);
+            start.ArgumentList.Add(configPath);
+            var process = new Process { StartInfo = start, EnableRaisingEvents = true };
+            process.Exited += (_, _) => OnExited(process);
+
+            // Before the start, because the editor can end before Start returns.
+            _process = process;
+            ClosedEvent.Reset();
+            try
+            {
+                process.Start();
+            }
+            catch
+            {
+                _process = null;
+                ClosedEvent.Set();
+                process.Dispose();
+                throw;
+            }
+            Log.Write($"EditorProcess: started pid={process.Id}");
+        }
+    }
+
+    private static void OnExited(Process process)
+    {
+        lock (Lock)
+        {
+            Log.Write($"EditorProcess: ended with code {process.ExitCode}");
+            _process = null;
+            ClosedEvent.Set();
+            process.Dispose();
+        }
+    }
+
+    // Goes on after the editor ends, because an editor started by an earlier companion can still be open.
+    private static void ListenForSaves(string configPath, Action onSaved)
+    {
+        var name = GetName("Saved", configPath);
+        if (name == _savedEventName)
+            return;
+
+        _savedRegistration?.Unregister(null);
+        _savedEvent?.Dispose();
+        _savedEvent = CreateEvent("Saved", configPath);
+        _savedEventName = name;
+        _savedRegistration = ThreadPool.RegisterWaitForSingleObject(
+            _savedEvent, (_, _) => onSaved(), null, Timeout.InfiniteTimeSpan, executeOnlyOnce: false);
+    }
+
+    internal static EventWaitHandle CreateEvent(string purpose, string configPath) =>
+        new(false, EventResetMode.AutoReset, GetName(purpose, configPath));
+
+    /// <summary>The name of a kernel object that the companion and the editor of one config share.</summary>
+    internal static string GetName(string purpose, string configPath)
+    {
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(configPath.ToUpperInvariant()));
+        return $"Local\\LaunchDeckEditor{purpose}_{Convert.ToHexString(hash)[..16]}";
+    }
+}

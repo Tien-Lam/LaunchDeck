@@ -31,6 +31,9 @@ class Program
         if (args.Length > 0 && string.Equals(args[0], "--diagnose-launch", StringComparison.OrdinalIgnoreCase))
             return await LaunchDiagnostics.RunLaunchDiagnosticAsync(args);
 
+        if (args.Length > 1 && args[0] == EditorProcess.Argument)
+            return EditorManager.Run(args[1]);
+
         Log.Write($"Companion starting. PFN={Package.Current.Id.FamilyName} ConfigPath={ConfigLoader.GetDefaultConfigPath()}");
 
         var packageScope = GetPackageScope();
@@ -89,7 +92,8 @@ class Program
                 Timeout.InfiniteTimeSpan,
                 executeOnlyOnce: false);
 
-            ShutdownListener.Start(() => !EditorManager.HasUnsavedChanges, OnShutdownRequested);
+            // The editor's process answers for itself if it has unsaved changes.
+            ShutdownListener.Start(() => true, OnShutdownRequested);
 
             return await RunAppServiceLoopAsync();
         }
@@ -218,7 +222,7 @@ class Program
 
             // The user can still be editing after Game Bar has closed the widget.
             if (signaled == 2)
-                signaled = WaitHandle.WaitAny(new WaitHandle[] { ExitEvent, ReconnectEvent, EditorManager.Closed });
+                signaled = WaitHandle.WaitAny(new WaitHandle[] { ExitEvent, ReconnectEvent, EditorProcess.Closed });
 
             if (signaled == 1)
             {
@@ -572,7 +576,7 @@ class Program
             : ConfigLoader.GetDefaultConfigPath();
 
         Log.Write("open-editor");
-        EditorManager.OpenEditor(configPath, NotifyConfigUpdated);
+        EditorProcess.Open(configPath, NotifyConfigUpdated);
         return new ValueSet { ["status"] = "ok" };
     }
 }

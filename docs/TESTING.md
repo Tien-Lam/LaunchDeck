@@ -216,6 +216,12 @@ Source under test: `LaunchDeck.Companion/LaunchHandler.cs`
 
 Tests how the companion answers when Windows asks it to close (`LaunchDeck.Companion.ShutdownListener`): it closes only once Windows confirms, and refuses while the editor has unsaved changes.
 
+### EditorProcessTests
+
+Starts the real companion executable as the editor. Checks that a second request does not open a second editor, that a save is reported to the companion, and that the process ends when the editor is closed.
+
+Source under test: `LaunchDeck.Companion/Editor/EditorProcess.cs`, `EditorManager.cs`
+
 ### FocusTargetResolverTests
 
 Tests how the companion decides which process to bring to the front (`LaunchDeck.Companion.FocusTargetResolver`): the process name of an EXE item, and the browser's path in the registered open command for a URL.
@@ -550,6 +556,7 @@ environment, checklist results, and linked defects on that GitHub issue.
 - **URL launch:** Click a URL-type item. Verify the browser opens to the correct URL.
 - **Store app launch:** Click a store-type item. Verify the store app launches.
 - **Editor comes to the front:** With another program in front, open Game Bar and click the gear button. Verify the editor appears in front of that program. Repeat with the editor already open behind it, and with a maximized editor, which must stay maximized.
+- **Editor process:** Open the editor, and check in Task Manager that a second `LaunchDeck.Companion` runs. Close the editor and verify that only the first remains.
 - **Add EXE via editor:** Open the editor (gear button), click "+ Add item" > "EXE Application". Verify a new tile is added and selected. Set a name and browse for an EXE, then click "Save". Verify the item appears in the widget grid.
 - **Add Store App via editor:** Click "+ Add item" > "Store App". Verify a new tile is added and selected. Click Browse in the panel to open the Store App Picker. Select an app and verify Name and Path are populated. Save and verify the item appears.
 - **Drag and resize:** Drag a tile to another place and drag its corner handle. Verify the preview shows the result before you release, Escape cancels, and the preview scrolls near its edges.

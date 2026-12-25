@@ -3,102 +3,110 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Threading;
 
 namespace LaunchDeck.Companion;
 
-public static class EditorManager
+/// <summary>The editor's own process, which <see cref="EditorProcess"/> starts. It ends when the editor is closed.</summary>
+internal static class EditorManager
 {
-    private static Thread? _staThread;
-    private static System.Windows.Threading.Dispatcher? _dispatcher;
-    private static Editor.EditorWindow? _editorWindow;
-    private static readonly object Lock = new();
-    private static readonly ManualResetEvent ClosedEvent = new(true);
+    /// <summary>Shows the editor and returns the exit code once it is closed. If one is open for this config, activates that one instead.</summary>
+    internal static int Run(string configPath)
+    {
+        using var mutex = new Mutex(false, EditorProcess.GetName("Open", configPath));
+        using var activateEvent = EditorProcess.CreateEvent("Activate", configPath);
+        bool isOnlyEditor;
+        try { isOnlyEditor = mutex.WaitOne(0); }
+        catch (AbandonedMutexException) { isOnlyEditor = true; }
 
-    /// <summary>Set while no editor is open.</summary>
-    internal static WaitHandle Closed => ClosedEvent;
+        if (!isOnlyEditor)
+        {
+            Log.Write("EditorManager: another editor is open, activating it");
+            activateEvent.Set();
+            return 0;
+        }
+
+        try
+        {
+            using var savedEvent = EditorProcess.CreateEvent("Saved", configPath);
+            var exitCode = 0;
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    ShowEditor(configPath, activateEvent, savedEvent);
+                }
+                catch (Exception ex)
+                {
+                    Log.Write($"EditorManager: editor failed — {Log.Describe(ex)}");
+                    exitCode = 1;
+                }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            return exitCode;
+        }
+        finally
+        {
+            mutex.ReleaseMutex();
+        }
+    }
+
+    private static void ShowEditor(string configPath, EventWaitHandle activateEvent, EventWaitHandle savedEvent)
+    {
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+#pragma warning disable WPF0001
+        app.ThemeMode = ThemeMode.Dark;
+#pragma warning restore WPF0001
+        var dispatcher = Dispatcher.CurrentDispatcher;
+
+        Log.Write("EditorManager: creating new window");
+        var window = new Editor.EditorWindow(configPath, () => savedEvent.Set());
+        window.Closed += (_, _) =>
+        {
+            Log.Write("EditorManager: window closed");
+            dispatcher.BeginInvokeShutdown(DispatcherPriority.Normal);
+        };
+
+        var activation = ThreadPool.RegisterWaitForSingleObject(
+            activateEvent, (_, _) => dispatcher.BeginInvoke(() => Activate(window)), null,
+            Timeout.InfiniteTimeSpan, executeOnlyOnce: false);
+        ShutdownListener.Start(() => !HasUnsavedChanges(window), () =>
+        {
+            Log.Write("EditorManager: Windows asked the editor to close");
+            dispatcher.BeginInvoke(window.Close);
+        });
+
+        window.FitToScreen();
+        window.Show();
+        _ = BringToFrontAsync(window);
+        // Not Application.Run: it would answer Windows' request to close by itself, without asking about unsaved changes.
+        Dispatcher.Run();
+        activation.Unregister(null);
+    }
 
     /// <summary>Can be called from any thread. True also if the editor does not answer.</summary>
-    internal static bool HasUnsavedChanges
+    private static bool HasUnsavedChanges(Editor.EditorWindow window)
     {
-        get
+        try
         {
-            var window = _editorWindow;
-            if (window == null) return false;
-            try
-            {
-                return window.Dispatcher.Invoke(() => window.HasUnsavedChanges,
-                    System.Windows.Threading.DispatcherPriority.Send, CancellationToken.None, TimeSpan.FromSeconds(2));
-            }
-            catch (Exception ex)
-            {
-                Log.Write($"EditorManager: unsaved changes unknown — {Log.Describe(ex)}");
-                return true;
-            }
+            return window.Dispatcher.Invoke(() => window.HasUnsavedChanges,
+                DispatcherPriority.Send, CancellationToken.None, TimeSpan.FromSeconds(2));
+        }
+        catch (Exception ex)
+        {
+            Log.Write($"EditorManager: unsaved changes unknown — {Log.Describe(ex)}");
+            return true;
         }
     }
 
-    private static void EnsureStaThread()
+    private static void Activate(Window window)
     {
-        if (_staThread != null && _staThread.IsAlive && _dispatcher != null)
-            return;
-
-        var ready = new ManualResetEventSlim();
-        _staThread = new Thread(() =>
-        {
-            if (Application.Current == null)
-            {
-                var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-#pragma warning disable WPF0001
-                app.ThemeMode = ThemeMode.Dark;
-#pragma warning restore WPF0001
-            }
-            _dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
-            ready.Set();
-            System.Windows.Threading.Dispatcher.Run();
-        });
-        _staThread.SetApartmentState(ApartmentState.STA);
-        _staThread.IsBackground = true;
-        _staThread.Start();
-        ready.Wait();
-    }
-
-    public static void OpenEditor(string configPath, Action? onSaved)
-    {
-        System.Windows.Threading.Dispatcher dispatcher;
-        lock (Lock)
-        {
-            EnsureStaThread();
-            dispatcher = _dispatcher!;
-        }
-
-        // Invoke outside the lock to avoid deadlock: Closed handler acquires Lock
-        // on the STA thread, so holding Lock here while blocking on Invoke would deadlock.
-        dispatcher.Invoke(() =>
-        {
-            if (_editorWindow != null)
-            {
-                Log.Write("EditorManager: editor already open, activating");
-                if (_editorWindow.WindowState == WindowState.Minimized)
-                    _editorWindow.WindowState = WindowState.Normal;
-                _editorWindow.Activate();
-                _ = BringToFrontAsync(_editorWindow);
-                return;
-            }
-
-            Log.Write("EditorManager: creating new window");
-            _editorWindow = new Editor.EditorWindow(configPath, onSaved);
-            ClosedEvent.Reset();
-            _editorWindow.Closed += (_, _) =>
-            {
-                Log.Write("EditorManager: window closed");
-                lock (Lock)
-                    _editorWindow = null;
-                ClosedEvent.Set();
-            };
-            _editorWindow.FitToScreen();
-            _editorWindow.Show();
-            _ = BringToFrontAsync(_editorWindow);
-        });
+        if (window.WindowState == WindowState.Minimized)
+            window.WindowState = WindowState.Normal;
+        window.Activate();
+        _ = BringToFrontAsync(window);
     }
 
     private static async Task BringToFrontAsync(Window window)
