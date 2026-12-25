@@ -25,15 +25,47 @@
     <!-- Converters -->
     <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
-    <!-- Icon button (toolbar actions) -->
-    <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+    <!-- Keyboard focus inside the control, where a scrolling list would cut off anything around it -->
+    <Style x:Key="InnerFocus">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle Stroke="{StaticResource TextPrimary}" StrokeThickness="1"
+                               RadiusX="4" RadiusY="4" Margin="1"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Icon button. Without the standard fill, so that a row of them stays quiet. -->
+    <ControlTemplate x:Key="IconButtonTemplate" TargetType="ButtonBase">
+        <Border x:Name="Fill" Background="Transparent" CornerRadius="4">
+            <ContentPresenter x:Name="Icon" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Fill" Property="Background" Value="{StaticResource CardBackground}"/>
+            </Trigger>
+            <Trigger Property="ToggleButton.IsChecked" Value="True">
+                <Setter TargetName="Fill" Property="Background" Value="{StaticResource TileBackgroundHover}"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Icon" Property="Opacity" Value="0.6"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Icon" Property="Opacity" Value="0.35"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+    <Style x:Key="IconButton" TargetType="ButtonBase">
+        <Setter Property="Template" Value="{StaticResource IconButtonTemplate}"/>
+        <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource InnerFocus}"/>
         <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
-        <Setter Property="FontSize" Value="14"/>
-        <Setter Property="Padding" Value="6"/>
-        <Setter Property="MinWidth" Value="32"/>
-        <Setter Property="MinHeight" Value="32"/>
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="FontSize" Value="16"/>
+        <!-- Large enough for a finger. -->
+        <Setter Property="MinWidth" Value="40"/>
+        <Setter Property="MinHeight" Value="40"/>
     </Style>
 
     <!-- Name typed on a tile or page. Without the standard clear button, which takes half of a small tile. -->
@@ -68,12 +100,11 @@
         <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
     </Style>
 
-    <!-- Section header -->
-    <Style x:Key="SectionHeader" TargetType="TextBlock">
+    <!-- Title of the side panel -->
+    <Style x:Key="PanelTitle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
-        <Setter Property="Margin" Value="0,0,0,8"/>
     </Style>
 
     <!-- Keyboard focus, drawn outside the selection outline so both can show -->
@@ -88,24 +119,25 @@
         </Setter>
     </Style>
 
-    <!-- Page in the sidebar -->
-    <Style x:Key="SidebarItem" TargetType="ListBoxItem">
-        <Setter Property="Margin" Value="0,0,0,2"/>
-        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <!-- Page tab, like the widget's -->
+    <Style x:Key="PageTab" TargetType="ListBoxItem">
+        <Setter Property="Margin" Value="0,0,4,0"/>
+        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="MinWidth" Value="48"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
-        <Setter Property="FocusVisualStyle" Value="{StaticResource RoundedFocus}"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource InnerFocus}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
-                    <Grid>
+                    <Grid x:Name="Tab">
                         <Border x:Name="Fill" CornerRadius="4" Background="Transparent" BorderBrush="{StaticResource TileSelection}"/>
-                        <Border x:Name="Marker" Width="3" Height="16" CornerRadius="1.5"
-                                HorizontalAlignment="Left" VerticalAlignment="Center"
+                        <Border x:Name="Marker" Width="16" Height="3" CornerRadius="1.5"
+                                HorizontalAlignment="Center" VerticalAlignment="Bottom"
                                 Background="{StaticResource TileSelection}" Visibility="Collapsed"/>
-                        <ContentPresenter Margin="12,8"/>
-                        <!-- Covers both lines behind it. -->
+                        <ContentPresenter Margin="12,0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         <TextBox x:Name="RenameBox" Style="{StaticResource RenameField}" Padding="6,5" FontSize="14"
-                                 VerticalAlignment="Center" Margin="6,2"
+                                 VerticalAlignment="Center" Margin="2"
                                  Visibility="{Binding IsRenaming, Converter={StaticResource BoolToVis}}"
                                  Text="{Binding RenameText, UpdateSourceTrigger=PropertyChanged}"
                                  AutomationProperties.Name="{localization:Loc Rename}"/>
@@ -115,11 +147,14 @@
                             <Setter TargetName="Fill" Property="Background" Value="{StaticResource TileBackgroundHover}"/>
                             <Setter TargetName="Fill" Property="BorderThickness" Value="2"/>
                         </DataTrigger>
+                        <DataTrigger Binding="{Binding IsRenaming}" Value="True">
+                            <Setter TargetName="Tab" Property="MinWidth" Value="160"/>
+                        </DataTrigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Fill" Property="Background" Value="{StaticResource CardBackground}"/>
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Fill" Property="Background" Value="{StaticResource TileBackgroundHover}"/>
+                            <Setter TargetName="Fill" Property="Background" Value="{StaticResource CardBackground}"/>
                             <Setter TargetName="Marker" Property="Visibility" Value="Visible"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -128,20 +163,11 @@
         </Setter>
     </Style>
 
-    <!-- Drag handle between two panes -->
-    <Style x:Key="PaneSplitter" TargetType="GridSplitter">
-        <Setter Property="Width" Value="6"/>
-        <Setter Property="Margin" Value="5,0"/>
-        <Setter Property="HorizontalAlignment" Value="Center"/>
-        <Setter Property="VerticalAlignment" Value="Stretch"/>
-        <Setter Property="ResizeBehavior" Value="PreviousAndNext"/>
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Focusable" Value="False"/>
-    </Style>
-
     <!-- Text box whose edits go straight to the model. The window undoes them, not the box. -->
     <Style x:Key="InspectorField" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
         <Setter Property="IsUndoEnabled" Value="False"/>
+        <Setter Property="MinHeight" Value="36"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
     </Style>
 
     <!-- Slider for a layout setting in whole pixels -->
@@ -150,14 +176,15 @@
         <Setter Property="TickFrequency" Value="1"/>
         <Setter Property="SmallChange" Value="1"/>
         <Setter Property="IsMoveToPointEnabled" Value="True"/>
-        <Setter Property="Margin" Value="0,0,0,12"/>
+        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="Margin" Value="0,0,0,8"/>
     </Style>
 
     <!-- One choice in a row of tile sizes, drawn as a button -->
     <Style x:Key="SizeOption" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
         <Setter Property="Margin" Value="0,0,6,0"/>
-        <Setter Property="MinHeight" Value="32"/>
+        <Setter Property="MinHeight" Value="40"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource RoundedFocus}"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -245,14 +272,14 @@
                                  Visibility="{Binding IsRenaming, Converter={StaticResource BoolToVis}}"
                                  Text="{Binding RenameText, UpdateSourceTrigger=PropertyChanged}"
                                  AutomationProperties.Name="{localization:Loc Rename}"/>
-                        <Thumb x:Name="ResizeHandle" Width="16" Height="16" Margin="0,0,-6,-6"
+                        <Thumb x:Name="ResizeHandle" Width="28" Height="28" Margin="0,0,-12,-12"
                                HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="SizeNWSE"
                                ToolTip="{localization:Loc ResizeHandle}"
                                AutomationProperties.Name="{localization:Loc ResizeHandle}" Visibility="Collapsed">
                             <Thumb.Template>
                                 <ControlTemplate TargetType="Thumb">
                                     <Border Background="Transparent">
-                                        <Ellipse Width="10" Height="10" Fill="{StaticResource TileSelection}"
+                                        <Ellipse Width="12" Height="12" Fill="{StaticResource TileSelection}"
                                                  Stroke="{StaticResource PageBackground}" StrokeThickness="1"/>
                                     </Border>
                                 </ControlTemplate>

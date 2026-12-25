@@ -177,7 +177,7 @@ public sealed class EditorPageTests : IDisposable
         Assert.False(vm.CanSetDefaultPage);
         Assert.Equal([false, true, false], vm.Pages.Select(p => p.IsDefault));
         Assert.True(vm.IsDirty);
-        vm.MovePageUpCommand.Execute(null);
+        vm.MovePageEarlierCommand.Execute(null);
         Assert.True(vm.TrySave());
         Assert.Equal("games", ConfigLoader.Load(ConfigPath).Config!.DefaultPageId);
     }
@@ -269,7 +269,7 @@ public sealed class EditorPageTests : IDisposable
             () => vm.UndoCommand.Execute(null),
             () => vm.RedoCommand.Execute(null),
             () => { vm.SelectedPage = games; vm.SelectedTile = vm.Tiles[0]; vm.MoveToPageCommand.Execute(vm.Pages[2]); },
-            () => vm.MovePageUpCommand.Execute(null)
+            () => vm.MovePageEarlierCommand.Execute(null)
         };
 
         foreach (var action in actions)

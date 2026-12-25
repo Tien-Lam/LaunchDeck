@@ -222,14 +222,14 @@ A circular floating action button for opening the config editor:
 
 ## Config Editor
 
-The config editor (`EditorWindow`) is a WPF window with three resizable panes: pages, a live preview and an inspector. The preview uses the same `GridLayout` placements and `TileMetrics` sizes as the widget, so a tile looks and sits the same in both.
+The config editor (`EditorWindow`) is a WPF window with a live preview, tabs for the pages above it, and a side panel. The preview uses the same `GridLayout` placements and `TileMetrics` sizes as the widget, so a tile looks and sits the same in both.
 
 ### Architecture
 
 - **EditorModel** — the config being edited, the current page and the selected item ID. Has no UI types, and makes every change.
 - **EditorViewModel** — shows the model. Every command changes the model and then calls `Refresh`, which updates the pages, tiles and commands. Tiles and pages keep their view models, matched by ID, so selection and loaded icons survive a reflow.
-- **TileViewModel** — one tile, and the inspector's fields while it is selected. Edits are sent to the model by item ID, so an edit can only reach the item it was typed for.
-- **PageViewModel** — one page in the sidebar. Shares renaming in place with tiles through `RenamableViewModel`.
+- **TileViewModel** — one tile, and the panel's fields while it is selected. Edits are sent to the model by item ID, so an edit can only reach the item it was typed for.
+- **PageViewModel** — one page tab. Shares renaming in place with tiles through `RenamableViewModel`.
 - **TileIconLoader**, **IconSource** — icon loading, see [Editor Icons](#editor-icons).
 - **EditorTheme.xaml** — shared resource dictionary with all colors, brushes, and styles (merged by both editor and picker windows)
 
@@ -239,41 +239,47 @@ The window's code-behind only follows the mouse and keyboard and opens dialogs. 
 
 ### Layout
 
-- **Header**: title and "Save and Refresh". It is outside the panes, so it is always visible.
-- **Pages** (left): every page with its item count and which one opens first. Selecting one shows it in the preview. "+ Add page" and the "+ Add item" menu (EXE Application / URL / Store App) are below.
-- **Preview** (center): the current page at the widget's smallest, default or largest width (300, 400 or 600 pixels), and how many columns fit. The choice is not saved. Click a tile to select it, or the background to select nothing. An empty page says so.
-- **Inspector** (right): the selected item's fields, or the [page and layout settings](#pages-and-layout-settings) when nothing is selected.
+- **Header**: the "+ Add item" menu (EXE Application / URL / Store App), undo, redo, the settings and "Save".
+- **Page tabs**: like the widget's. Selecting one shows the page in the preview. A long row of tabs scrolls sideways.
+- **Preview**: the current page as the widget draws it. Click a tile to select it, or the background to select nothing. An empty page says so.
+- **Panel** (right): the selected item's fields, or the [settings](#pages-and-settings) when they are open.
 
-The window opens at 1120x700, or smaller if the screen has less room, and can shrink to 820x480. On a screen with less room than that, for example a small one at a high display scaling, it opens at the size of the screen. The panes shrink with the window and scroll when needed, but on a screen narrower than 820 the right side of the inspector is cut off.
+The window opens at 960x640, or smaller if the screen has less room. It can shrink to 440x320, and to less on a smaller screen.
 
-### Inspector
+**Narrow windows.** Below 800 pixels (`EditorViewModel.SideBySideWidth`), which includes most handhelds at a high display scaling, the preview and the panel don't fit next to each other, so only one is shown. Selecting a tile keeps the preview, so that the tile can still be moved and resized. A bar under it has buttons to edit, move or delete the tile, and keeps its space while nothing is selected so that the tiles stay where they are. "Edit" and the settings button show the panel instead of the preview, and so does adding an item. The close button or Escape goes back, and so does anything that removes the item from the page, such as deleting it or undo. The view model decides what is shown (`ShowsPreview`, `ShowsPanel`, `ShowsItemBar`).
 
-- Name, Type (read-only), Path (with Browse for EXE and Store), Arguments (EXE only) and Custom Icon (with Browse). Changes show in the preview as you type.
+Buttons and settings are at least 40 pixels high, and fields and the Browse buttons beside them 36, so that they can be used with a finger.
+
+### Item Panel
+
+- The item's type as the title, then Name, Path (with Browse for EXE and Store) and Size. Changes show in the preview as you type.
 - Browse for EXE opens a file picker. Browse for Store opens the Store App Picker and fills in both Name and Path.
 - Problems that would stop the item from launching are listed at the top.
 - Size offers 1 × 1, 2 × 1 and 2 × 2. None is marked when the tile has another size.
-- "Move to page" moves the item to the end of another page. Buttons move it earlier or later in its own page, or delete it.
+- Buttons move the item earlier or later in its page, to the end of another page, or delete it.
+- "More options" has Arguments (EXE only) and Custom icon (with Browse).
 - Adding an item puts it at the end of the page and selects it.
 
-Nothing is written to disk until "Save and Refresh".
+Nothing is written to disk until "Save".
 
-### Pages and Layout Settings
+### Pages and Settings
 
-Pages are managed from the page list, with its right-click menu, or from the inspector while no tile is selected.
+Pages are managed from the menu that the "Page options" button (⋯) and a right-click on a tab open. "+" adds a page.
 
-| Action | Mouse | Keyboard in the page list |
+| Action | Mouse | Keyboard on a tab |
 |--------|-------|----------|
-| Rename | Double-click | F2 |
-| Move up / down | Right-click menu | Ctrl+Up / Ctrl+Down |
-| Delete | Right-click menu | Delete |
-| Duplicate, open first | Right-click menu | Menu key |
+| Rename | Double-click, or the menu | F2 |
+| Move earlier / later | Menu | Ctrl+Left or Up / Ctrl+Right or Down |
+| Delete | Menu | Delete |
+| Duplicate, open first | Menu | Menu key |
 
 - A new page is added at the end, and its name can be typed right away. A copy goes after the original, and it and its items get new IDs.
 - There is always at least one page. Deleting a page that has items or that opens first asks for confirmation. The next page, or the previous one at the end, is then shown, and also opens first if the deleted page did.
-- "Open this page first" sets `defaultPageId`. It is turned off by choosing another page.
+- "Open this page first" sets `defaultPageId`. It is turned off by choosing another page. That page's tab has a home icon.
 
-The settings under "All pages" change `layout`, and the preview follows at once. They only offer the ranges in [Config](CONFIG.md).
+The gear button opens the settings in the panel. They apply to every page and change `layout`, and the preview follows at once. They only offer the ranges in [Config](CONFIG.md).
 
+- **Widget width** previews the widget at its smallest, default or largest width (300, 400 or 600 pixels) and shows how many columns fit. The choice is not saved.
 - **Most columns** sets `maxColumns`. Choosing fewer narrows wider tiles on every page to that many columns, because the config does not allow wider ones. Undo restores them, but choosing more columns again does not.
 - **Tile size**, **Space between tiles** and **Show names on tiles** set `cellSize`, `gap` and `showLabels`. One drag of a slider is one undo step.
 - **Focus launched apps** sets the top-level `focusLaunchedApps` option, which is on by default.
@@ -287,20 +293,21 @@ Every mouse action has a keyboard shortcut. The shortcuts work while a tile has 
 | Action | Mouse | Keyboard |
 |--------|-------|----------|
 | Select | Click | Arrow keys |
-| Select nothing, to reach the page and layout settings | Click the background | Escape |
+| Select nothing | Click the background | Escape |
 | Rename on the tile | Double-click | F2 |
 | Move earlier / later | Drag | Ctrl+Left or Up / Ctrl+Right or Down |
 | Change size | Drag the handle on the selected tile's corner | Shift+arrow, one cell at a time |
-| Move to the end of another page | Drag onto it in the page list | Right-click menu or inspector |
+| Move to the end of another page | Drag onto its tab | Right-click menu or panel |
 | Delete | Right-click menu | Delete |
 | Undo / redo | Header buttons | Ctrl+Z / Ctrl+Y or Ctrl+Shift+Z |
-| Save | "Save and Refresh" | Ctrl+S |
+| Close the settings, or go back to the preview in a narrow window | Close button | Escape |
+| Save | "Save" | Ctrl+S |
 
 With touch, a swipe over the preview scrolls it, also when it starts on a tile, so tiles can't be dragged by touch. A long press opens the tile's right-click menu, which can move, resize and delete it. The resize handle and the sliders can be dragged: `OnTouchDown` keeps the pane around them from taking the finger to scroll. For this, the companion's project file turns on WPF's pointer-based touch input: the older one does not start in a companion launched by the widget, and touch would then only act as a mouse.
 
 The shortcuts are also shown in the right-click menus and in the tooltips of the buttons, with the key names of the user's language.
 
-**Dragging.** The other tiles move to where they would end up, and the dragged tile's faded copy marks its new place. A small tile can fill an earlier hole, so that place can be before the pointer. The preview scrolls when the pointer is near its edge. Dropping on another page in the page list moves the tile to the end of that page, with everything about it unchanged. The current page stays open. Pressing Escape, dropping anywhere else, losing the mouse to another window or switching pages cancels the drag. The change is made with `LayoutEditor`, the same as with the keyboard.
+**Dragging.** The other tiles move to where they would end up, and the dragged tile's faded copy marks its new place. A small tile can fill an earlier hole, so that place can be before the pointer. The preview scrolls when the pointer is near its edge. Dropping on the tab of another page moves the tile to the end of that page, with everything about it unchanged. The current page stays open. Pressing Escape, dropping anywhere else, losing the mouse to another window or switching pages cancels the drag. The change is made with `LayoutEditor`, the same as with the keyboard.
 
 **Resizing.** The handle snaps to whole cells, up to the visible columns and 4 rows, and shows the result while dragging. Sizes that the config does not allow are rejected.
 
@@ -319,8 +326,8 @@ Only icons on the current page are loaded, at most four local icons and four fav
 ### Accessibility
 
 - Every control has a name for screen readers. A tile's includes its type and size, and a page's its item count and whether it opens first.
-- Tab goes through the header, the pages, the preview and the inspector, in that order. Arrow keys move within the page list and the tiles.
-- The focus follows a tile or page that moves, and goes to an item that was just added. When a button turns itself off, such as "Move up" at the top, the focus goes to the selected tile or page.
+- Tab goes through the header, the page tabs, the preview, the bar under it in a narrow window, and the panel, in that order. Arrow keys move within the tabs and the tiles.
+- The focus follows a tile or page that moves, and goes to an item that was just added. When a button turns itself off, such as "Move earlier" on the first tile, the focus goes to the selected tile or page.
 - An item's problems and the column count are live regions, so changes to them are announced.
 - In the dialogs, Enter chooses the highlighted button and Escape the one that changes nothing. In a long list of problems, the arrow and page keys scroll, and the question stays in view.
 
@@ -347,7 +354,7 @@ On save, `EditorModel.Validate()` checks every page for empty names, empty paths
 
 ### MessageDialog
 
-A custom borderless WPF dialog (`MessageDialog`) replaces the Win32 `MessageBox` for all confirmations. It uses the same dark theme (`EditorTheme.xaml`) with rounded corners and supports four button layouts: Yes/No, OK/Cancel, OK-only, and a `YesNoCancel` layout that uses contextual labels ("Save" / "Don't Save" / "Cancel").
+A custom borderless WPF dialog (`MessageDialog`) replaces the Win32 `MessageBox` for all confirmations. It uses the same dark theme (`EditorTheme.xaml`) with rounded corners and supports four button layouts: Yes/No, OK/Cancel, OK-only, and a `YesNoCancel` layout that uses contextual labels ("Save" / "Don't Save" / "Cancel"). A long list of problems scrolls, in less height when the editor is small.
 
 ### Theme
 
@@ -355,13 +362,13 @@ All colors and styles are defined in `EditorTheme.xaml`:
 - `PageBackground` (`#202020`), `CardBackground` (`#2D2D2D`), `CardBorder` (`#15FFFFFF`)
 - `TextPrimary` (white), `TextSecondary` (`#99FFFFFF`), `TextTertiary` (`#66FFFFFF`)
 - `TileBackground` (`#2D2D2D`) and `TileBackgroundHover` (`#383838`), as in the widget, and `TileSelection` (`#60CDFF`)
-- Styles: `IconButton`, `FieldLabel`, `PageTitle`, `SectionHeader`, `SidebarItem`, `PreviewTile`, `TileCanvas`, `PaneSplitter`
+- Styles: `IconButton`, `FieldLabel`, `PageTitle`, `PanelTitle`, `PageTab`, `PreviewTile`, `TileCanvas`
 
 ## Store App Picker
 
 The editor includes a "Select Store App" picker dialog (`StoreAppPickerWindow`) for browsing installed Store/UWP apps.
 
-- Opened via the Browse button in the inspector when a Store App item is selected
+- Opened via the Browse button in the panel when a Store App item is selected
 - Lists all installed Store/UWP apps using `PackageManager.FindPackagesForUser`
 - Uses `ListView` with `VirtualizingPanel.ScrollUnit="Pixel"` for smooth scrolling
 - Touch support via `ScrollViewer.PanningMode="VerticalOnly"` and larger touch targets (`Padding="8,6"`)

@@ -355,9 +355,9 @@ Users add or edit items by opening the WPF config editor from the widget. Clicki
 
 3. **Companion opens WPF editor** -- The companion launches `EditorWindow` on a persistent STA thread, loading the current config. If the editor is already open, the existing window is focused instead.
 
-4. **User adds/edits items** -- The editor provides a UI for adding, removing, and editing launch items (EXE, URL, Store). A new item is added to the current page and selected, and the inspector shows its name, path and optional fields. For Store items, the Browse button opens the Store App Picker, which lists installed UWP/Store apps and fills in the AUMID and name.
+4. **User adds/edits items** -- The editor provides a UI for adding, removing, and editing launch items (EXE, URL, Store). A new item is added to the current page and selected, and the panel shows its name, path and optional fields. For Store items, the Browse button opens the Store App Picker, which lists installed UWP/Store apps and fills in the AUMID and name.
 
-5. **User clicks "Save and Refresh"** -- The editor calls `ConfigLoader.Save(configPath, config)` to validate the config and replace the file atomically. See [Saving, Backup and Recovery](#saving-backup-and-recovery).
+5. **User clicks "Save"** -- The editor calls `ConfigLoader.Save(configPath, config)` to validate the config and replace the file atomically. See [Saving, Backup and Recovery](#saving-backup-and-recovery).
 
 6. **Companion notifies widget** -- After a successful save, the companion sends an unsolicited push message to the widget:
    ```

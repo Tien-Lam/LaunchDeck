@@ -6,13 +6,12 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="AddItem" xml:space="preserve"><value>+ Ajouter un élément</value></data>
   <data name="AppFallback" xml:space="preserve"><value>APP</value></data>
-  <data name="ArgumentsLabel" xml:space="preserve"><value>ARGUMENTS</value></data>
+  <data name="ArgumentsLabel" xml:space="preserve"><value>Arguments</value></data>
   <data name="Browse" xml:space="preserve"><value>Parcourir</value></data>
   <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
-  <data name="CustomIconLabel" xml:space="preserve"><value>ICÔNE PERSONNALISÉE</value></data>
+  <data name="CustomIconLabel" xml:space="preserve"><value>Icône personnalisée</value></data>
   <data name="Delete" xml:space="preserve"><value>Supprimer</value></data>
   <data name="DontSave" xml:space="preserve"><value>Ne pas enregistrer</value></data>
-  <data name="EditorSubtitle" xml:space="preserve"><value>Configurez vos éléments de lancement</value></data>
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - Éditeur de configuration</value></data>
   <data name="ExeApplication" xml:space="preserve"><value>Application EXE</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>Exécutables (*.exe)|*.exe</value></data>
@@ -22,13 +21,13 @@
   <data name="ItemCountMany" xml:space="preserve"><value>{0} éléments</value></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} élément</value></data>
   <data name="LoadingInstalledApps" xml:space="preserve"><value>Chargement des apps installées...</value></data>
-  <data name="NameLabel" xml:space="preserve"><value>NOM</value></data>
+  <data name="NameLabel" xml:space="preserve"><value>Nom</value></data>
   <data name="NewApp" xml:space="preserve"><value>Nouvelle app</value></data>
   <data name="NewStoreApp" xml:space="preserve"><value>Nouvelle app Store</value></data>
   <data name="NewUrl" xml:space="preserve"><value>Nouvelle URL</value></data>
   <data name="No" xml:space="preserve"><value>Non</value></data>
   <data name="Ok" xml:space="preserve"><value>OK</value></data>
-  <data name="PathLabel" xml:space="preserve"><value>CHEMIN</value></data>
+  <data name="PathLabel" xml:space="preserve"><value>Chemin</value></data>
   <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
   <data name="SaveAndRefresh" xml:space="preserve"><value>Enregistrer et actualiser</value></data>
   <data name="SaveAnyway" xml:space="preserve"><value>Enregistrer quand même ?</value></data>
@@ -45,7 +44,6 @@
   <data name="SelectStoreApp" xml:space="preserve"><value>Sélectionner une app Store</value></data>
   <data name="StoreApp" xml:space="preserve"><value>App Store</value></data>
   <data name="TypeExe" xml:space="preserve"><value>exe</value></data>
-  <data name="TypeLabel" xml:space="preserve"><value>TYPE</value></data>
   <data name="TypeStore" xml:space="preserve"><value>store</value></data>
   <data name="TypeUrl" xml:space="preserve"><value>url</value></data>
   <data name="UnsavedChangesMessage" xml:space="preserve"><value>Vous avez des modifications non enregistrées. Enregistrer avant de fermer ?</value></data>
@@ -60,7 +58,6 @@
   <data name="Pages" xml:space="preserve"><value>Pages</value></data>
   <data name="Preview" xml:space="preserve"><value>Aperçu</value></data>
   <data name="EmptyPage" xml:space="preserve"><value>Cette page est vide. Ajoutez un élément pour commencer.</value></data>
-  <data name="ItemSettings" xml:space="preserve"><value>Élément</value></data>
   <data name="SelectTileHint" xml:space="preserve"><value>Sélectionnez une vignette pour la modifier.</value></data>
   <data name="MoveEarlier" xml:space="preserve"><value>Avancer</value></data>
   <data name="MoveLater" xml:space="preserve"><value>Reculer</value></data>
@@ -72,15 +69,13 @@
   <data name="Undo" xml:space="preserve"><value>Annuler</value></data>
   <data name="Redo" xml:space="preserve"><value>Rétablir</value></data>
   <data name="Rename" xml:space="preserve"><value>Renommer</value></data>
-  <data name="SizeLabel" xml:space="preserve"><value>TAILLE</value></data>
+  <data name="SizeLabel" xml:space="preserve"><value>Taille</value></data>
   <data name="ResizeHandle" xml:space="preserve"><value>Faites glisser pour redimensionner</value></data>
   <data name="UseSuggestedName" xml:space="preserve"><value>Utiliser « {0} »</value></data>
   <data name="AddPage" xml:space="preserve"><value>+ Ajouter une page</value></data>
   <data name="NewPage" xml:space="preserve"><value>Nouvelle page</value></data>
   <data name="PageCopyName" xml:space="preserve"><value>{0} (copie)</value></data>
   <data name="Duplicate" xml:space="preserve"><value>Dupliquer</value></data>
-  <data name="MoveUp" xml:space="preserve"><value>Monter</value></data>
-  <data name="MoveDown" xml:space="preserve"><value>Descendre</value></data>
   <data name="OpensFirst" xml:space="preserve"><value>ouverte en premier</value></data>
   <data name="OpenFirst" xml:space="preserve"><value>Ouvrir cette page en premier</value></data>
   <data name="DeletePageTitle" xml:space="preserve"><value>Supprimer la page</value></data>
@@ -88,20 +83,21 @@
   <data name="DeletePageNewDefault" xml:space="preserve"><value>Le widget ouvrira alors « {0} » en premier.</value></data>
   <data name="MoveToPage" xml:space="preserve"><value>Déplacer vers la page</value></data>
   <data name="MoveToPageToolTip" xml:space="preserve"><value>Place l'élément à la fin de cette page</value></data>
-  <data name="AllPages" xml:space="preserve"><value>Toutes les pages</value></data>
   <data name="MaxColumnsToolTip" xml:space="preserve"><value>Les fenêtres étroites en affichent moins. Les vignettes plus larges sont réduites à ce nombre de colonnes.</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>Afficher les noms sur les vignettes</value></data>
   <data name="WindowWidth" xml:space="preserve"><value>Largeur du widget</value></data>
   <data name="ColumnsShown" xml:space="preserve"><value>Colonnes : {0}</value></data>
-  <data name="MaxColumnsLabel" xml:space="preserve"><value>COLONNES MAXIMUM</value></data>
-  <data name="CellSizeLabel" xml:space="preserve"><value>TAILLE DES VIGNETTES</value></data>
-  <data name="GapLabel" xml:space="preserve"><value>ESPACE ENTRE LES VIGNETTES</value></data>
+  <data name="MaxColumnsLabel" xml:space="preserve"><value>Colonnes maximum</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>Taille des vignettes</value></data>
+  <data name="GapLabel" xml:space="preserve"><value>Espace entre les vignettes</value></data>
   <data name="KeyCtrl" xml:space="preserve"><value>Ctrl</value></data>
   <data name="KeyDelete" xml:space="preserve"><value>Suppr</value></data>
   <data name="SizeHelp" xml:space="preserve"><value>Colonnes × lignes. Maj et les touches fléchées modifient d'une cellule la taille de la vignette sélectionnée.</value></data>
   <data name="SearchApps" xml:space="preserve"><value>Rechercher des applications</value></data>
   <data name="AppsUnavailable" xml:space="preserve"><value>Impossible de répertorier les applications installées.</value></data>
-  <data name="PageListWidth" xml:space="preserve"><value>Largeur de la liste des pages</value></data>
-  <data name="SettingsWidth" xml:space="preserve"><value>Largeur du volet des paramètres</value></data>
   <data name="Settings" xml:space="preserve"><value>Paramètres</value></data>
+  <data name="Edit" xml:space="preserve"><value>Modifier</value></data>
+  <data name="Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="MoreOptions" xml:space="preserve"><value>Plus d’options</value></data>
+  <data name="PageOptions" xml:space="preserve"><value>Options de la page</value></data>
 </root>

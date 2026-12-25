@@ -10,7 +10,7 @@ using LaunchDeck.Shared;
 namespace LaunchDeck.Companion.Editor;
 
 /// <summary>
-/// One tile in the preview, and the inspector's fields while it is selected. Edits go to the
+/// One tile in the preview, and the panel's fields while it is selected. Edits go to the
 /// tile they were typed for by ID, so changing the selection can't redirect them.
 /// </summary>
 public sealed class TileViewModel : RenamableViewModel
@@ -38,6 +38,14 @@ public sealed class TileViewModel : RenamableViewModel
     public LaunchItemType Type => _shown.Type;
 
     public string TypeLabel => Strings.TypeLabel(Type);
+
+    /// <summary>The kind of item, as the "+ Add item" menu calls it.</summary>
+    public string TypeName => Strings.Get(Type switch
+    {
+        LaunchItemType.Url => "Url",
+        LaunchItemType.Store => "StoreApp",
+        _ => "ExeApplication"
+    });
 
     public string Name
     {

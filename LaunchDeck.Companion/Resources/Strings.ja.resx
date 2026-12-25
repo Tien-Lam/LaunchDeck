@@ -12,7 +12,6 @@
   <data name="CustomIconLabel" xml:space="preserve"><value>カスタム アイコン</value></data>
   <data name="Delete" xml:space="preserve"><value>削除</value></data>
   <data name="DontSave" xml:space="preserve"><value>保存しない</value></data>
-  <data name="EditorSubtitle" xml:space="preserve"><value>起動項目を設定します</value></data>
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - 設定エディター</value></data>
   <data name="ExeApplication" xml:space="preserve"><value>EXE アプリケーション</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>実行可能ファイル (*.exe)|*.exe</value></data>
@@ -45,7 +44,6 @@
   <data name="SelectStoreApp" xml:space="preserve"><value>Store アプリを選択</value></data>
   <data name="StoreApp" xml:space="preserve"><value>Store アプリ</value></data>
   <data name="TypeExe" xml:space="preserve"><value>exe</value></data>
-  <data name="TypeLabel" xml:space="preserve"><value>種類</value></data>
   <data name="TypeStore" xml:space="preserve"><value>store</value></data>
   <data name="TypeUrl" xml:space="preserve"><value>url</value></data>
   <data name="UnsavedChangesMessage" xml:space="preserve"><value>未保存の変更があります。閉じる前に保存しますか?</value></data>
@@ -60,7 +58,6 @@
   <data name="Pages" xml:space="preserve"><value>ページ</value></data>
   <data name="Preview" xml:space="preserve"><value>プレビュー</value></data>
   <data name="EmptyPage" xml:space="preserve"><value>このページは空です。項目を追加してください。</value></data>
-  <data name="ItemSettings" xml:space="preserve"><value>項目</value></data>
   <data name="SelectTileHint" xml:space="preserve"><value>編集するタイルを選択してください。</value></data>
   <data name="MoveEarlier" xml:space="preserve"><value>前へ移動</value></data>
   <data name="MoveLater" xml:space="preserve"><value>後ろへ移動</value></data>
@@ -79,8 +76,6 @@
   <data name="NewPage" xml:space="preserve"><value>新しいページ</value></data>
   <data name="PageCopyName" xml:space="preserve"><value>{0} (コピー)</value></data>
   <data name="Duplicate" xml:space="preserve"><value>複製</value></data>
-  <data name="MoveUp" xml:space="preserve"><value>上へ移動</value></data>
-  <data name="MoveDown" xml:space="preserve"><value>下へ移動</value></data>
   <data name="OpensFirst" xml:space="preserve"><value>最初に表示</value></data>
   <data name="OpenFirst" xml:space="preserve"><value>このページを最初に表示</value></data>
   <data name="DeletePageTitle" xml:space="preserve"><value>ページを削除</value></data>
@@ -88,7 +83,6 @@
   <data name="DeletePageNewDefault" xml:space="preserve"><value>以後、ウィジェットは最初に「{0}」を表示します。</value></data>
   <data name="MoveToPage" xml:space="preserve"><value>ページへ移動</value></data>
   <data name="MoveToPageToolTip" xml:space="preserve"><value>そのページの末尾に項目を追加します</value></data>
-  <data name="AllPages" xml:space="preserve"><value>すべてのページ</value></data>
   <data name="MaxColumnsToolTip" xml:space="preserve"><value>幅の狭いウィンドウでは少なくなります。これより幅の広いタイルはこの列数に縮小されます。</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>タイルに名前を表示</value></data>
   <data name="WindowWidth" xml:space="preserve"><value>ウィジェットの幅</value></data>
@@ -101,7 +95,9 @@
   <data name="SizeHelp" xml:space="preserve"><value>列 × 行。Shift キーを押しながら方向キーを押すと、選択したタイルのサイズが 1 マスずつ変わります。</value></data>
   <data name="SearchApps" xml:space="preserve"><value>アプリを検索</value></data>
   <data name="AppsUnavailable" xml:space="preserve"><value>インストール済みアプリを一覧表示できませんでした。</value></data>
-  <data name="PageListWidth" xml:space="preserve"><value>ページ一覧の幅</value></data>
-  <data name="SettingsWidth" xml:space="preserve"><value>設定ペインの幅</value></data>
   <data name="Settings" xml:space="preserve"><value>設定</value></data>
+  <data name="Edit" xml:space="preserve"><value>編集</value></data>
+  <data name="Close" xml:space="preserve"><value>閉じる</value></data>
+  <data name="MoreOptions" xml:space="preserve"><value>その他のオプション</value></data>
+  <data name="PageOptions" xml:space="preserve"><value>ページのオプション</value></data>
 </root>

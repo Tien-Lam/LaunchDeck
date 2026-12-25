@@ -30,6 +30,12 @@ public partial class EditorWindow : Window
         vm.SelectionMoved += () => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, ScrollToSelectedTile);
         vm.ItemAdded += FocusSelectedTile;
         vm.PageDeleted += FocusSelectedPage;
+        vm.PropertyChanged += (_, e) =>
+        {
+            // Hides the pane or button that may have the focus.
+            if (e.PropertyName is nameof(vm.ShowsPreview) or nameof(vm.CanClosePanel))
+                Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, FocusIfLost);
+        };
         DataContext = vm;
         _autoScroll.Tick += OnAutoScroll;
         // Posted so that showing this window returns to the companion before the dialog blocks.
@@ -56,6 +62,9 @@ public partial class EditorWindow : Window
         Width = Math.Min(Width, area.Width);
         Height = Math.Min(Height, area.Height);
     }
+
+    private void OnWindowSizeChanged(object sender, SizeChangedEventArgs e) =>
+        ViewModel.IsNarrow = e.NewSize.Width < EditorViewModel.SideBySideWidth;
 
     private void ScrollToSelectedTile()
     {
@@ -103,6 +112,7 @@ public partial class EditorWindow : Window
         if (tile.Type == LaunchItemType.Store)
         {
             var picker = new StoreAppPickerWindow { Owner = this };
+            picker.Height = Math.Min(picker.Height, Math.Max(ActualHeight, picker.MinHeight));
             if (picker.ShowDialog() == true && picker.SelectedApp != null)
                 ViewModel.SetStoreApp(tile, picker.SelectedApp.Name, picker.SelectedApp.Aumid);
         }
@@ -145,6 +155,16 @@ public partial class EditorWindow : Window
             e.Cancel = !ViewModel.TrySave();
         else if (result != MessageBoxResult.No)
             e.Cancel = true;
+    }
+
+    private static T? FindDescendant<T>(DependencyObject root) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if ((child as T ?? FindDescendant<T>(child)) is { } found) return found;
+        }
+        return null;
     }
 
     private static T? FindAncestor<T>(DependencyObject? element) where T : DependencyObject

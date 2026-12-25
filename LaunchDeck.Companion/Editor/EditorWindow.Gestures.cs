@@ -15,7 +15,7 @@ public partial class EditorWindow
 {
     private readonly DispatcherTimer _autoScroll = new(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(16) };
 
-    // The pressed tile, and where in the tile. Becomes a drag once the pointer moves far enough.
+    // The pressed tile, and where in the window and in the tile. Becomes a drag once the pointer moves far enough.
     private TileViewModel? _pressed;
     private Point _pressedAt;
     private Vector _grabOffset;
@@ -54,8 +54,8 @@ public partial class EditorWindow
         }
 
         _pressed = tile;
-        _pressedAt = e.GetPosition(PreviewSurface);
-        _grabOffset = _pressedAt - new Point(tile.X, tile.Y);
+        _pressedAt = e.GetPosition(this);
+        _grabOffset = e.GetPosition(PreviewSurface) - new Point(tile.X, tile.Y);
     }
 
     private void OnSurfaceMouseMove(object sender, MouseEventArgs e)
@@ -69,7 +69,8 @@ public partial class EditorWindow
 
         if (!_dragging)
         {
-            var moved = e.GetPosition(PreviewSurface) - _pressedAt;
+            // Not measured on the page, which scrolls by itself when the pressed tile was partly out of view.
+            var moved = e.GetPosition(this) - _pressedAt;
             if (Math.Abs(moved.X) < SystemParameters.MinimumHorizontalDragDistance &&
                 Math.Abs(moved.Y) < SystemParameters.MinimumVerticalDragDistance)
                 return;
@@ -247,10 +248,37 @@ public partial class EditorWindow
         // Changing the text from outside puts the cursor at its start.
         else if (command != ViewModel.SaveCommand && Keyboard.FocusedElement is TextBox field)
             field.CaretIndex = field.Text.Length;
-        else
-            Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, FocusIfLost);
+        // The field may be about to disappear with its item.
+        Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, FocusIfLost);
         e.Handled = true;
     }
+
+    // Not the preview event, so that Escape first closes a list or menu.
+    private void OnWindowKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape || !ViewModel.CanClosePanel) return;
+        ClosePanel();
+        e.Handled = true;
+    }
+
+    private void OnClosePanelClick(object sender, RoutedEventArgs e) => FocusAfterClosing(ViewModel.IsSettingsOpen);
+
+    private void ClosePanel()
+    {
+        FocusAfterClosing(ViewModel.IsSettingsOpen);
+        ViewModel.ClosePanelCommand.Execute(null);
+    }
+
+    private void FocusAfterClosing(bool settings)
+    {
+        if (settings)
+            SettingsButton.Focus();
+        else
+            FocusSelectedTile();
+    }
+
+    private void OnEditItemClick(object sender, RoutedEventArgs e) =>
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => ClosePanelButton.Focus());
 
     private void OnTileKeyDown(object sender, KeyEventArgs e)
     {
@@ -263,7 +291,7 @@ public partial class EditorWindow
         if (e.OriginalSource is not DependencyObject source || GetTile(source) is not { } tile) return;
         if (e.Key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None && ViewModel.HasSelection)
         {
-            // Keeps the focus on the tile, from where Tab leads to the page's settings.
+            // Keeps the focus on the tile.
             ViewModel.SelectedTile = null;
             e.Handled = true;
             return;
@@ -339,6 +367,29 @@ public partial class EditorWindow
     // The button hides itself.
     private void OnUseSuggestedNameClick(object sender, RoutedEventArgs e) => NameField.Focus();
 
+    /// <summary>For touch, and for anyone who doesn't think of a right-click.</summary>
+    private void OnPageOptionsClick(object sender, RoutedEventArgs e)
+    {
+        var menu = PageList.ContextMenu!;
+        menu.PlacementTarget = PageOptionsButton;
+        menu.Placement = PlacementMode.Bottom;
+        menu.IsOpen = true;
+    }
+
+    /// <summary>The tabs only scroll sideways, which the wheel doesn't do by itself.</summary>
+    private void OnPageListWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (FindDescendant<ScrollViewer>(PageList) is not { ScrollableWidth: > 0 } scroller) return;
+        scroller.ScrollToHorizontalOffset(scroller.HorizontalOffset - e.Delta);
+        e.Handled = true;
+    }
+
+    /// <summary>A narrower window would otherwise leave the tab of the page shown out of view.</summary>
+    private void OnPageListSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (e.WidthChanged && PageList.SelectedItem != null) PageList.ScrollIntoView(PageList.SelectedItem);
+    }
+
     private void OnPageMenuClosed(object sender, RoutedEventArgs e) => FocusSelectedPage();
 
     private void OnPageButtonClick(object sender, RoutedEventArgs e) => FocusSelectedPage();
@@ -361,7 +412,8 @@ public partial class EditorWindow
     }
 
     /// <summary>
-    /// The window itself gets the focus when undo hides a menu that had it, because a menu is its own focus scope.
+    /// The window itself gets the focus when undo hides a menu that had it, because a menu is its own focus scope,
+    /// or when a whole pane is hidden.
     /// </summary>
     private void FocusIfLost()
     {
@@ -389,6 +441,13 @@ public partial class EditorWindow
     /// </summary>
     private void FocusSelected(ListBox list, Func<RenamableViewModel?> getSelected) => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
     {
+        if (!list.IsVisible)
+        {
+            // The panel has taken its place in a narrow window.
+            ClosePanelButton.Focus();
+            return;
+        }
+
         var selected = getSelected();
         if (selected == null || list.ItemContainerGenerator.ContainerFromItem(selected) is not ListBoxItem container)
         {

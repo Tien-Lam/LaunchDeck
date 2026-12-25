@@ -12,7 +12,6 @@
   <data name="CustomIconLabel" xml:space="preserve"><value>Пользовательский значок</value></data>
   <data name="Delete" xml:space="preserve"><value>Удалить</value></data>
   <data name="DontSave" xml:space="preserve"><value>Не сохранять</value></data>
-  <data name="EditorSubtitle" xml:space="preserve"><value>Настройте элементы запуска</value></data>
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - редактор конфигурации</value></data>
   <data name="ExeApplication" xml:space="preserve"><value>EXE-приложение</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>Исполняемые файлы (*.exe)|*.exe</value></data>
@@ -45,7 +44,6 @@
   <data name="SelectStoreApp" xml:space="preserve"><value>Выберите приложение Store</value></data>
   <data name="StoreApp" xml:space="preserve"><value>Приложение Store</value></data>
   <data name="TypeExe" xml:space="preserve"><value>exe</value></data>
-  <data name="TypeLabel" xml:space="preserve"><value>Тип</value></data>
   <data name="TypeStore" xml:space="preserve"><value>store</value></data>
   <data name="TypeUrl" xml:space="preserve"><value>url</value></data>
   <data name="UnsavedChangesMessage" xml:space="preserve"><value>Есть несохраненные изменения. Сохранить перед закрытием?</value></data>
@@ -60,7 +58,6 @@
   <data name="Pages" xml:space="preserve"><value>Страницы</value></data>
   <data name="Preview" xml:space="preserve"><value>Предпросмотр</value></data>
   <data name="EmptyPage" xml:space="preserve"><value>Эта страница пуста. Добавьте элемент, чтобы начать.</value></data>
-  <data name="ItemSettings" xml:space="preserve"><value>Элемент</value></data>
   <data name="SelectTileHint" xml:space="preserve"><value>Выберите плитку, чтобы изменить её.</value></data>
   <data name="MoveEarlier" xml:space="preserve"><value>Переместить раньше</value></data>
   <data name="MoveLater" xml:space="preserve"><value>Переместить позже</value></data>
@@ -79,8 +76,6 @@
   <data name="NewPage" xml:space="preserve"><value>Новая страница</value></data>
   <data name="PageCopyName" xml:space="preserve"><value>{0} (копия)</value></data>
   <data name="Duplicate" xml:space="preserve"><value>Дублировать</value></data>
-  <data name="MoveUp" xml:space="preserve"><value>Вверх</value></data>
-  <data name="MoveDown" xml:space="preserve"><value>Вниз</value></data>
   <data name="OpensFirst" xml:space="preserve"><value>открывается первой</value></data>
   <data name="OpenFirst" xml:space="preserve"><value>Открывать эту страницу первой</value></data>
   <data name="DeletePageTitle" xml:space="preserve"><value>Удаление страницы</value></data>
@@ -88,7 +83,6 @@
   <data name="DeletePageNewDefault" xml:space="preserve"><value>После этого виджет будет первой открывать страницу «{0}».</value></data>
   <data name="MoveToPage" xml:space="preserve"><value>Переместить на страницу</value></data>
   <data name="MoveToPageToolTip" xml:space="preserve"><value>Элемент добавится в конец этой страницы</value></data>
-  <data name="AllPages" xml:space="preserve"><value>Все страницы</value></data>
   <data name="MaxColumnsToolTip" xml:space="preserve"><value>В узких окнах их меньше. Более широкие плитки сужаются до этого числа столбцов.</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>Показывать названия на плитках</value></data>
   <data name="WindowWidth" xml:space="preserve"><value>Ширина виджета</value></data>
@@ -101,7 +95,9 @@
   <data name="SizeHelp" xml:space="preserve"><value>Столбцы × строки. Shift и клавиши со стрелками изменяют размер выбранной плитки на одну ячейку.</value></data>
   <data name="SearchApps" xml:space="preserve"><value>Поиск приложений</value></data>
   <data name="AppsUnavailable" xml:space="preserve"><value>Не удалось получить список установленных приложений.</value></data>
-  <data name="PageListWidth" xml:space="preserve"><value>Ширина списка страниц</value></data>
-  <data name="SettingsWidth" xml:space="preserve"><value>Ширина панели настроек</value></data>
   <data name="Settings" xml:space="preserve"><value>Настройки</value></data>
+  <data name="Edit" xml:space="preserve"><value>Изменить</value></data>
+  <data name="Close" xml:space="preserve"><value>Закрыть</value></data>
+  <data name="MoreOptions" xml:space="preserve"><value>Другие параметры</value></data>
+  <data name="PageOptions" xml:space="preserve"><value>Параметры страницы</value></data>
 </root>

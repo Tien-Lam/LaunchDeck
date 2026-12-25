@@ -3,7 +3,7 @@ using LaunchDeck.Shared;
 
 namespace LaunchDeck.Companion.Editor;
 
-/// <summary>One page in the sidebar.</summary>
+/// <summary>One page tab.</summary>
 public sealed class PageViewModel : RenamableViewModel
 {
     private string _name = "";
@@ -29,7 +29,7 @@ public sealed class PageViewModel : RenamableViewModel
         ? Strings.Format("ItemCountOne", _itemCount)
         : Strings.Format("ItemCountMany", _itemCount);
 
-    /// <summary>The line under the name.</summary>
+    /// <summary>What the tab doesn't say, shown as its tooltip and read by screen readers.</summary>
     public string Details => IsDefault ? $"{ItemCountText} · {Strings.Get("OpensFirst")}" : ItemCountText;
 
     public string AutomationName => $"{Name}, {Details}";

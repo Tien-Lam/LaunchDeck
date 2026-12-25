@@ -9,7 +9,7 @@ using LaunchDeck.Shared;
 namespace LaunchDeck.Companion.Editor;
 
 /// <summary>
-/// Shows an <see cref="EditorModel"/> as a page list, a live preview and an inspector.
+/// Shows an <see cref="EditorModel"/> as page tabs, a live preview and a side panel.
 /// Every change goes to the model first, and <see cref="Refresh"/> then updates what is on screen.
 /// </summary>
 public class EditorViewModel : ObservableObject
@@ -28,6 +28,16 @@ public class EditorViewModel : ObservableObject
         nameof(ColumnsShown), nameof(MaxColumns), nameof(CellSize), nameof(Gap), nameof(ShowLabels), nameof(FocusLaunchedApps)
     ];
 
+    /// <summary>What <see cref="ShowsPreview"/> and the rest of the arrangement depends on.</summary>
+    private static readonly string[] ArrangementProperties =
+    [
+        nameof(IsNarrow), nameof(IsSettingsOpen), nameof(ShowsPreview), nameof(ShowsPanel), nameof(ShowsItem),
+        nameof(ShowsHint), nameof(ShowsItemBar), nameof(CanClosePanel)
+    ];
+
+    /// <summary>The panel and the preview of the default widget width don't fit side by side below this.</summary>
+    internal const double SideBySideWidth = 800;
+
     private static readonly TimeSpan IconEditDelay = TimeSpan.FromMilliseconds(400);
 
     private readonly EditorModel _model = new();
@@ -37,6 +47,10 @@ public class EditorViewModel : ObservableObject
     private PageLayout _layout;
     private int _windowWidth = 400;
     private bool _refreshing;
+    private bool _isNarrow;
+    private bool _isSettingsOpen;
+    /// <summary>The item that "Edit" opened. Not just whether, so that deleting it or undo doesn't show another item's fields.</summary>
+    private string? _openItemId;
     private Gesture? _gesture;
 
     /// <summary>
@@ -73,12 +87,15 @@ public class EditorViewModel : ObservableObject
         ResizeCommand = new RelayCommand<TileSize>(size => ResizeSelected(size), _ => SelectedTile != null);
         MoveToPageCommand = new RelayCommand<PageViewModel>(MoveSelectedToPage, _ => SelectedTile != null);
 
+        EditItemCommand = new RelayCommand(() => Arrange(itemOpen: true), () => SelectedTile != null);
+        ClosePanelCommand = new RelayCommand(() => Arrange());
+
         AddPageCommand = new RelayCommand(AddPage);
         RenamePageCommand = new RelayCommand(() => SelectedPage?.BeginRename());
         DuplicatePageCommand = new RelayCommand(DuplicatePage);
         DeletePageCommand = new RelayCommand(DeletePage, () => Pages.Count > 1);
-        MovePageUpCommand = new RelayCommand(() => MovePage(-1), () => _model.CanMovePage(_model.CurrentPage.Id, -1));
-        MovePageDownCommand = new RelayCommand(() => MovePage(1), () => _model.CanMovePage(_model.CurrentPage.Id, 1));
+        MovePageEarlierCommand = new RelayCommand(() => MovePage(-1), () => _model.CanMovePage(_model.CurrentPage.Id, -1));
+        MovePageLaterCommand = new RelayCommand(() => MovePage(1), () => _model.CanMovePage(_model.CurrentPage.Id, 1));
     }
 
     public Func<string, string, bool>? ConfirmAction { get; set; }
@@ -109,13 +126,18 @@ public class EditorViewModel : ObservableObject
     /// <summary>Takes the destination <see cref="PageViewModel"/> as its parameter.</summary>
     public ICommand MoveToPageCommand { get; }
 
+    /// <summary>Shows the selected tile's fields instead of the preview, in a narrow window.</summary>
+    public ICommand EditItemCommand { get; }
+    /// <summary>Closes the settings, or in a narrow window goes back to the preview.</summary>
+    public ICommand ClosePanelCommand { get; }
+
     // These act on the current page.
     public ICommand AddPageCommand { get; }
     public ICommand RenamePageCommand { get; }
     public ICommand DuplicatePageCommand { get; }
     public ICommand DeletePageCommand { get; }
-    public ICommand MovePageUpCommand { get; }
-    public ICommand MovePageDownCommand { get; }
+    public ICommand MovePageEarlierCommand { get; }
+    public ICommand MovePageLaterCommand { get; }
 
     /// <summary>Pages in display order.</summary>
     public ObservableCollection<PageViewModel> Pages { get; } = new();
@@ -136,7 +158,7 @@ public class EditorViewModel : ObservableObject
         }
     }
 
-    /// <summary>The tile shown in the inspector, or null to show the page's settings.</summary>
+    /// <summary>The tile shown in the panel, or null.</summary>
     public TileViewModel? SelectedTile
     {
         get => Tiles.FirstOrDefault(t => t.Id == _model.SelectedItemId);
@@ -149,6 +171,45 @@ public class EditorViewModel : ObservableObject
     }
 
     public bool HasSelection => SelectedTile != null;
+
+    /// <summary>
+    /// Whether there is only room for the preview or the panel, not both. Selecting a tile then keeps the preview,
+    /// so that it can be moved and resized, and a bar offers its most used actions.
+    /// </summary>
+    public bool IsNarrow
+    {
+        get => _isNarrow;
+        set
+        {
+            if (_isNarrow == value) return;
+            _isNarrow = value;
+            Arrange(_isSettingsOpen);
+        }
+    }
+
+    /// <summary>Whether the panel shows the layout settings. No tile is selected then.</summary>
+    public bool IsSettingsOpen
+    {
+        get => _isSettingsOpen;
+        set
+        {
+            if (_isSettingsOpen == value) return;
+            if (value) SelectedTile = null;
+            Arrange(settingsOpen: value);
+        }
+    }
+
+    public bool ShowsPanel => !IsNarrow || IsSettingsOpen || (HasSelection && _model.SelectedItemId == _openItemId);
+
+    public bool ShowsPreview => !IsNarrow || !ShowsPanel;
+
+    public bool ShowsItem => HasSelection;
+
+    public bool ShowsHint => !HasSelection && !IsSettingsOpen;
+
+    public bool ShowsItemBar => HasSelection && !ShowsPanel;
+
+    public bool CanClosePanel => ShowsPanel && (IsNarrow || IsSettingsOpen);
 
     /// <summary>Pages that the selected tile can be moved to. The same list until they change, so that menus keep their items.</summary>
     public IReadOnlyList<PageViewModel> OtherPages { get; private set; } = [];
@@ -314,7 +375,7 @@ public class EditorViewModel : ObservableObject
         _automaticNames.Remove((tile.Id, tile.Name));
     }
 
-    /// <summary>Makes the next edit in the inspector a separate undo step.</summary>
+    /// <summary>Makes the next edit in the panel a separate undo step.</summary>
     internal void EndTyping() => _model.EndTyping();
 
     /// <summary>Previews dropping the tile at a point in the page, without changing anything.</summary>
@@ -387,8 +448,7 @@ public class EditorViewModel : ObservableObject
 
     /// <summary>
     /// What a key does while a tile has focus, or null if the list should handle it. Tab moves the focus to
-    /// a tile without selecting it, so that the page's settings stay reachable. The first key that needs a
-    /// selected tile then selects the focused one.
+    /// a tile without selecting it. The first key that needs a selected tile then selects the focused one.
     /// </summary>
     internal Action? GetTileShortcut(TileViewModel focused, Key key, ModifierKeys modifiers)
     {
@@ -419,8 +479,8 @@ public class EditorViewModel : ObservableObject
     {
         (ModifierKeys.None, Key.F2) => RenamePageCommand,
         (ModifierKeys.None, Key.Delete) => DeletePageCommand,
-        (ModifierKeys.Control, Key.Up) => MovePageUpCommand,
-        (ModifierKeys.Control, Key.Down) => MovePageDownCommand,
+        (ModifierKeys.Control, Key.Left or Key.Up) => MovePageEarlierCommand,
+        (ModifierKeys.Control, Key.Right or Key.Down) => MovePageLaterCommand,
         _ => null
     };
 
@@ -455,6 +515,8 @@ public class EditorViewModel : ObservableObject
         var item = _model.Add(type, Strings.Get(nameKey), path);
         _automaticNames.Add((item.Id, item.Name));
         Refresh();
+        // A new item has nothing to launch yet.
+        Arrange(itemOpen: true);
         SelectionMoved?.Invoke();
         ItemAdded?.Invoke();
     }
@@ -598,8 +660,17 @@ public class EditorViewModel : ObservableObject
     /// <param name="Result">Identifies what would change, so that pointer moves with the same result are ignored.</param>
     private sealed record Gesture(TileViewModel Tile, string Result, PageLayout Layout, Func<bool> Commit);
 
+    private void Arrange(bool settingsOpen = false, bool itemOpen = false)
+    {
+        _isSettingsOpen = settingsOpen;
+        _openItemId = itemOpen ? _model.SelectedItemId : null;
+        foreach (var property in ArrangementProperties)
+            OnPropertyChanged(property);
+    }
+
     private void OnSelectionChanged()
     {
+        Arrange(_isSettingsOpen && !HasSelection, HasSelection && _model.SelectedItemId == _openItemId);
         OnPropertyChanged(nameof(SelectedTile));
         OnPropertyChanged(nameof(HasSelection));
         OnPropertyChanged(nameof(CanMoveToPage));
