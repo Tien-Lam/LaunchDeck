@@ -2,7 +2,7 @@
 
 ## Overview
 
-LaunchDeck uses **xUnit 2.9** on **.NET 10** (`net10.0-windows10.0.19041.0`) for automated testing. Tests live in the `LaunchDeck.Tests` project, which references both `LaunchDeck.Shared` and `LaunchDeck.Companion`.
+LaunchDeck uses **xUnit 2.9** on **.NET Framework 4.8** (`net48`) for automated testing. Tests live in the `LaunchDeck.Tests` project, which references both `LaunchDeck.Shared` and `LaunchDeck.Companion`.
 
 ## Running Tests
 
@@ -30,7 +30,7 @@ per-command logs, and TRX results for 14 days on both successful and failed
 jobs.
 
 Platform note: the csproj supports `x64`, `x86`, and `ARM64`, but the test project
-references the WPF Companion and requires `Microsoft.WindowsDesktop.App`.
+references the WPF Companion and runs on .NET Framework 4.8.
 Execute the tests on Windows. macOS can cross-compile the test assembly with
 `EnableWindowsTargeting=true`, but cannot run its test host.
 
@@ -218,7 +218,7 @@ Tests how the companion answers when Windows asks it to close (`LaunchDeck.Compa
 
 ### EditorProcessTests
 
-Starts the real companion executable as the editor. Checks that a second request does not open a second editor, that a save is reported to the companion, and that the process ends when the editor is closed.
+Starts the real companion executable as the editor. Checks that a second request restores the open editor instead of opening another, that a save in the editor is reported to the companion, that a new companion can tell an editor from a companion that hangs, and that the process ends when the editor is closed.
 
 Source under test: `LaunchDeck.Companion/Editor/EditorProcess.cs`, `EditorManager.cs`
 

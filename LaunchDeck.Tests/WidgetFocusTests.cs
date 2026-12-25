@@ -5,7 +5,7 @@ namespace LaunchDeck.Tests;
 /// <summary>Arrow-key and controller navigation, and where focus goes after a redraw.</summary>
 public class WidgetFocusTests
 {
-    private static readonly FocusDirection[] Directions = Enum.GetValues<FocusDirection>();
+    private static readonly FocusDirection[] Directions = (FocusDirection[])Enum.GetValues(typeof(FocusDirection));
 
     private static LaunchItemConfig Tile(string id, int columnSpan = 1, int rowSpan = 1) =>
         new() { Id = id, Name = id, ColumnSpan = columnSpan, RowSpan = rowSpan };

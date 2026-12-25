@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:localization="clr-namespace:LaunchDeck.Companion.Localization"
         Title="{localization:Loc SelectStoreApp}"
+        FontFamily="Segoe UI Variable, Segoe UI" FontSize="12" Foreground="White"
         Width="400" Height="500"
         MinWidth="300" MinHeight="300"
         WindowStartupLocation="CenterOwner"
@@ -61,7 +62,7 @@
                       KeyboardNavigation.DirectionalNavigation="Contained"
                       Margin="0,4,0,0">
                 <ListView.ItemContainerStyle>
-                    <Style TargetType="ListViewItem">
+                    <Style TargetType="ListViewItem" BasedOn="{StaticResource {x:Type ListViewItem}}">
                         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                         <Setter Property="Padding" Value="8,6"/>
                         <Setter Property="Focusable" Value="True"/>
@@ -72,7 +73,7 @@
                     <DataTemplate>
                         <StackPanel Orientation="Horizontal" Margin="0,2">
                             <Grid Width="32" Height="32" Margin="0,0,10,0">
-                                <Image Source="{Binding IconPath}" Width="32" Height="32"
+                                <Image Source="{Binding IconPath, TargetNullValue={x:Null}}" Width="32" Height="32"
                                        Stretch="Uniform"
                                        RenderOptions.BitmapScalingMode="HighQuality"/>
                                 <Border CornerRadius="4" Opacity="0.6"

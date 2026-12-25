@@ -14,8 +14,8 @@ internal static class FocusTargetResolver
         var candidates = new List<string?>();
 
         candidates.Add(TryGetProcessName(process));
-        if (string.Equals(Path.GetExtension(launchPath), ".exe", StringComparison.OrdinalIgnoreCase))
-            candidates.Add(Path.GetFileNameWithoutExtension(launchPath));
+        if (string.Equals(PathText.GetExtension(launchPath), ".exe", StringComparison.OrdinalIgnoreCase))
+            candidates.Add(PathText.GetFileNameWithoutExtension(launchPath));
 
         if (string.Equals(launchType, "url", StringComparison.OrdinalIgnoreCase))
             candidates.Add(TryGetUrlHandlerProcessName(launchPath));
@@ -32,7 +32,7 @@ internal static class FocusTargetResolver
         if (string.IsNullOrWhiteSpace(command))
             return null;
 
-        command = Environment.ExpandEnvironmentVariables(command.Trim());
+        command = Environment.ExpandEnvironmentVariables(command!.Trim());
         if (command.Length == 0)
             return null;
 
@@ -57,7 +57,7 @@ internal static class FocusTargetResolver
         var exePath = ExtractExecutablePathFromCommand(command);
         return string.IsNullOrWhiteSpace(exePath)
             ? null
-            : Path.GetFileNameWithoutExtension(exePath);
+            : PathText.GetFileNameWithoutExtension(exePath!);
     }
 
     private static string? TryGetUrlHandlerCommand(string url)

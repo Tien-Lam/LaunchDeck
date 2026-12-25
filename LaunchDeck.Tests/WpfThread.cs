@@ -25,7 +25,7 @@ internal static class WpfThread
             }
         });
         if (failure != null)
-            ExceptionDispatchInfo.Throw(failure);
+            ExceptionDispatchInfo.Capture(failure).Throw();
     }
 
     private static Dispatcher Start()

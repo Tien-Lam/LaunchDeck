@@ -21,4 +21,13 @@ public class FocusTargetResolverTests
     {
         Assert.Equal(expected, FocusTargetResolver.ExtractExecutablePathFromCommand(command));
     }
+
+    // Prevents: a launched app that is never recognized, because its windows' names don't match the expected one.
+    [Fact]
+    public void GetProcessName_IsTheNameThatExpectedProcessesHave()
+    {
+        using var process = System.Diagnostics.Process.GetCurrentProcess();
+
+        Assert.Equal(process.ProcessName, NativeMethods.GetProcessName((uint)process.Id));
+    }
 }

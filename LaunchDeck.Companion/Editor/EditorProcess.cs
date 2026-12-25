@@ -20,6 +20,7 @@ internal static class EditorProcess
     private static EventWaitHandle? _savedEvent;
     private static RegisteredWaitHandle? _savedRegistration;
     private static string? _savedEventName;
+    private static EventWaitHandle? _activateEvent;
 
     /// <summary>Set while no editor started by this process is open.</summary>
     internal static WaitHandle Closed => ClosedEvent;
@@ -46,16 +47,15 @@ internal static class EditorProcess
             if (_process != null)
             {
                 Log.Write("EditorProcess: editor already open, activating");
-                using var activate = CreateEvent("Activate", configPath);
-                activate.Set();
+                _activateEvent!.Set();
                 return;
             }
 
-            var start = new ProcessStartInfo(companionPath ?? Environment.ProcessPath!) { UseShellExecute = false };
-            start.ArgumentList.Add(Argument);
-            start.ArgumentList.Add(configPath);
+            _activateEvent?.Dispose();
+            _activateEvent = CreateEvent("Activate", configPath);
+            var start = new ProcessStartInfo(companionPath ?? Environment.ProcessPath, GetArguments(configPath)) { UseShellExecute = false };
             var process = new Process { StartInfo = start, EnableRaisingEvents = true };
-            process.Exited += (_, _) => OnExited(process);
+            process.Exited += (_, _) => OnExited(process, () => Open(configPath, onSaved, companionPath));
 
             // Before the start, because the editor can end before Start returns.
             _process = process;
@@ -75,32 +75,70 @@ internal static class EditorProcess
         }
     }
 
-    private static void OnExited(Process process)
+    /// <summary>A path can't contain quotes, and a file's path doesn't end with a backslash.</summary>
+    internal static string GetArguments(string configPath) => $"{Argument} \"{configPath}\"";
+
+    private static void OnExited(Process process, Action openAgain)
     {
         lock (Lock)
         {
             LastExitCode = process.ExitCode;
             Log.Write($"EditorProcess: ended with code {LastExitCode}");
             _process = null;
-            ClosedEvent.Set();
             process.Dispose();
+
+            // The user asked for the editor while it was closing.
+            if (_activateEvent!.WaitOne(0))
+            {
+                try
+                {
+                    openAgain();
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    Log.Write($"EditorProcess: could not open again — {Log.Describe(ex)}");
+                }
+            }
+            ClosedEvent.Set();
         }
     }
 
-    // Goes on after the editor ends, because an editor started by an earlier companion can still be open.
-    private static void ListenForSaves(string configPath, Action onSaved)
+    /// <summary>
+    /// Calls <paramref name="onSaved"/> on another thread each time an editor saves this config. Also called
+    /// when the widget loads the config, because an editor that an earlier companion started can still be open.
+    /// </summary>
+    internal static void ListenForSaves(string configPath, Action onSaved)
     {
-        var name = GetName("Saved", configPath);
-        if (name == _savedEventName)
-            return;
+        lock (Lock)
+        {
+            var name = GetName("Saved", configPath);
+            if (name == _savedEventName)
+                return;
 
-        _savedRegistration?.Unregister(null);
-        _savedEvent?.Dispose();
-        _savedEvent = CreateEvent("Saved", configPath);
-        _savedEventName = name;
-        _savedRegistration = ThreadPool.RegisterWaitForSingleObject(
-            _savedEvent, (_, _) => onSaved(), null, Timeout.InfiniteTimeSpan, executeOnlyOnce: false);
+            _savedRegistration?.Unregister(null);
+            _savedEvent?.Dispose();
+            _savedEvent = CreateEvent("Saved", configPath);
+            _savedEventName = name;
+            _savedRegistration = ThreadPool.RegisterWaitForSingleObject(
+                _savedEvent, (_, _) => onSaved(), null, Timeout.InfiniteTimeSpan, executeOnlyOnce: false);
+        }
     }
+
+    /// <summary>Marks this process as an editor until the result is disposed, see <see cref="IsEditor"/>.</summary>
+    internal static IDisposable MarkAsEditor() =>
+        new EventWaitHandle(false, EventResetMode.ManualReset, GetMarkerName(Environment.ProcessId));
+
+    /// <summary>Whether a companion process is an open editor, which can have unsaved changes.</summary>
+    internal static bool IsEditor(int processId)
+    {
+        if (!EventWaitHandle.TryOpenExisting(GetMarkerName(processId), out var marker))
+            return false;
+        marker.Dispose();
+        return true;
+    }
+
+    private static string GetMarkerName(int processId) => $"Local\\LaunchDeckEditorProcess_{processId}";
 
     internal static EventWaitHandle CreateEvent(string purpose, string configPath) =>
         new(false, EventResetMode.AutoReset, GetName(purpose, configPath));

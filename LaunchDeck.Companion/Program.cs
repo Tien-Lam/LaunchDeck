@@ -321,13 +321,14 @@ class Program
         {
             using (process)
             {
-                if (process.Id == currentProcessId)
+                // An open editor works without its companion and can have unsaved changes.
+                if (process.Id == currentProcessId || EditorProcess.IsEditor(process.Id))
                     continue;
 
                 try
                 {
                     Log.Write($"Terminating stale companion pid={process.Id}");
-                    process.Kill(entireProcessTree: false);
+                    process.Kill();
                     process.WaitForExit(2000);
                 }
                 catch (Exception ex)
@@ -524,6 +525,7 @@ class Program
     {
         var requestedPath = message.ContainsKey("configPath") ? message["configPath"] as string : null;
         var configPath = requestedPath ?? ConfigLoader.GetDefaultConfigPath();
+        EditorProcess.ListenForSaves(configPath, NotifyConfigUpdated);
 
         var result = ConfigLoader.Load(configPath);
         Log.Write($"load-config: path={configPath} status={result.Status} items={result.Config?.DefaultPage.Items.Count ?? 0}");

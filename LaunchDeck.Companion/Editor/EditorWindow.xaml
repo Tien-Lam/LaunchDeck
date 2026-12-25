@@ -5,6 +5,7 @@
         xmlns:shared="clr-namespace:LaunchDeck.Shared;assembly=LaunchDeck.Shared"
         xmlns:localization="clr-namespace:LaunchDeck.Companion.Localization"
         Title="{localization:Loc EditorWindowTitle}"
+        FontFamily="Segoe UI Variable, Segoe UI" FontSize="12" Foreground="White"
         Width="960" Height="640"
         MinWidth="440" MinHeight="320"
         WindowStartupLocation="CenterScreen"
@@ -145,7 +146,7 @@
                         </ListBox>
                     </DockPanel>
 
-                    <ScrollViewer x:Name="PreviewScroller" Grid.Row="1" FocusVisualStyle="{x:Null}" AutomationProperties.Name="{localization:Loc Preview}"
+                    <ScrollViewer x:Name="PreviewScroller" Style="{StaticResource OverlayScroller}" Grid.Row="1" FocusVisualStyle="{x:Null}" AutomationProperties.Name="{localization:Loc Preview}"
                                   VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
                                   PanningMode="Both"
                                   PreviewMouseLeftButtonDown="OnPreviewBackgroundClick">
@@ -250,7 +251,7 @@
                                    Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolToVis}}"/>
                     </Grid>
                 </DockPanel>
-                <ScrollViewer x:Name="PanelScroller" FocusVisualStyle="{x:Null}" AutomationProperties.Name="{localization:Loc Settings}" GotKeyboardFocus="OnInspectorFocused" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                <ScrollViewer x:Name="PanelScroller" Style="{StaticResource OverlayScroller}" FocusVisualStyle="{x:Null}" AutomationProperties.Name="{localization:Loc Settings}" GotKeyboardFocus="OnInspectorFocused" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                               PanningMode="VerticalOnly">
                 <Grid Margin="0,0,12,0">
                     <TextBlock Text="{localization:Loc SelectTileHint}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,48,0,0"

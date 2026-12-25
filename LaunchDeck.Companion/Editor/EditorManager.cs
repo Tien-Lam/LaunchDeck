@@ -29,6 +29,7 @@ internal static class EditorManager
         try
         {
             using var savedEvent = EditorProcess.CreateEvent("Saved", configPath);
+            using var marker = EditorProcess.MarkAsEditor();
             var exitCode = 0;
             var thread = new Thread(() =>
             {
@@ -55,21 +56,21 @@ internal static class EditorManager
 
     private static void ShowEditor(string configPath, EventWaitHandle activateEvent, EventWaitHandle savedEvent)
     {
-        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-#pragma warning disable WPF0001
-        app.ThemeMode = ThemeMode.Dark;
-#pragma warning restore WPF0001
+        _ = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         var dispatcher = Dispatcher.CurrentDispatcher;
 
         Log.Write("EditorManager: creating new window");
         var window = new Editor.EditorWindow(configPath, () => savedEvent.Set());
+        RegisteredWaitHandle? activation = null;
         window.Closed += (_, _) =>
         {
+            // From now on, a request to activate stays unanswered, and the companion opens a new editor.
+            activation?.Unregister(null);
             Log.Write("EditorManager: window closed");
             dispatcher.BeginInvokeShutdown(DispatcherPriority.Normal);
         };
 
-        var activation = ThreadPool.RegisterWaitForSingleObject(
+        activation = ThreadPool.RegisterWaitForSingleObject(
             activateEvent, (_, _) => dispatcher.BeginInvoke(() => Activate(window)), null,
             Timeout.InfiniteTimeSpan, executeOnlyOnce: false);
         ShutdownListener.Start(() => !HasUnsavedChanges(window), () =>
@@ -83,7 +84,6 @@ internal static class EditorManager
         _ = BringToFrontAsync(window);
         // Not Application.Run: it would answer Windows' request to close by itself, without asking about unsaved changes.
         Dispatcher.Run();
-        activation.Unregister(null);
     }
 
     /// <summary>Can be called from any thread. True also if the editor does not answer.</summary>

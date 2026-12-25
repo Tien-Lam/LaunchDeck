@@ -79,14 +79,14 @@ public class LocalizationTests
                 .ToDictionary(e => (string)e.Key, e => (string)e.Value!);
 
         static IEnumerable<string> Placeholders(string text) =>
-            Regex.Matches(text, @"\{\d\}").Select(m => m.Value).Distinct().Order();
+            Regex.Matches(text, @"\{\d\}").Cast<Match>().Select(m => m.Value).Distinct().Order();
     }
 
     [Fact]
     public void EveryStringTheXamlNames_Exists()
     {
         var keys = Directory.GetFiles(EditorFolder(), "*.xaml")
-            .SelectMany(file => Regex.Matches(File.ReadAllText(file), @"\{localization:Loc (\w+)").Select(m => m.Groups[1].Value))
+            .SelectMany(file => Regex.Matches(File.ReadAllText(file), @"\{localization:Loc (\w+)").Cast<Match>().Select(m => m.Groups[1].Value))
             .Distinct().ToList();
 
         Assert.True(keys.Count > 40, $"Only {keys.Count} keys found.");

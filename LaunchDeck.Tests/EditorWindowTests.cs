@@ -445,7 +445,7 @@ public sealed class EditorWindowTests : IDisposable
         List<double> Walk(GamepadButtons direction)
         {
             var visited = new List<double>();
-            while (Keyboard.FocusedElement is ListBoxItem { DataContext: TileViewModel tile } && visited.LastOrDefault(-1) != tile.Y)
+            while (Keyboard.FocusedElement is ListBoxItem { DataContext: TileViewModel tile } && visited.DefaultIfEmpty(-1).Last() != tile.Y)
             {
                 visited.Add(tile.Y);
                 if (tile.Y == (direction == GamepadButtons.Down ? rows[^1] : rows[0])) break;
@@ -1237,11 +1237,10 @@ public sealed class EditorWindowTests : IDisposable
     [Fact]
     public void TheCompanion_UsesPointerInputForTouch()
     {
-        var config = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "LaunchDeck.Companion.runtimeconfig.json"));
-        using var json = System.Text.Json.JsonDocument.Parse(config);
+        var config = System.Xml.Linq.XDocument.Load(Path.Combine(TestFolder.Path, "LaunchDeck.Companion.exe.config"));
 
-        Assert.True(json.RootElement.GetProperty("runtimeOptions").GetProperty("configProperties")
-            .GetProperty("Switch.System.Windows.Input.Stylus.EnablePointerSupport").GetBoolean());
+        Assert.Contains("Switch.System.Windows.Input.Stylus.EnablePointerSupport=true",
+            config.Descendants("AppContextSwitchOverrides").Select(e => (string)e.Attribute("value")!));
     }
 
     [Theory]

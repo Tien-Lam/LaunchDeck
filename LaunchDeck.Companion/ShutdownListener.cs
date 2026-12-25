@@ -48,11 +48,11 @@ internal sealed class ShutdownListener : NativeWindow
         switch (m.Msg)
         {
             case WM_QUERYENDSESSION:
-                m.Result = _canClose() ? 1 : 0;
+                m.Result = new IntPtr(_canClose() ? 1 : 0);
                 return;
             case WM_ENDSESSION:
-                if (m.WParam != 0) _close();
-                m.Result = 0;
+                if (m.WParam != IntPtr.Zero) _close();
+                m.Result = IntPtr.Zero;
                 return;
             case WM_CLOSE:
                 if (_canClose()) _close();

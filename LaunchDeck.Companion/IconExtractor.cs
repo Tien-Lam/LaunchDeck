@@ -15,7 +15,7 @@ namespace LaunchDeck.Companion;
 
 public static class IconExtractor
 {
-    private static readonly HttpClient HttpClient = new();
+    private static readonly HttpClient HttpClient = new(new HttpClientHandler { MaxConnectionsPerServer = 8 });
     private static readonly string[] SupportedImageExtensions = { ".png", ".jpg", ".jpeg", ".bmp", ".ico" };
 
     public static string GetCacheFileName(string inputPath)
@@ -49,11 +49,10 @@ public static class IconExtractor
                     return (true, cacheFile);
             }
 
-            using var icon = Icon.ExtractAssociatedIcon(exePath);
-            if (icon == null)
+            using var bitmap = NativeMethods.ExtractIcon(exePath);
+            if (bitmap == null)
                 return (false, null);
 
-            using var bitmap = icon.ToBitmap();
             bitmap.Save(cacheFile, ImageFormat.Png);
             return (true, cacheFile);
         }
@@ -84,7 +83,7 @@ public static class IconExtractor
 
             var faviconUrl = GetFaviconUrl(url);
             var bytes = await HttpClient.GetByteArrayAsync(faviconUrl, cancellation);
-            await File.WriteAllBytesAsync(cacheFile, bytes);
+            File.WriteAllBytes(cacheFile, bytes);
             return (true, cacheFile);
         }
         catch (Exception)
@@ -163,7 +162,7 @@ public static class IconExtractor
             if (string.IsNullOrEmpty(logoRelative))
                 return (false, null);
 
-            var iconPath = StoreAppEnumerator.ResolveLogoPath(installPath, logoRelative);
+            var iconPath = StoreAppEnumerator.ResolveLogoPath(installPath, logoRelative!);
             if (iconPath == null || !File.Exists(iconPath))
                 return (false, null);
 

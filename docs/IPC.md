@@ -1,6 +1,6 @@
 # IPC Protocol Reference
 
-Inter-process communication protocol between the LaunchDeck UWP widget and the .NET 10 Win32 companion process.
+Inter-process communication protocol between the LaunchDeck UWP widget and the .NET Framework 4.8 Win32 companion process.
 
 ## Transport
 
@@ -19,7 +19,7 @@ The App Service runs in-process with the widget (background task), giving the co
 1. On startup, the companion acquires a single-instance mutex (`Local\LaunchDeckCompanion`) and waits up to 2 seconds for it. If another companion holds it:
    - The new one asks it to reopen its connection. A companion of the same version agrees, and the new one exits.
    - Without an answer in 3 seconds, the new one asks it to exit, for example because it is from an older version.
-   - If the mutex is still not free, the new one ends the other companion processes. If that does not help either, it exits.
+   - If the mutex is still not free, the new one ends the other companion processes, except open editors. If that does not help either, it exits.
 2. Creates an `AppServiceConnection` with:
    - `AppServiceName = "com.launchdeck.service"`
    - `PackageFamilyName = Package.Current.Id.FamilyName`

@@ -48,6 +48,27 @@ public class IconExtractorTests
     }
 
     [Fact]
+    public void ExtractFromExe_NetworkPath_SavesPng()
+    {
+        // Only administrators can open this share, which the CI runner always is.
+        const string path = @"\\localhost\C$\Windows\notepad.exe";
+        if (!File.Exists(path) && Environment.GetEnvironmentVariable("CI") == null) return;
+        var cacheDir = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())).FullName;
+
+        try
+        {
+            var result = IconExtractor.ExtractFromExe(path, cacheDir);
+
+            Assert.True(result.Success);
+            Assert.True(File.Exists(result.IconPath));
+        }
+        finally
+        {
+            Directory.Delete(cacheDir, true);
+        }
+    }
+
+    [Fact]
     public void ExtractFromExe_NonexistentExe_ReturnsFailure()
     {
         var cacheDir = Path.Combine(Path.GetTempPath(), "launchdeck-test-icons");
