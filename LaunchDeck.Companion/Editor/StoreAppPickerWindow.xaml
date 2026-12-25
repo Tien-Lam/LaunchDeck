@@ -24,7 +24,7 @@
 
             <!-- Search box -->
             <TextBox x:Name="SearchBox"
-                     DockPanel.Dock="Top" TabIndex="1"
+                     DockPanel.Dock="Top" TabIndex="1" MinHeight="40" VerticalContentAlignment="Center"
                      Margin="0,0,0,12"
                      AutomationProperties.Name="{localization:Loc SearchApps}"
                      TextChanged="OnSearchTextChanged"/>
@@ -32,10 +32,10 @@
             <!-- Bottom buttons -->
             <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" KeyboardNavigation.TabIndex="3"
                         HorizontalAlignment="Right" Margin="0,12,0,0">
-                <Button Content="{localization:Loc Ok}" Width="80" Margin="0,0,8,0"
+                <Button Content="{localization:Loc Ok}" MinWidth="80" MinHeight="40" Margin="0,0,8,0"
                         Style="{DynamicResource AccentButtonStyle}"
                         Click="OnOkClick" IsDefault="True" x:Name="OkButton" IsEnabled="False"/>
-                <Button Content="{localization:Loc Cancel}" Width="80"
+                <Button Content="{localization:Loc Cancel}" MinWidth="80" MinHeight="40"
                         IsCancel="True" Click="OnCancelClick"/>
             </StackPanel>
 

@@ -173,7 +173,7 @@ public class EditorViewModel : ObservableObject
 
     /// <summary>
     /// Whether there is only room for the preview or the panel, not both. Selecting a tile then keeps the preview,
-    /// so that it can be moved and resized, and shows a bar with its most used actions.
+    /// so that it can be moved and resized, and a bar offers its most used actions.
     /// </summary>
     public bool IsNarrow
     {
@@ -553,15 +553,23 @@ public class EditorViewModel : ObservableObject
 
     private void MoveSelectedToPage(PageViewModel page)
     {
-        if (_model.SelectedItemId != null)
-            RefreshIf(_model.MoveToPage(_model.SelectedItemId, page.Id));
+        if (_model.SelectedItemId == null || !_model.MoveToPage(_model.SelectedItemId, page.Id)) return;
+        Refresh();
+        ShowPreview();
     }
 
     private void DeleteSelected()
     {
-        if (_model.SelectedItemId != null && _model.Remove(_model.SelectedItemId))
-            Refresh();
+        if (_model.SelectedItemId == null || !_model.Remove(_model.SelectedItemId)) return;
+        Refresh();
+        ShowPreview();
     }
+
+    /// <summary>
+    /// After the selected item left the page, so that a narrow window doesn't show the next item's fields as if
+    /// they were still the same item's.
+    /// </summary>
+    private void ShowPreview() => Arrange();
 
     private bool CanMoveSelected(int direction) =>
         _model.SelectedItemId != null && _model.CanMove(_model.SelectedItemId, direction);

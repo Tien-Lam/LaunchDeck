@@ -30,6 +30,12 @@ public partial class EditorWindow : Window
         vm.SelectionMoved += () => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, ScrollToSelectedTile);
         vm.ItemAdded += FocusSelectedTile;
         vm.PageDeleted += FocusSelectedPage;
+        vm.PropertyChanged += (_, e) =>
+        {
+            // Hides the pane or button that may have the focus.
+            if (e.PropertyName is nameof(vm.ShowsPreview) or nameof(vm.CanClosePanel))
+                Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, FocusIfLost);
+        };
         DataContext = vm;
         _autoScroll.Tick += OnAutoScroll;
         // Posted so that showing this window returns to the companion before the dialog blocks.

@@ -135,22 +135,29 @@
                         </ListBox>
                     </DockPanel>
 
-                    <!-- In a narrow window, the selected tile's most used actions. The rest is behind "Edit". -->
-                    <WrapPanel DockPanel.Dock="Bottom" Margin="8" HorizontalAlignment="Center"
-                               Visibility="{Binding ShowsItemBar, Converter={StaticResource BoolToVis}}">
-                        <Button x:Name="EditItemButton" Content="{localization:Loc Edit}" MinHeight="40" MinWidth="88" Margin="0,0,8,0"
-                                Command="{Binding EditItemCommand}" Click="OnEditItemClick"/>
-                        <Button Content="&#xE72B;" Style="{StaticResource IconButton}" Command="{Binding MoveEarlierCommand}" IsEnabledChanged="OnButtonEnabledChanged"
-                                ToolTip="{localization:Loc MoveEarlier, Shortcut=Ctrl+Left}"
-                                AutomationProperties.Name="{localization:Loc MoveEarlier}"/>
-                        <Button Content="&#xE72A;" Style="{StaticResource IconButton}" Command="{Binding MoveLaterCommand}" IsEnabledChanged="OnButtonEnabledChanged"
-                                ToolTip="{localization:Loc MoveLater, Shortcut=Ctrl+Right}"
-                                AutomationProperties.Name="{localization:Loc MoveLater}"/>
-                        <Button Content="&#xE74D;" Style="{StaticResource IconButton}" Command="{Binding DeleteCommand}" Click="OnDeleteClick"
-                                Foreground="{StaticResource DangerForeground}"
-                                ToolTip="{localization:Loc Delete, Shortcut=Delete}"
-                                AutomationProperties.Name="{localization:Loc Delete}"/>
-                    </WrapPanel>
+                    <!-- In a narrow window, the selected tile's most used actions. The rest is behind "Edit". Keeps its
+                         space without a selection, so that the tiles don't scroll away under the pointer or finger. -->
+                    <Grid x:Name="ItemBar" DockPanel.Dock="Bottom" Margin="8" MinHeight="40"
+                          Visibility="{Binding IsNarrow, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{localization:Loc SelectTileHint}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   TextWrapping="Wrap" Foreground="{StaticResource TextTertiary}"
+                                   Visibility="{Binding ShowsHint, Converter={StaticResource BoolToVis}}"/>
+                        <WrapPanel HorizontalAlignment="Center"
+                                   Visibility="{Binding ShowsItemBar, Converter={StaticResource BoolToVis}}">
+                            <Button x:Name="EditItemButton" Content="{localization:Loc Edit}" MinHeight="40" MinWidth="88" Margin="0,0,8,0"
+                                    Command="{Binding EditItemCommand}" Click="OnEditItemClick"/>
+                            <Button Content="&#xE72B;" Style="{StaticResource IconButton}" Command="{Binding MoveEarlierCommand}" IsEnabledChanged="OnButtonEnabledChanged"
+                                    ToolTip="{localization:Loc MoveEarlier, Shortcut=Ctrl+Left}"
+                                    AutomationProperties.Name="{localization:Loc MoveEarlier}"/>
+                            <Button Content="&#xE72A;" Style="{StaticResource IconButton}" Command="{Binding MoveLaterCommand}" IsEnabledChanged="OnButtonEnabledChanged"
+                                    ToolTip="{localization:Loc MoveLater, Shortcut=Ctrl+Right}"
+                                    AutomationProperties.Name="{localization:Loc MoveLater}"/>
+                            <Button Content="&#xE74D;" Style="{StaticResource IconButton}" Command="{Binding DeleteCommand}" Click="OnDeleteClick"
+                                    Foreground="{StaticResource DangerForeground}"
+                                    ToolTip="{localization:Loc Delete, Shortcut=Delete}"
+                                    AutomationProperties.Name="{localization:Loc Delete}"/>
+                        </WrapPanel>
+                    </Grid>
 
                     <ScrollViewer x:Name="PreviewScroller" FocusVisualStyle="{x:Null}" AutomationProperties.Name="{localization:Loc Preview}"
                                   VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
@@ -261,7 +268,7 @@
                                      AutomationProperties.Name="{localization:Loc PathLabel}"/>
                         </DockPanel>
                         <!-- Below the path, so that it doesn't push the box down while typing in it. -->
-                        <Button AutomationProperties.Name="{Binding UseSuggestedNameText}" Margin="0,-8,0,12" HorizontalAlignment="Left"
+                        <Button AutomationProperties.Name="{Binding UseSuggestedNameText}" MinHeight="40" Margin="0,-8,0,12" HorizontalAlignment="Left"
                                 Visibility="{Binding HasSuggestedName, Converter={StaticResource BoolToVis}}"
                                 Command="{Binding DataContext.UseSuggestedNameCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                 Click="OnUseSuggestedNameClick">
@@ -324,11 +331,11 @@
                                        Foreground="{StaticResource TextSecondary}"/>
                             <TextBlock Text="{localization:Loc WindowWidth}" Style="{StaticResource FieldLabel}"/>
                         </DockPanel>
-                        <ComboBox ItemsSource="{x:Static editor:EditorViewModel.WindowWidths}"
+                        <ComboBox MinHeight="40" VerticalContentAlignment="Center" ItemsSource="{x:Static editor:EditorViewModel.WindowWidths}"
                                   SelectedItem="{Binding WindowWidth}" ItemStringFormat="{}{0} px" Margin="0,0,0,12"
                                   AutomationProperties.Name="{localization:Loc WindowWidth}"/>
                         <TextBlock Text="{localization:Loc MaxColumnsLabel}" Style="{StaticResource FieldLabel}"/>
-                        <ComboBox ItemsSource="{x:Static editor:EditorViewModel.ColumnChoices}" SelectedItem="{Binding MaxColumns}"
+                        <ComboBox MinHeight="40" VerticalContentAlignment="Center" ItemsSource="{x:Static editor:EditorViewModel.ColumnChoices}" SelectedItem="{Binding MaxColumns}"
                                   Margin="0,0,0,12" ToolTip="{localization:Loc MaxColumnsToolTip}"
                                   AutomationProperties.Name="{localization:Loc MaxColumnsLabel}"/>
                         <DockPanel>
@@ -351,10 +358,10 @@
                                 Value="{Binding Gap}" LargeChange="4"
                                 LostKeyboardFocus="OnFieldLostFocus" PreviewMouseLeftButtonUp="OnSliderReleased"
                                 AutomationProperties.Name="{localization:Loc GapLabel}"/>
-                        <CheckBox IsChecked="{Binding ShowLabels}" AutomationProperties.Name="{localization:Loc ShowLabels}">
+                        <CheckBox MinHeight="40" IsChecked="{Binding ShowLabels}" AutomationProperties.Name="{localization:Loc ShowLabels}">
                             <TextBlock Text="{localization:Loc ShowLabels}" TextWrapping="Wrap"/>
                         </CheckBox>
-                        <CheckBox IsChecked="{Binding FocusLaunchedApps}"
+                        <CheckBox MinHeight="40" IsChecked="{Binding FocusLaunchedApps}"
                                   AutomationProperties.Name="{localization:Loc FocusLaunchedApps}"
                                   ToolTip="{localization:Loc FocusLaunchedAppsToolTip}">
                             <TextBlock Text="{localization:Loc FocusLaunchedApps}" TextWrapping="Wrap"/>

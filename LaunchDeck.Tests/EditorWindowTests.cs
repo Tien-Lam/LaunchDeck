@@ -407,18 +407,7 @@ public sealed class EditorWindowTests : IDisposable
         menu.Focus();
         Assert.Same(menu, Keyboard.FocusedElement);
 
-        var keys = new byte[256];
-        keys[KeyInterop.VirtualKeyFromKey(Key.LeftCtrl)] = 0x80;
-        SetKeyboardState(keys);
-        try
-        {
-            Press(menu, Key.Z);
-        }
-        finally
-        {
-            SetKeyboardState(new byte[256]);
-        }
-
+        PressWithCtrl(menu, Key.Z);
         Pump();
         Assert.False(vm.HasSelection);
         Assert.Same(Container(window, "PageList", vm.SelectedPage!), Keyboard.FocusedElement);
@@ -426,6 +415,21 @@ public sealed class EditorWindowTests : IDisposable
 
     [DllImport("user32.dll")]
     private static extern bool SetKeyboardState(byte[] keys);
+
+    private static void PressWithCtrl(UIElement target, Key key)
+    {
+        var keys = new byte[256];
+        keys[KeyInterop.VirtualKeyFromKey(Key.LeftCtrl)] = 0x80;
+        SetKeyboardState(keys);
+        try
+        {
+            Press(target, key);
+        }
+        finally
+        {
+            SetKeyboardState(new byte[256]);
+        }
+    }
 
     private static void Press(UIElement target, Key key) => target.RaiseEvent(
         new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(target)!, 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
@@ -675,6 +679,63 @@ public sealed class EditorWindowTests : IDisposable
         window.Width = 960;
         Pump();
         Assert.True(preview.IsVisible && name.IsVisible);
+    });
+
+    // Prevents: tiles that scroll between pressing and releasing the mouse, which drops them somewhere else.
+    [Fact]
+    public void SelectingATileInANarrowWindow_KeepsTheTilesInPlace() => WithWindow((window, vm) =>
+    {
+        (window.Width, window.Height) = (640, 360);
+        Pump();
+        var scroller = (ScrollViewer)window.FindName("PreviewScroller");
+        var height = scroller.ViewportHeight;
+        Assert.InRange(height, 100, 300);
+
+        vm.SelectedTile = vm.Tiles[1];
+        Pump();
+
+        Assert.True(((UIElement)window.FindName("EditItemButton")).IsVisible);
+        Assert.Equal(height, scroller.ViewportHeight);
+    });
+
+    [Fact]
+    public void DeletingInANarrowWindow_GoesBackToThePreview() => WithWindow((window, vm) =>
+    {
+        window.Width = 600;
+        vm.SelectedTile = vm.Tiles[0];
+        vm.EditItemCommand.Execute(null);
+        Pump();
+        Assert.True(vm.ShowsPanel);
+        ((UIElement)window.FindName("ClosePanelButton")).Focus();
+
+        vm.DeleteCommand.Execute(null);
+        Pump();
+
+        Assert.True(vm.ShowsPreview);
+        Assert.Same(Container(window, "TileList", vm.SelectedTile!), Keyboard.FocusedElement);
+    });
+
+    [Theory]
+    [InlineData("undo")]
+    [InlineData("shrink")]
+    [InlineData("grow")]
+    public void HidingThePaneWithTheFocus_PassesTheFocusOn(string how) => WithWindow((window, vm) =>
+    {
+        window.Width = how == "shrink" ? 960 : 600;
+        Pump();
+        vm.AddExeCommand.Execute(null);
+        Pump();
+        var focused = (UIElement)window.FindName(how == "grow" ? "ClosePanelButton" : "NameField");
+        focused.Focus();
+        Assert.Same(focused, Keyboard.FocusedElement);
+
+        if (how == "undo")
+            PressWithCtrl(focused, Key.Z);
+        else
+            window.Width = how == "shrink" ? 600 : 960;
+        Pump();
+
+        Assert.IsType<ListBoxItem>(Keyboard.FocusedElement);
     });
 
     [Theory]

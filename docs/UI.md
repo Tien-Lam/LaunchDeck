@@ -246,9 +246,9 @@ The window's code-behind only follows the mouse and keyboard and opens dialogs. 
 
 The window opens at 960x640, or smaller if the screen has less room. It can shrink to 440x320, and to less on a smaller screen.
 
-**Narrow windows.** Below 780 pixels (`EditorViewModel.SideBySideWidth`), which includes most handhelds at a high display scaling, the preview and the panel don't fit next to each other, so only one is shown. Selecting a tile keeps the preview, so that the tile can still be moved and resized, and shows a bar under it to edit, move or delete the tile. "Edit" and the settings button show the panel instead of the preview, and so does adding an item. The close button or Escape goes back. The view model decides what is shown (`ShowsPreview`, `ShowsPanel`, `ShowsItemBar`).
+**Narrow windows.** Below 780 pixels (`EditorViewModel.SideBySideWidth`), which includes most handhelds at a high display scaling, the preview and the panel don't fit next to each other, so only one is shown. Selecting a tile keeps the preview, so that the tile can still be moved and resized. A bar under it has buttons to edit, move or delete the tile, and keeps its space while nothing is selected so that the tiles stay where they are. "Edit" and the settings button show the panel instead of the preview, and so does adding an item. The close button or Escape goes back, and so does deleting the item or moving it to another page. The view model decides what is shown (`ShowsPreview`, `ShowsPanel`, `ShowsItemBar`).
 
-Buttons are 40 pixels high and wide or larger, and fields 36 pixels high, so that they can be used with a finger.
+Buttons and settings are at least 40 pixels high, and fields and the Browse buttons beside them 36, so that they can be used with a finger.
 
 ### Item Panel
 

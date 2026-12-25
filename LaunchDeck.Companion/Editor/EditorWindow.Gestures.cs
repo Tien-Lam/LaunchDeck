@@ -15,7 +15,7 @@ public partial class EditorWindow
 {
     private readonly DispatcherTimer _autoScroll = new(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(16) };
 
-    // The pressed tile, and where in the tile. Becomes a drag once the pointer moves far enough.
+    // The pressed tile, and where in the window and in the tile. Becomes a drag once the pointer moves far enough.
     private TileViewModel? _pressed;
     private Point _pressedAt;
     private Vector _grabOffset;
@@ -54,8 +54,8 @@ public partial class EditorWindow
         }
 
         _pressed = tile;
-        _pressedAt = e.GetPosition(PreviewSurface);
-        _grabOffset = _pressedAt - new Point(tile.X, tile.Y);
+        _pressedAt = e.GetPosition(this);
+        _grabOffset = e.GetPosition(PreviewSurface) - new Point(tile.X, tile.Y);
     }
 
     private void OnSurfaceMouseMove(object sender, MouseEventArgs e)
@@ -69,7 +69,8 @@ public partial class EditorWindow
 
         if (!_dragging)
         {
-            var moved = e.GetPosition(PreviewSurface) - _pressedAt;
+            // Not measured on the page, which scrolls by itself when the pressed tile was partly out of view.
+            var moved = e.GetPosition(this) - _pressedAt;
             if (Math.Abs(moved.X) < SystemParameters.MinimumHorizontalDragDistance &&
                 Math.Abs(moved.Y) < SystemParameters.MinimumVerticalDragDistance)
                 return;
@@ -247,8 +248,8 @@ public partial class EditorWindow
         // Changing the text from outside puts the cursor at its start.
         else if (command != ViewModel.SaveCommand && Keyboard.FocusedElement is TextBox field)
             field.CaretIndex = field.Text.Length;
-        else
-            Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, FocusIfLost);
+        // The field may be about to disappear with its item.
+        Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, FocusIfLost);
         e.Handled = true;
     }
 
@@ -411,7 +412,8 @@ public partial class EditorWindow
     }
 
     /// <summary>
-    /// The window itself gets the focus when undo hides a menu that had it, because a menu is its own focus scope.
+    /// The window itself gets the focus when undo hides a menu that had it, because a menu is its own focus scope,
+    /// or when a whole pane is hidden.
     /// </summary>
     private void FocusIfLost()
     {

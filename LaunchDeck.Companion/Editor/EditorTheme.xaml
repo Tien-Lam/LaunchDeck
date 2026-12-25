@@ -176,7 +176,8 @@
         <Setter Property="TickFrequency" Value="1"/>
         <Setter Property="SmallChange" Value="1"/>
         <Setter Property="IsMoveToPointEnabled" Value="True"/>
-        <Setter Property="Margin" Value="0,0,0,12"/>
+        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="Margin" Value="0,0,0,8"/>
     </Style>
 
     <!-- One choice in a row of tile sizes, drawn as a button -->
