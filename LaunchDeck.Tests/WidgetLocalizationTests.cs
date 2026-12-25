@@ -7,7 +7,7 @@ namespace LaunchDeck.Tests;
 public class WidgetLocalizationTests
 {
     private static Dictionary<string, string> Read(string language) =>
-        XDocument.Load(Path.Combine(AppContext.BaseDirectory, "WidgetStrings", language, "Resources.resw"))
+        XDocument.Load(Path.Combine(TestFolder.Path, "WidgetStrings", language, "Resources.resw"))
             .Root!.Elements("data")
             .ToDictionary(e => (string)e.Attribute("name")!, e => (string)e.Element("value")!);
 
@@ -36,14 +36,14 @@ public class WidgetLocalizationTests
         }
 
         static IEnumerable<string> Placeholders(string text) =>
-            Regex.Matches(text, @"\{\d\}").Select(m => m.Value).Distinct().Order();
+            Regex.Matches(text, @"\{\d\}").Cast<Match>().Select(m => m.Value).Distinct().Order();
     }
 
     // Prevents: a language folder that is added without being checked above.
     [Fact]
     public void EveryLanguageFolder_IsTested()
     {
-        var folders = Directory.GetDirectories(Path.Combine(AppContext.BaseDirectory, "WidgetStrings")).Select(Path.GetFileName);
+        var folders = Directory.GetDirectories(Path.Combine(TestFolder.Path, "WidgetStrings")).Select(Path.GetFileName);
 
         Assert.Equal(new[] { "de", "en-US", "es", "fr", "ja", "pt-BR", "ru", "uk", "zh-Hans", "zh-Hant" }, folders.Order(StringComparer.Ordinal));
     }
@@ -52,8 +52,8 @@ public class WidgetLocalizationTests
     [Fact]
     public void EveryKeyUsedByTheWidget_Exists()
     {
-        var used = Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "WidgetSource"), "*.cs")
-            .SelectMany(f => Regex.Matches(File.ReadAllText(f), @"Localization\.(?:Get|Format)\(""(\w+)"""))
+        var used = Directory.GetFiles(Path.Combine(TestFolder.Path, "WidgetSource"), "*.cs")
+            .SelectMany(f => Regex.Matches(File.ReadAllText(f), @"Localization\.(?:Get|Format)\(""(\w+)""").Cast<Match>())
             .Select(m => m.Groups[1].Value).Distinct().ToList();
 
         Assert.NotEmpty(used);

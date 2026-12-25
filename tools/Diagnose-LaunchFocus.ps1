@@ -32,9 +32,9 @@ param(
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$framework = "net10.0-windows10.0.19041.0"
+$framework = "net48"
 $companionProject = Join-Path $repoRoot "LaunchDeck.Companion\LaunchDeck.Companion.csproj"
-$companionDll = Join-Path $repoRoot "LaunchDeck.Companion\bin\$Platform\$Configuration\$framework\LaunchDeck.Companion.dll"
+$companionExe = Join-Path $repoRoot "LaunchDeck.Companion\bin\$Platform\$Configuration\$framework\LaunchDeck.Companion.exe"
 
 if (-not $NoBuild) {
     dotnet build $companionProject --configuration $Configuration --no-restore -p:Platform=$Platform | Write-Output
@@ -43,8 +43,8 @@ if (-not $NoBuild) {
     }
 }
 
-if (-not (Test-Path -LiteralPath $companionDll)) {
-    throw "Companion assembly not found: $companionDll"
+if (-not (Test-Path -LiteralPath $companionExe)) {
+    throw "Companion not found: $companionExe"
 }
 
 if ([string]::IsNullOrWhiteSpace($ReportPath)) {
@@ -81,7 +81,8 @@ if ($SimulateFocusStealAfterMs -ge 0) {
     )
 }
 
-& dotnet $companionDll @diagnosticArgs
+# Piped, because PowerShell does not wait for a windowed program otherwise.
+& $companionExe @diagnosticArgs | Out-Null
 $diagnosticExitCode = $LASTEXITCODE
 
 if (Test-Path -LiteralPath $ReportPath) {

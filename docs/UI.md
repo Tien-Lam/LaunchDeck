@@ -231,6 +231,7 @@ The config editor (`EditorWindow`) is a WPF window with a live preview, tabs for
 - **TileViewModel** — one tile, and the panel's fields while it is selected. Edits are sent to the model by item ID, so an edit can only reach the item it was typed for.
 - **PageViewModel** — one page tab. Shares renaming in place with tiles through `RenamableViewModel`.
 - **TileIconLoader**, **IconSource** — icon loading, see [Editor Icons](#editor-icons).
+- **ControlStyles.xaml** — dark Windows 11 styles for the standard controls, merged by EditorTheme. WPF only has these itself in .NET 9 and later. A control type without a style here looks like Windows 7, so add one when the editor starts to use a new type
 - **EditorTheme.xaml** — shared resource dictionary with all colors, brushes, and styles (merged by both editor and picker windows)
 
 - **EditorHistory** — undo and redo, see [Undo](#undo).

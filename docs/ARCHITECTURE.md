@@ -6,7 +6,7 @@ LaunchDeck is an Xbox Game Bar widget (Win+G) that launches apps from a configur
 
 ```
 +---------------------------+          App Service IPC          +----------------------------------+
-|   LaunchDeck.Widget (UWP)  | <-------- ValueSet msgs -------> | LaunchDeck.Companion (.NET 10)    |
+|   LaunchDeck.Widget (UWP)  | <-------- ValueSet msgs -------> | LaunchDeck.Companion (.NET 4.8)   |
 |                           |        com.launchdeck.service      |                                  |
 |  - XAML grid UI           |                                   |  - EXE/URL/Store launch          |
 |  - Game Bar integration   |                                   |  - Config file I/O               |
@@ -43,17 +43,17 @@ UWP apps run in a sandbox. They cannot:
 - Show Win32 file picker dialogs
 - Extract icons from EXE files
 
-The companion is a full-trust .NET 10 Win32 process that does all of this on behalf of the widget via App Service messages.
+The companion is a full-trust .NET Framework 4.8 Win32 process that does all of this on behalf of the widget via App Service messages.
 
 ## Projects
 
 | Project | Framework | Purpose |
 |---------|-----------|---------|
 | `LaunchDeck.Widget` | UWP (`Microsoft.NETCore.UniversalWindowsPlatform` 6.2.14) | Game Bar widget UI |
-| `LaunchDeck.Companion` | .NET 10 (WinExe) | Full-trust helper process |
+| `LaunchDeck.Companion` | .NET Framework 4.8 (WinExe) | Full-trust helper process |
 | `LaunchDeck.Shared` | .NET Standard 2.0 | Config models and tile layout, shared by both |
 | `LaunchDeck.Package` | WAPPROJ | MSIX packaging, manifest, assets |
-| `LaunchDeck.Tests` | .NET 10 (xunit) | Unit tests for companion/shared |
+| `LaunchDeck.Tests` | .NET Framework 4.8 (xunit) | Unit tests for companion/shared |
 
 ## IPC Protocol
 

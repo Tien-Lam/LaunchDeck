@@ -124,7 +124,7 @@ internal sealed class LaunchDiagnosticOptions
         options = new LaunchDiagnosticOptions
         {
             Type = type,
-            Path = path,
+            Path = path!,
             Args = string.IsNullOrWhiteSpace(launchArgs) ? null : launchArgs,
             Focus = focus,
             FocusDelayMs = focusDelayMs,
@@ -133,7 +133,7 @@ internal sealed class LaunchDiagnosticOptions
             SimulateFocusStealAfterMs = simulateFocusStealAfterMs,
             SimulateFocusStealDurationMs = simulateFocusStealDurationMs,
             LaunchId = string.IsNullOrWhiteSpace(launchId) ? Guid.NewGuid().ToString("N") : launchId,
-            ReportPath = string.IsNullOrWhiteSpace(reportPath) ? GetDefaultReportPath() : reportPath
+            ReportPath = string.IsNullOrWhiteSpace(reportPath) ? GetDefaultReportPath() : reportPath!
         };
         error = "";
         return true;

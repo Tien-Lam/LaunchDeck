@@ -10,7 +10,7 @@ Game Bar widget that launches apps and URLs from a configurable grid overlay. UW
 
 ```
 LaunchDeck.Widget/       # UWP XAML widget (runs inside Game Bar)
-LaunchDeck.Companion/    # .NET 10 Win32 process (IPC handler, WPF editor, icon extraction)
+LaunchDeck.Companion/    # .NET Framework 4.8 Win32 process (IPC handler, WPF editor, icon extraction)
 LaunchDeck.Shared/       # .NET Standard 2.0 library (ConfigLoader, config models)
 LaunchDeck.Tests/        # xUnit tests (references Shared + Companion)
 LaunchDeck.Package/      # WAPPROJ — MSIX packaging, manifest, deployment
@@ -58,7 +58,7 @@ Always pass `model: "opus"` on every Agent tool call. Never use sonnet or haiku 
 
 ## Tech Stack
 
-- C# / UWP XAML (widget) / .NET 10 + WPF + WinForms (companion) / .NET Standard 2.0 (shared)
+- C# / UWP XAML (widget) / .NET Framework 4.8 + WPF + WinForms (companion) / .NET Standard 2.0 (shared)
 - Microsoft.Gaming.XboxGameBar NuGet
 - Visual Studio 2022 + UWP workload + Windows SDK 19041+
 - Windows Application Packaging Project (WAPPROJ)

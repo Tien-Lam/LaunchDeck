@@ -271,7 +271,7 @@ Cached icons are stored at:
 %LOCALAPPDATA%\LaunchDeck\icons\
 ```
 
-Note: Unlike the config path, the icon cache directory is resolved by the companion process (a desktop .NET 10 app, not UWP), so `Environment.GetFolderPath` returns the real `%LOCALAPPDATA%` without virtualization issues.
+Note: Unlike the config path, the icon cache directory is resolved by the companion process (a desktop .NET Framework app, not UWP), so `Environment.GetFolderPath` returns the real `%LOCALAPPDATA%` without virtualization issues.
 
 Each cached icon is named using a truncated SHA-256 hash of the input (the EXE path or URL):
 
@@ -292,7 +292,7 @@ The cache directory is created automatically on first use by `IconExtractor.GetI
 
 ## How Config Is Loaded
 
-The widget (UWP) cannot read arbitrary filesystem paths due to the UWP sandbox. All config access goes through the companion process (Win32, .NET 10) via Windows App Service IPC.
+The widget (UWP) cannot read arbitrary filesystem paths due to the UWP sandbox. All config access goes through the companion process (Win32, .NET Framework 4.8) via Windows App Service IPC.
 
 ### Load Sequence
 

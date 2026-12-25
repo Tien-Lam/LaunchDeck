@@ -323,7 +323,7 @@ class Program
                 try
                 {
                     Log.Write($"Terminating stale companion pid={process.Id}");
-                    process.Kill(entireProcessTree: false);
+                    process.Kill();
                     process.WaitForExit(2000);
                 }
                 catch (Exception ex)

@@ -188,7 +188,7 @@ public class ConfigSchemaV2Tests
     [Fact]
     public void SampleConfig_IsValidV2AndShowsEveryTilePreset()
     {
-        var config = ConfigLoader.ParseJson(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "config.sample.json")));
+        var config = ConfigLoader.ParseJson(File.ReadAllText(Path.Combine(TestFolder.Path, "config.sample.json")));
 
         Assert.True(config.Pages.Count > 1);
         var spans = config.Pages.SelectMany(p => p.Items).Select(i => (i.ColumnSpan, i.RowSpan)).ToHashSet();

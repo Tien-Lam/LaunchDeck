@@ -46,12 +46,7 @@ public static class EditorManager
         _staThread = new Thread(() =>
         {
             if (Application.Current == null)
-            {
-                var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-#pragma warning disable WPF0001
-                app.ThemeMode = ThemeMode.Dark;
-#pragma warning restore WPF0001
-            }
+                _ = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
             _dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
             ready.Set();
             System.Windows.Threading.Dispatcher.Run();

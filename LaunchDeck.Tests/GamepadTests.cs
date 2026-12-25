@@ -33,7 +33,7 @@ public class GamepadTests
         Assert.Equal(1, Count(GamepadButtons.A).Sum());
         var down = Count(GamepadButtons.Down);
         // Once at first, so that a short press moves one place.
-        Assert.Equal(1, down[..16].Sum());
+        Assert.Equal(1, down.Take(16).Sum());
         Assert.InRange(down.Sum(), 5, 8);
     }
 
