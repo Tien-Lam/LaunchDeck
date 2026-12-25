@@ -30,7 +30,7 @@ per-command logs, and TRX results for 14 days on both successful and failed
 jobs.
 
 Platform note: the csproj supports `x64`, `x86`, and `ARM64`, but the test project
-references the WPF Companion and requires `Microsoft.WindowsDesktop.App`.
+references the WPF Companion and runs on .NET Framework 4.8.
 Execute the tests on Windows. macOS can cross-compile the test assembly with
 `EnableWindowsTargeting=true`, but cannot run its test host.
 

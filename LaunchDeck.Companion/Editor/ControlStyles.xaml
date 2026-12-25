@@ -28,8 +28,8 @@
         </Setter>
     </Style>
 
-    <!-- Inside the control, because a menu cuts off anything around its items -->
-    <Style x:Key="MenuFocus">
+    <!-- Inside the control, because a menu or list cuts off anything around its items -->
+    <Style x:Key="ItemFocus">
         <Setter Property="Control.Template">
             <Setter.Value>
                 <ControlTemplate>
@@ -291,7 +291,7 @@
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Foreground" Value="{StaticResource ControlText}"/>
         <Setter Property="Padding" Value="12,8"/>
-        <Setter Property="FocusVisualStyle" Value="{StaticResource MenuFocus}"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource ItemFocus}"/>
         <Setter Property="ScrollViewer.PanningMode" Value="VerticalOnly"/>
         <Setter Property="Template" Value="{StaticResource MenuListItem}"/>
         <Style.Triggers>
@@ -524,7 +524,7 @@
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Foreground" Value="{StaticResource ControlText}"/>
         <Setter Property="Padding" Value="12,8"/>
-        <Setter Property="FocusVisualStyle" Value="{StaticResource ControlFocus}"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource ItemFocus}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">

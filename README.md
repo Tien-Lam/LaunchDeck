@@ -122,7 +122,7 @@ mise x dotnet@10 -- dotnet build LaunchDeck.Shared/LaunchDeck.Shared.csproj
 
 The Windows-targeted Companion and Tests assemblies can be cross-compiled with
 `EnableWindowsTargeting=true`, but the tests cannot run on macOS because their
-test host requires `Microsoft.WindowsDesktop.App`. The UWP Widget and MSIX
+test host requires .NET Framework. The UWP Widget and MSIX
 packaging projects require Windows build targets and cannot be built locally on
 macOS.
 

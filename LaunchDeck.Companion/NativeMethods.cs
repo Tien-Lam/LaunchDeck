@@ -18,6 +18,15 @@ internal static class NativeMethods
     [DllImport("user32.dll")]
     private static extern bool DestroyIcon(nint icon);
 
+    [DllImport("kernel32.dll")]
+    private static extern nint OpenProcess(uint access, bool inheritHandle, uint processId);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern bool QueryFullProcessImageName(nint process, uint flags, StringBuilder path, ref int length);
+
+    [DllImport("kernel32.dll")]
+    private static extern bool CloseHandle(nint handle);
+
     /// <summary>The icon of a program. .NET Framework's own method refuses network paths.</summary>
     public static Bitmap? ExtractIcon(string path)
     {
@@ -583,8 +592,7 @@ internal static class NativeMethods
             GetWindowThreadProcessId(hWnd, out var pid);
             try
             {
-                using var process = Process.GetProcessById((int)pid);
-                if (processNames.Contains(process.ProcessName, StringComparer.OrdinalIgnoreCase) ||
+                if (processNames.Contains(GetProcessName(pid), StringComparer.OrdinalIgnoreCase) ||
                     WindowHasDescendantProcessName(hWnd, processNames))
                 {
                     windows.Add(hWnd);
@@ -617,8 +625,7 @@ internal static class NativeMethods
 
                 try
                 {
-                    using var childProcess = Process.GetProcessById((int)childPid);
-                    if (processNames.Contains(childProcess.ProcessName, StringComparer.OrdinalIgnoreCase))
+                    if (processNames.Contains(GetProcessName(childPid), StringComparer.OrdinalIgnoreCase))
                     {
                         found = true;
                         return false;
@@ -731,6 +738,33 @@ internal static class NativeMethods
         return GetWindowSnapshot(GetForegroundWindow());
     }
 
+    /// <summary>
+    /// The same as Process.ProcessName, which in .NET Framework lists all processes for each name.
+    /// That is slow for the many windows looked at while waiting for one to focus.
+    /// </summary>
+    internal static string GetProcessName(uint processId)
+    {
+        const uint queryLimitedInformation = 0x1000;
+        var process = OpenProcess(queryLimitedInformation, false, processId);
+        if (process != 0)
+        {
+            try
+            {
+                var path = new StringBuilder(1024);
+                var length = path.Capacity;
+                if (QueryFullProcessImageName(process, 0, path, ref length))
+                    return Path.GetFileNameWithoutExtension(path.ToString());
+            }
+            finally
+            {
+                CloseHandle(process);
+            }
+        }
+
+        using var other = Process.GetProcessById((int)processId);
+        return other.ProcessName;
+    }
+
     private static WindowSnapshot GetWindowSnapshot(nint hWnd)
     {
         if (hWnd == 0)
@@ -742,8 +776,7 @@ internal static class NativeMethods
 
         try
         {
-            using var process = Process.GetProcessById((int)pid);
-            return new WindowSnapshot(hWnd, (int)pid, process.ProcessName);
+            return new WindowSnapshot(hWnd, (int)pid, GetProcessName(pid));
         }
         catch
         {

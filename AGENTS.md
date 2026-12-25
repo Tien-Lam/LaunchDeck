@@ -31,7 +31,7 @@ rm -rf directory         # NOT: rm -r directory
   `mise x dotnet@10 -- dotnet <command>`.
 - The Shared project can build on macOS. The Companion and Tests projects can
   cross-compile with `EnableWindowsTargeting=true`, but the tests cannot run
-  because they require the Windows Desktop runtime.
+  because they require .NET Framework.
 
 ## Full MSIX Builds
 
