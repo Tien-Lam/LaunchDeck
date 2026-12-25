@@ -74,7 +74,7 @@ static class Probe
     static void Close()
     {
         var window = Window;
-        window.Dispatcher.Invoke(window.Close);
+        window.Dispatcher.Invoke(() => window.Close());
         if (!EditorManager.Closed.WaitOne(5000)) throw new Exception("editor did not close");
     }
 
