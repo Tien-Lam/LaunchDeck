@@ -94,7 +94,11 @@ public sealed class EditorProcessTests : IDisposable
     {
         var editor = AutomationElement.FromHandle(window);
         AutomationElement? tile = null;
-        WaitUntil(() => (tile = Find(editor, ControlType.ListItem, "First tile")) != null, "The tile was not found.");
+        // The name also says the tile's size and place.
+        WaitUntil(() => (tile = editor
+            .FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem))
+            .Cast<AutomationElement>()
+            .FirstOrDefault(item => item.Current.Name.StartsWith("First tile"))) != null, "The tile was not found.");
         ((SelectionItemPattern)tile!.GetCurrentPattern(SelectionItemPattern.Pattern)).Select();
         Click(editor, "Delete");
         Click(editor, "Save");
@@ -103,15 +107,12 @@ public sealed class EditorProcessTests : IDisposable
     private static void Click(AutomationElement window, string stringKey)
     {
         AutomationElement? button = null;
-        WaitUntil(() => (button = Find(window, ControlType.Button, Strings.Get(stringKey))) != null, $"{stringKey} was not found.");
+        WaitUntil(() => (button = window.FindFirst(TreeScope.Descendants, new AndCondition(
+            new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button),
+            new PropertyCondition(AutomationElement.NameProperty, Strings.Get(stringKey)),
+            new PropertyCondition(AutomationElement.IsEnabledProperty, true)))) != null, $"{stringKey} was not found.");
         ((InvokePattern)button!.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
     }
-
-    private static AutomationElement? Find(AutomationElement window, ControlType type, string name) =>
-        window.FindFirst(TreeScope.Descendants, new AndCondition(
-            new PropertyCondition(AutomationElement.ControlTypeProperty, type),
-            new PropertyCondition(AutomationElement.NameProperty, name),
-            new PropertyCondition(AutomationElement.IsEnabledProperty, true)));
 
     private static void WaitUntil(Func<bool> condition, string message)
     {
