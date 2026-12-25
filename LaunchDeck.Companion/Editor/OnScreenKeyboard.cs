@@ -48,8 +48,9 @@ internal sealed class OnScreenKeyboard : IDisposable
         {
             _pane.Unadvise(_cookie);
         }
-        catch (COMException ex)
+        catch (Exception ex)
         {
+            // Windows can already have forgotten the window, which is being destroyed, and then reports a bad argument.
             Log.Write($"OnScreenKeyboard: {Log.Describe(ex)}");
         }
         Marshal.ReleaseComObject(_pane);

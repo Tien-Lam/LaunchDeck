@@ -25,6 +25,8 @@ internal static class MissingMembers
     {
         public static int ProcessId => Process.GetCurrentProcess().Id;
 
+        public static string ProcessPath => Process.GetCurrentProcess().MainModule.FileName;
+
         public static long TickCount64 => Stopwatch.GetTimestamp() / (Stopwatch.Frequency / 1000);
     }
 

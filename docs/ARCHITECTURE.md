@@ -92,7 +92,8 @@ All communication uses `ValueSet` messages over `AppServiceConnection`. Every re
 - Named mutex (`Local\LaunchDeckCompanion`) prevents duplicate instances. A second companion asks the first to reconnect and then exits, or replaces it if it does not answer; see [IPC](IPC.md#connection-lifecycle)
 - Logs diagnostics to `%LOCALAPPDATA%\LaunchDeck\companion.log` via `Log.cs`
 - Exits when the App Service connection closes or the widget process ends, but not before an open editor is closed
-- `ShutdownListener` has a hidden window through which Windows asks the companion to close, for example to update or remove the package. It agrees unless the editor has unsaved changes. Windows then waits 30 seconds, in which the user can save, before it ends the process
+- Runs the editor in a second process of the same executable (`--editor <config path>`), which ends when the editor is closed. WPF does not return its memory, so an editor inside the companion would keep it for as long as the widget runs. `EditorProcess` starts it and `EditorManager` is the code inside it. Named events, one set per config path, bring an open editor to the front and report a save. A named mutex allows one editor per config, also after the companion was restarted
+- `ShutdownListener` has a hidden window through which Windows asks the companion to close, for example to update or remove the package. The editor's process has its own, which refuses while there are unsaved changes. Windows then waits 30 seconds, in which the user can save, before it ends the process
 - On the widget side, the `ServiceClosed` handler sets `CompanionConnection = null` and calls `TryRelaunchCompanion()` with exponential backoff (1s, 2s, 4s) to re-establish the connection
 - `OutputType=WinExe` -- no console window
 

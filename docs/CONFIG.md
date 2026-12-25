@@ -342,7 +342,7 @@ The widget reloads the config automatically in response to:
 
 ## How Items Are Added (Config Editor)
 
-Users add or edit items by opening the WPF config editor from the widget. Clicking the gear button triggers an IPC request that opens the editor window in the companion process.
+Users add or edit items by opening the WPF config editor from the widget. Clicking the gear button triggers an IPC request that opens the editor. It runs in a second companion process, which ends when it is closed.
 
 ### Flow
 
@@ -353,7 +353,7 @@ Users add or edit items by opening the WPF config editor from the widget. Clicki
    { "action": "open-editor", "configPath": "<resolved path>" }
    ```
 
-3. **Companion opens WPF editor** -- The companion launches `EditorWindow` on a persistent STA thread, loading the current config. If the editor is already open, the existing window is focused instead.
+3. **Companion opens WPF editor** -- The companion starts its own executable again with `--editor`. That process shows `EditorWindow`, loading the current config. If the editor is already open, the existing window is focused instead.
 
 4. **User adds/edits items** -- The editor provides a UI for adding, removing, and editing launch items (EXE, URL, Store). A new item is added to the current page and selected, and the panel shows its name, path and optional fields. For Store items, the Browse button opens the Store App Picker, which lists installed UWP/Store apps and fills in the AUMID and name.
 

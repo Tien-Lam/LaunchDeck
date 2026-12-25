@@ -19,14 +19,14 @@ The App Service runs in-process with the widget (background task), giving the co
 1. On startup, the companion acquires a single-instance mutex (`Local\LaunchDeckCompanion`) and waits up to 2 seconds for it. If another companion holds it:
    - The new one asks it to reopen its connection. A companion of the same version agrees, and the new one exits.
    - Without an answer in 3 seconds, the new one asks it to exit, for example because it is from an older version.
-   - If the mutex is still not free, the new one ends the other companion processes. If that does not help either, it exits.
+   - If the mutex is still not free, the new one ends the other companion processes, except open editors. If that does not help either, it exits.
 2. Creates an `AppServiceConnection` with:
    - `AppServiceName = "com.launchdeck.service"`
    - `PackageFamilyName = Package.Current.Id.FamilyName`
 3. Registers `RequestReceived` handler for inbound messages.
 4. Registers `ServiceClosed` handler for step 6.
 5. Calls `OpenAsync()`. If the status is not `AppServiceConnectionStatus.Success`, exits once no editor is open.
-6. Waits until `ServiceClosed` fires or the widget process ends, because Windows does not always report `ServiceClosed`. It then waits until no editor is open, and exits. It exits at once if another companion asks it to, or if Windows does and the editor has no unsaved changes. If another companion asks it to reconnect, it goes back to step 2.
+6. Waits until `ServiceClosed` fires or the widget process ends, because Windows does not always report `ServiceClosed`. It then waits until no editor is open, and exits. It exits at once if another companion asks it to, or if Windows does. The editor is a separate process and stays open then if it has unsaved changes. If another companion asks it to reconnect, it goes back to step 2.
 
 ### Widget (server) -- App.xaml.cs
 
@@ -368,7 +368,7 @@ ValueSet {
 
 ### `open-editor`
 
-Widget requests the companion to open the WPF config editor window.
+Widget requests the companion to open the WPF config editor window. The companion starts it in a process of its own and answers as soon as that process has started.
 
 **Request:**
 
@@ -584,7 +584,8 @@ Widget UI                CompanionClient              Companion
 | `LaunchDeck.Companion/IconExtractor.cs`            | Icon extraction and favicon fetch   |
 | `LaunchDeck.Companion/Log.cs`                      | File logger for companion diagnostics |
 | `LaunchDeck.Companion/StoreAppEnumerator.cs`       | Enumerates installed Store/UWP packages for icon extraction |
-| `LaunchDeck.Companion/Editor/EditorManager.cs`     | WPF editor window lifecycle management |
+| `LaunchDeck.Companion/Editor/EditorManager.cs`     | The editor's process: window lifecycle and activation |
+| `LaunchDeck.Companion/Editor/EditorProcess.cs`     | Starts the editor's process and passes on its saves |
 | `LaunchDeck.Shared/ConfigLoader.cs`                | Config reader and saver             |
 | `LaunchDeck.Package/Package.appxmanifest`          | App Service declaration             |
 

@@ -42,11 +42,24 @@ internal static class Log
     {
         lock (Lock)
         {
-            try
+            var line = $"[{DateTime.Now:HH:mm:ss.fff}] {message}{Environment.NewLine}";
+            for (var attempt = 0; attempt < 5; attempt++)
             {
-                File.AppendAllText(LogPath, $"[{DateTime.Now:HH:mm:ss.fff}] {message}{Environment.NewLine}");
+                try
+                {
+                    File.AppendAllText(LogPath, line);
+                    return;
+                }
+                catch (IOException)
+                {
+                    // The editor's process or the companion is writing at the same moment.
+                    System.Threading.Thread.Sleep(5);
+                }
+                catch
+                {
+                    return;
+                }
             }
-            catch { }
         }
     }
 }
