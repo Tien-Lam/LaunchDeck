@@ -49,11 +49,10 @@ public static class IconExtractor
                     return (true, cacheFile);
             }
 
-            using var icon = Icon.ExtractAssociatedIcon(exePath);
-            if (icon == null)
+            using var bitmap = NativeMethods.ExtractIcon(exePath);
+            if (bitmap == null)
                 return (false, null);
 
-            using var bitmap = icon.ToBitmap();
             bitmap.Save(cacheFile, ImageFormat.Png);
             return (true, cacheFile);
         }

@@ -1,15 +1,44 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Threading.Tasks;
 
 namespace LaunchDeck.Companion;
 
 internal static class NativeMethods
 {
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    private static extern nint ExtractAssociatedIcon(nint instance, StringBuilder path, ref ushort index);
+
+    [DllImport("user32.dll")]
+    private static extern bool DestroyIcon(nint icon);
+
+    /// <summary>The icon of a program. .NET Framework's own method refuses network paths.</summary>
+    public static Bitmap? ExtractIcon(string path)
+    {
+        // Windows can write another path into the buffer, and expects this size.
+        const int maxPath = 260;
+        path = Path.GetFullPath(path);
+        if (path.Length >= maxPath) return null;
+        ushort index = 0;
+        var handle = ExtractAssociatedIcon(0, new StringBuilder(path, maxPath), ref index);
+        if (handle == 0) return null;
+        try
+        {
+            using var icon = Icon.FromHandle(handle);
+            return icon.ToBitmap();
+        }
+        finally
+        {
+            DestroyIcon(handle);
+        }
+    }
+
     private delegate bool EnumWindowsProc(nint hWnd, nint lParam);
 
     [DllImport("user32.dll")]

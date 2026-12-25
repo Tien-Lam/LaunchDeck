@@ -28,6 +28,17 @@
         </Setter>
     </Style>
 
+    <!-- Inside the control, because a menu cuts off anything around its items -->
+    <Style x:Key="MenuFocus">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle Stroke="{StaticResource ControlText}" StrokeThickness="2" RadiusX="4" RadiusY="4"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Buttons -->
     <Style TargetType="Button">
         <Setter Property="Foreground" Value="{StaticResource ControlText}"/>
@@ -280,7 +291,7 @@
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Foreground" Value="{StaticResource ControlText}"/>
         <Setter Property="Padding" Value="12,8"/>
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource MenuFocus}"/>
         <Setter Property="ScrollViewer.PanningMode" Value="VerticalOnly"/>
         <Setter Property="Template" Value="{StaticResource MenuListItem}"/>
         <Style.Triggers>

@@ -59,7 +59,7 @@ package was 86 MB, and an MSIX package cannot ask Windows to install .NET. To ke
 - `Path` throws on characters such as quotes. Use `PathText` for a path that the user may still be typing.
 
 On ARM64, the widget is native. The companion is native from Windows 11 24H2, through `PreferNativeArm64`. Older
-versions run it with Windows' x64 emulation.
+versions emulate it.
 
 ### Full solution (requires Visual Studio / MSBuild)
 
