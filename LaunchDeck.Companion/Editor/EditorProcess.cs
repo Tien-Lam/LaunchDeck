@@ -24,6 +24,9 @@ internal static class EditorProcess
     /// <summary>Set while no editor started by this process is open.</summary>
     internal static WaitHandle Closed => ClosedEvent;
 
+    /// <summary>How the last editor that this process started has ended. 0 unless it failed.</summary>
+    internal static int? LastExitCode { get; private set; }
+
     /// <summary>The open editor that this process started, if any.</summary>
     internal static int? ProcessId
     {
@@ -76,7 +79,8 @@ internal static class EditorProcess
     {
         lock (Lock)
         {
-            Log.Write($"EditorProcess: ended with code {process.ExitCode}");
+            LastExitCode = process.ExitCode;
+            Log.Write($"EditorProcess: ended with code {LastExitCode}");
             _process = null;
             ClosedEvent.Set();
             process.Dispose();
