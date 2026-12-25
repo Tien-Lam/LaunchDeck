@@ -253,6 +253,9 @@
     </ControlTemplate>
 
     <Style TargetType="MenuItem">
+        <!-- Otherwise looked up on the list, which an item that is no longer in it can't find. -->
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Foreground" Value="{StaticResource ControlText}"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="Padding" Value="12,8"/>
@@ -484,6 +487,9 @@
 
     <!-- Lists -->
     <Style x:Key="ListItem" TargetType="ListBoxItem">
+        <!-- Otherwise looked up on the list, which an item that is no longer in it can't find. -->
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Foreground" Value="{StaticResource ControlText}"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="Padding" Value="12,8"/>
@@ -536,6 +542,9 @@
 
     <!-- Combo box, not editable -->
     <Style TargetType="ComboBoxItem">
+        <!-- Otherwise looked up on the list, which an item that is no longer in it can't find. -->
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Foreground" Value="{StaticResource ControlText}"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="MinHeight" Value="40"/>

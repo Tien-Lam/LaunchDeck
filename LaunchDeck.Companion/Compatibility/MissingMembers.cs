@@ -53,11 +53,23 @@ internal static class MissingMembers
     public static IEnumerable<T> Order<T>(this IEnumerable<T> items, IComparer<T> comparer) => items.OrderBy(item => item, comparer);
 
     /// <summary>Stops waiting on cancellation. The task itself goes on.</summary>
-    public static async Task<T> WaitAsync<T>(this Task<T> task, CancellationToken cancellation)
+    public static Task<T> WaitAsync<T>(this Task<T> task, CancellationToken cancellation)
     {
-        var canceled = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
-        using (cancellation.Register(() => canceled.TrySetCanceled(cancellation)))
-            return await await Task.WhenAny(task, canceled.Task).ConfigureAwait(false);
+        if (task.IsCompleted || !cancellation.CanBeCanceled) return task;
+
+        var result = new TaskCompletionSource<T>();
+        var registration = cancellation.Register(() => result.TrySetCanceled(cancellation));
+        task.ContinueWith(done =>
+        {
+            registration.Dispose();
+            if (done.IsFaulted)
+                result.TrySetException(done.Exception!.InnerExceptions);
+            else if (done.IsCanceled)
+                result.TrySetCanceled();
+            else
+                result.TrySetResult(done.Result);
+        }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+        return result.Task;
     }
 
     public static async Task<byte[]> GetByteArrayAsync(this HttpClient client, string url, CancellationToken cancellation)
