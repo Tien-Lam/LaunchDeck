@@ -1,0 +1,276 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Threading;
+
+namespace LaunchDeck.Companion.Editor;
+
+/// <summary>
+/// Use with a controller, and room for the on-screen keyboard. WPF knows neither. The controller moves the focus and
+/// otherwise presses the keys that do the same, which also works in menus and in Windows' file dialog.
+/// </summary>
+public partial class EditorWindow
+{
+    // The least height to leave above the on-screen keyboard: the panel's title and one field.
+    private const double MinHeightAboveKeyboard = 120;
+    // With less height than this left, the header makes room too.
+    private const double MinHeightWithHeader = 320;
+
+    private const ushort UnassignedKey = 0xE8;
+
+    private readonly Gamepad _gamepad = new();
+    private readonly GamepadPresses _presses = new();
+    private readonly DispatcherTimer _gamepadTimer = new(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(25) };
+    private OnScreenKeyboard? _keyboard;
+    private Rect _keyboardPlace = Rect.Empty;
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        _keyboard = new OnScreenKeyboard(new WindowInteropHelper(this).Handle,
+            place => Dispatcher.BeginInvoke(() => MakeRoomForKeyboard(place)));
+        LocationChanged += (_, _) => FitAboveKeyboard();
+        _gamepadTimer.Tick += OnGamepadTick;
+        _gamepadTimer.Start();
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _gamepadTimer.Stop();
+        _keyboard?.Dispose();
+        base.OnClosed(e);
+    }
+
+    /// <param name="place">On the screen, in physical pixels. Empty when it closes.</param>
+    internal void MakeRoomForKeyboard(Rect place)
+    {
+        _keyboardPlace = place;
+        FitAboveKeyboard();
+        if (place.IsEmpty) return;
+        // After layout, so that it scrolls within the smaller space.
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => (Keyboard.FocusedElement as FrameworkElement)?.BringIntoView());
+    }
+
+    private void FitAboveKeyboard()
+    {
+        if (Content is not FrameworkElement content || PresentationSource.FromVisual(content) == null) return;
+        var covered = 0.0;
+        if (!_keyboardPlace.IsEmpty)
+        {
+            // The content's own size changes with the space that is left, so its margin is added again.
+            var window = new Rect(content.PointToScreen(new Point()),
+                content.PointToScreen(new Point(content.ActualWidth, content.ActualHeight + content.Margin.Bottom)));
+            var overlap = Rect.Intersect(window, _keyboardPlace);
+            if (!overlap.IsEmpty && window.Height > 0)
+            {
+                var height = content.ActualHeight + content.Margin.Bottom;
+                covered = Math.Min(overlap.Height / window.Height * height, Math.Max(0, height - MinHeightAboveKeyboard));
+                Header.Visibility = height - covered < MinHeightWithHeader ? Visibility.Collapsed : Visibility.Visible;
+            }
+        }
+        if (covered == 0) Header.Visibility = Visibility.Visible;
+        content.Margin = new Thickness(0, 0, 0, covered);
+    }
+
+    private void OnGamepadTick(object? sender, EventArgs e)
+    {
+        var now = Stopwatch.GetElapsedTime(0);
+        var foreground = NativeMethods.GetOwnForegroundWindow();
+        // Only while the editor is in front. Otherwise the buttons are for a game or Game Bar.
+        var pressed = _presses.Update(foreground == 0 ? GamepadButtons.None : _gamepad.Read(now), foreground != 0, now);
+        if (pressed.Count == 0) return;
+        // Windows' keyboard uses the controller itself.
+        if (!_keyboardPlace.IsEmpty || _keyboard?.IsVisible == true) return;
+
+        var window = HwndSource.FromHwnd(foreground)?.RootVisual as Window;
+        if (window != null && InputManager.Current.MostRecentInputDevice is not KeyboardDevice)
+        {
+            // WPF only shows where the focus is if the keyboard was used last. This key means nothing to any app.
+            NativeMethods.PressKey(UnassignedKey);
+            // Runs once that key has arrived.
+            Dispatcher.BeginInvoke(DispatcherPriority.Background, Press);
+        }
+        else
+        {
+            Press();
+        }
+
+        void Press()
+        {
+            foreach (var button in pressed)
+                OnGamepadPressed(window, button);
+        }
+    }
+
+    /// <param name="window">The editor or one of its dialogs, or null for a dialog of Windows.</param>
+    internal void OnGamepadPressed(Window? window, GamepadButtons button)
+    {
+        var focused = Keyboard.FocusedElement as FrameworkElement;
+        if (window == null || IsMenuOrListOpen(focused))
+        {
+            PressKey(GetKey(button));
+            return;
+        }
+
+        switch (button)
+        {
+            case GamepadButtons.Up or GamepadButtons.Down or GamepadButtons.Left or GamepadButtons.Right:
+                if (NeedsDirection(focused, button))
+                    PressKey(GetKey(button));
+                else
+                    MoveFocus(window, focused, button);
+                break;
+            case GamepadButtons.A:
+                Activate(focused);
+                break;
+            case GamepadButtons.B when window == this && !ViewModel.CanClosePanel && ViewModel is { HasSelection: true, Renaming: null } &&
+                                       !TileList.IsKeyboardFocusWithin:
+                FocusSelectedTile();
+                break;
+            case GamepadButtons.B:
+                PressKey(Key.Escape);
+                break;
+            case GamepadButtons.X when focused is ListBoxItem:
+                PressKey(Key.Apps);
+                break;
+            case GamepadButtons.LeftShoulder when window == this:
+                ShowPage(-1);
+                break;
+            case GamepadButtons.RightShoulder when window == this:
+                ShowPage(1);
+                break;
+            case GamepadButtons.Menu when window == this:
+                ViewModel.SaveCommand.Execute(null);
+                break;
+        }
+    }
+
+    /// <summary>For tests, which can't press real keys.</summary>
+    internal Action<Key> PressKey { get; set; } = key => NativeMethods.PressKey((ushort)KeyInterop.VirtualKeyFromKey(key));
+
+    private static Key GetKey(GamepadButtons button) => button switch
+    {
+        GamepadButtons.Up => Key.Up,
+        GamepadButtons.Down => Key.Down,
+        GamepadButtons.Left => Key.Left,
+        GamepadButtons.Right => Key.Right,
+        GamepadButtons.A => Key.Enter,
+        GamepadButtons.B => Key.Escape,
+        // Between the parts of a file dialog.
+        GamepadButtons.RightShoulder => Key.Tab,
+        _ => Key.None
+    };
+
+    private static bool IsMenuOrListOpen(FrameworkElement? focused) =>
+        focused is MenuItem { IsSubmenuOpen: true } or ComboBox { IsDropDownOpen: true } ||
+        focused != null && PresentationSource.FromVisual(focused)?.RootVisual is not (null or Window);
+
+    /// <summary>Whether the focused control does something else with a direction than pass the focus on.</summary>
+    private static bool NeedsDirection(FrameworkElement? focused, GamepadButtons direction) => (focused, direction) switch
+    {
+        (Slider, GamepadButtons.Left or GamepadButtons.Right) => true,
+        (TextBox box, GamepadButtons.Left) => box.CaretIndex > 0,
+        (TextBox box, GamepadButtons.Right) => box.CaretIndex < box.Text.Length,
+        // A long list only has controls for the items in view.
+        (ListViewItem item, GamepadButtons.Up) => GetIndex(item) > 0,
+        (ListViewItem item, GamepadButtons.Down) => GetIndex(item) < ItemsControl.ItemsControlFromItemContainer(item)?.Items.Count - 1,
+        _ => false
+    };
+
+    private static int GetIndex(ListViewItem item) =>
+        ItemsControl.ItemsControlFromItemContainer(item)?.ItemContainerGenerator.IndexFromContainer(item) ?? -1;
+
+    private void MoveFocus(Window window, FrameworkElement? focused, GamepadButtons direction)
+    {
+        var targets = FindTargets(window).ToList();
+        if (focused == null || !targets.Contains(focused))
+        {
+            if (window == this)
+                FocusSelectedTileOrPage();
+            else
+                targets.FirstOrDefault()?.Focus();
+            return;
+        }
+
+        targets.Remove(focused);
+        var index = SpatialFocus.Find(GetBounds(focused), targets.Select(GetBounds).ToList(), direction);
+        if (index < 0) return;
+
+        var target = targets[index];
+        // Moving between tabs shows their pages. Passing through them goes over the one already shown.
+        if (target is ListBoxItem { DataContext: PageViewModel page })
+        {
+            if (PageList.IsKeyboardFocusWithin)
+                ViewModel.SelectedPage = page;
+            else if (PageList.ItemContainerGenerator.ContainerFromItem(ViewModel.SelectedPage) is ListBoxItem shown)
+                target = shown;
+        }
+        target.Focus();
+        target.BringIntoView();
+        // The panel follows the focus, as with the arrow keys, unless it shows the settings.
+        if (target.DataContext is TileViewModel tile && target is ListBoxItem && !ViewModel.IsSettingsOpen)
+            ViewModel.SelectedTile = tile;
+        else if (target is ListViewItem item)
+            item.IsSelected = true;
+
+        Rect GetBounds(FrameworkElement element) =>
+            element.TransformToAncestor(window).TransformBounds(new Rect(element.RenderSize));
+    }
+
+    /// <summary>Everything the controller can stop at.</summary>
+    private static IEnumerable<FrameworkElement> FindTargets(DependencyObject root)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is UIElement { IsVisible: false }) continue;
+            if (child is Control { Focusable: true, IsTabStop: true, IsEnabled: true } control and
+                (ButtonBase or TextBoxBase or ComboBox or Slider or ListBoxItem or MenuItem))
+                yield return control;
+            foreach (var nested in FindTargets(child))
+                yield return nested;
+        }
+    }
+
+    private void Activate(FrameworkElement? focused)
+    {
+        switch (focused)
+        {
+            case TextBoxBase:
+                _keyboard?.Show();
+                break;
+            case ListBoxItem { DataContext: TileViewModel tile }:
+                ViewModel.SelectedTile = tile;
+                if (ViewModel.IsNarrow) ViewModel.EditItemCommand.Execute(null);
+                Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => NameField.Focus());
+                break;
+            case ListBoxItem { DataContext: PageViewModel page }:
+                ViewModel.SelectedPage = page;
+                break;
+            case ListViewItem or MenuItem:
+                PressKey(Key.Enter);
+                break;
+            case ComboBox:
+                PressKey(Key.F4);
+                break;
+            default:
+                PressKey(Key.Space);
+                break;
+        }
+    }
+
+    private void ShowPage(int direction)
+    {
+        var index = ViewModel.Pages.IndexOf(ViewModel.SelectedPage!) + direction;
+        if (!ViewModel.ShowsPreview || index < 0 || index >= ViewModel.Pages.Count) return;
+        ViewModel.SelectedPage = ViewModel.Pages[index];
+        FocusSelectedPage();
+    }
+}

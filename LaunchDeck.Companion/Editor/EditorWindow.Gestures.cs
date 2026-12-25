@@ -21,6 +21,15 @@ public partial class EditorWindow
     private Vector _grabOffset;
     private bool _dragging;
 
+    // The finger that holds or drags a tile. It is followed directly, because Windows only passes a touch on as
+    // the mouse when it is over.
+    private TouchDevice? _finger;
+    private bool _fingerHeld;
+    private readonly DispatcherTimer _holdTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
+
+    // How far a finger can move and still count as staying in one place.
+    private const double FingerSlack = 10;
+
     private TileViewModel? _resizing;
     private Point _resizeFrom;
     private Size _resizeStart;
@@ -35,8 +44,118 @@ public partial class EditorWindow
         e.Handled = FindAncestor<Thumb>(source) != null || FindAncestor<Slider>(source) != null;
     }
 
+    /// <summary>
+    /// Holding a tile picks it up, as on the Start menu. Moving the finger before that scrolls the preview, and
+    /// lifting it without moving opens the tile's menu.
+    /// </summary>
+    private void OnSurfaceTouchDown(object sender, TouchEventArgs e)
+    {
+        // A second finger, for example to scroll with two, ends the hold.
+        var isFirst = _finger == null;
+        EndHold();
+        if (!isFirst || _dragging || e.OriginalSource is not DependencyObject source || GetTile(source) is not { } tile ||
+            FindAncestor<TextBoxBase>(source) != null || FindAncestor<Thumb>(source) != null)
+            return;
+
+        _finger = e.TouchDevice;
+        // Without a touch up when Windows takes the finger, for example for a gesture of its own.
+        _finger.Deactivated += OnFingerGone;
+        Press(tile);
+        _holdTimer.Start();
+    }
+
+    private void OnHeld(object? sender, EventArgs e)
+    {
+        _holdTimer.Stop();
+        if (_finger == null || _pressed == null) return;
+        _fingerHeld = true;
+        // Stops the scrolling that the finger would otherwise start.
+        PreviewScroller.PanningMode = PanningMode.None;
+        PreviewSurface.CaptureTouch(_finger);
+        // Shows that the tile can be moved now.
+        ViewModel.SelectedTile = _pressed;
+    }
+
+    private void OnWindowTouchMove(object sender, TouchEventArgs e)
+    {
+        if (e.TouchDevice != _finger || _pressed == null) return;
+        if (!_dragging)
+        {
+            if ((GetPointer(this) - _pressedAt).Length < FingerSlack)
+            {
+                e.Handled = _fingerHeld;
+                return;
+            }
+            if (!_fingerHeld)
+            {
+                EndHold();
+                return;
+            }
+            StartDrag(_pressed);
+        }
+
+        FollowPointer();
+        e.Handled = true;
+    }
+
+    private void OnWindowTouchUp(object sender, TouchEventArgs e)
+    {
+        if (e.TouchDevice != _finger) return;
+        if (!_fingerHeld)
+        {
+            // A tap, which arrives as a mouse click.
+            EndHold();
+            return;
+        }
+
+        e.Handled = true;
+        if (_dragging)
+        {
+            EndDrag(commit: true);
+            return;
+        }
+
+        EndHold();
+        FocusSelectedTile();
+        TileList.ContextMenu!.PlacementTarget = TileList;
+        TileList.ContextMenu.IsOpen = true;
+    }
+
+    private void OnFingerGone(object? sender, EventArgs e)
+    {
+        if (sender != _finger) return;
+        if (_dragging)
+            EndDrag(commit: false);
+        else
+            EndHold();
+    }
+
+    private void EndHold()
+    {
+        _holdTimer.Stop();
+        if (_finger is not { } finger) return;
+        // Cleared first, because releasing the touch can call this again.
+        _finger = null;
+        _fingerHeld = false;
+        if (!_dragging) _pressed = null;
+        finger.Deactivated -= OnFingerGone;
+        PreviewSurface.ReleaseTouchCapture(finger);
+        PreviewScroller.PanningMode = PanningMode.Both;
+    }
+
+    private Point GetPointer(IInputElement relativeTo) =>
+        _finger?.GetTouchPoint(relativeTo).Position ?? Mouse.GetPosition(relativeTo);
+
+    private void Press(TileViewModel tile)
+    {
+        _pressed = tile;
+        _pressedAt = GetPointer(this);
+        _grabOffset = GetPointer(PreviewSurface) - new Point(tile.X, tile.Y);
+    }
+
     private void OnSurfaceMouseDown(object sender, MouseButtonEventArgs e)
     {
+        if (_finger != null) return;
         _pressed = null;
         // The rename box and the resize handle use the mouse themselves.
         if (e.OriginalSource is not DependencyObject source || GetTile(source) is not { } tile ||
@@ -53,14 +172,12 @@ public partial class EditorWindow
             return;
         }
 
-        _pressed = tile;
-        _pressedAt = e.GetPosition(this);
-        _grabOffset = e.GetPosition(PreviewSurface) - new Point(tile.X, tile.Y);
+        Press(tile);
     }
 
     private void OnSurfaceMouseMove(object sender, MouseEventArgs e)
     {
-        if (_pressed == null) return;
+        if (_pressed == null || _finger != null) return;
         if (e.LeftButton != MouseButtonState.Pressed)
         {
             EndDrag(commit: false);
@@ -70,7 +187,7 @@ public partial class EditorWindow
         if (!_dragging)
         {
             // Not measured on the page, which scrolls by itself when the pressed tile was partly out of view.
-            var moved = e.GetPosition(this) - _pressedAt;
+            var moved = GetPointer(this) - _pressedAt;
             if (Math.Abs(moved.X) < SystemParameters.MinimumHorizontalDragDistance &&
                 Math.Abs(moved.Y) < SystemParameters.MinimumVerticalDragDistance)
                 return;
@@ -108,17 +225,17 @@ public partial class EditorWindow
             return;
         }
 
-        var ghost = Mouse.GetPosition(DragLayer) - _grabOffset;
+        var ghost = GetPointer(DragLayer) - _grabOffset;
         Canvas.SetLeft(DragGhost, ghost.X);
         Canvas.SetTop(DragGhost, ghost.Y);
 
-        var inView = Mouse.GetPosition(PreviewScroller);
+        var inView = GetPointer(PreviewScroller);
         if (new Rect(PreviewScroller.RenderSize).Contains(inView))
         {
-            var onPage = Mouse.GetPosition(PreviewSurface);
+            var onPage = GetPointer(PreviewSurface);
             ViewModel.DragTo(_pressed!, onPage.X, onPage.Y);
         }
-        else if (GetPageUnderMouse() is { } page)
+        else if (GetPageUnderPointer() is { } page)
         {
             ViewModel.DragToPage(_pressed!, page);
         }
@@ -128,14 +245,14 @@ public partial class EditorWindow
         }
     }
 
-    private PageViewModel? GetPageUnderMouse() =>
-        PageList.InputHitTest(Mouse.GetPosition(PageList)) is DependencyObject hit
+    private PageViewModel? GetPageUnderPointer() =>
+        PageList.InputHitTest(GetPointer(PageList)) is DependencyObject hit
             ? FindAncestor<ListBoxItem>(hit)?.DataContext as PageViewModel
             : null;
 
     private void OnAutoScroll(object? sender, EventArgs e)
     {
-        var pointer = Mouse.GetPosition(PreviewScroller);
+        var pointer = GetPointer(PreviewScroller);
         if (!new Rect(PreviewScroller.RenderSize).Contains(pointer)) return;
 
         var x = AutoScroll.GetStep(pointer.X, PreviewScroller.ViewportWidth);
@@ -151,6 +268,7 @@ public partial class EditorWindow
 
     private void OnSurfaceMouseUp(object sender, MouseButtonEventArgs e)
     {
+        if (_finger != null) return;
         if (_dragging) e.Handled = true;
         EndDrag(commit: true);
     }
@@ -158,7 +276,7 @@ public partial class EditorWindow
     // Also raised for children, such as the list box losing the mouse to the surface when a drag starts.
     private void OnSurfaceLostCapture(object sender, MouseEventArgs e)
     {
-        if (e.OriginalSource == PreviewSurface)
+        if (e.OriginalSource == PreviewSurface && _finger == null)
             EndDrag(commit: false);
     }
 
@@ -169,6 +287,7 @@ public partial class EditorWindow
         // Cleared first, because releasing the mouse calls this again.
         _pressed = null;
         _dragging = false;
+        EndHold();
         if (!wasDragging) return;
 
         _autoScroll.Stop();
@@ -358,7 +477,10 @@ public partial class EditorWindow
     /// </summary>
     private void OnTileMenuOpening(object sender, ContextMenuEventArgs e)
     {
-        if (e.OriginalSource is DependencyObject source && GetTile(source) is { } tile)
+        // A held finger opens it when it is lifted. Windows can ask for it as well.
+        if (_finger != null || TileList.ContextMenu!.IsOpen)
+            e.Handled = true;
+        else if (e.OriginalSource is DependencyObject source && GetTile(source) is { } tile)
             ViewModel.SelectedTile = tile;
     }
 
