@@ -60,17 +60,18 @@ public partial class EditorWindow
 
     private void FitAboveKeyboard()
     {
-        if (Content is not FrameworkElement content || PresentationSource.FromVisual(content) == null) return;
+        // The space around the content keeps its size. The content's own is only up to date after layout.
+        if (Content is not FrameworkElement content || PresentationSource.FromVisual(content) == null ||
+            VisualTreeHelper.GetParent(content) is not FrameworkElement area)
+            return;
         var covered = 0.0;
         if (!_keyboardPlace.IsEmpty)
         {
-            // The content's own size changes with the space that is left, so its margin is added again.
-            var window = new Rect(content.PointToScreen(new Point()),
-                content.PointToScreen(new Point(content.ActualWidth, content.ActualHeight + content.Margin.Bottom)));
+            var height = area.ActualHeight;
+            var window = new Rect(area.PointToScreen(new Point()), area.PointToScreen(new Point(area.ActualWidth, height)));
             var overlap = Rect.Intersect(window, _keyboardPlace);
             if (!overlap.IsEmpty && window.Height > 0)
             {
-                var height = content.ActualHeight + content.Margin.Bottom;
                 covered = Math.Min(overlap.Height / window.Height * height, Math.Max(0, height - MinHeightAboveKeyboard));
                 Header.Visibility = height - covered < MinHeightWithHeader ? Visibility.Collapsed : Visibility.Visible;
             }
@@ -86,27 +87,21 @@ public partial class EditorWindow
         // Only while the editor is in front. Otherwise the buttons are for a game or Game Bar.
         var pressed = _presses.Update(foreground == 0 ? GamepadButtons.None : _gamepad.Read(now), foreground != 0, now);
         if (pressed.Count == 0) return;
-        // Windows' keyboard uses the controller itself.
-        if (!_keyboardPlace.IsEmpty || _keyboard?.IsVisible == true) return;
+        if (!_keyboardPlace.IsEmpty || OnScreenKeyboard.IsVisible(foreground))
+        {
+            // Newer versions of Windows' keyboard use the controller themselves. With older ones, this is the way out.
+            if (pressed.Contains(GamepadButtons.B)) OnScreenKeyboard.Hide(foreground);
+            return;
+        }
 
         var window = HwndSource.FromHwnd(foreground)?.RootVisual as Window;
+        // WPF only shows where the focus is if the keyboard was used last. This key means nothing to any app.
         if (window != null && InputManager.Current.MostRecentInputDevice is not KeyboardDevice)
-        {
-            // WPF only shows where the focus is if the keyboard was used last. This key means nothing to any app.
             NativeMethods.PressKey(UnassignedKey);
-            // Runs once that key has arrived.
-            Dispatcher.BeginInvoke(DispatcherPriority.Background, Press);
-        }
-        else
-        {
-            Press();
-        }
-
-        void Press()
-        {
-            foreach (var button in pressed)
-                OnGamepadPressed(window, button);
-        }
+        // After that key has arrived. Also not in this handler, because the timer waits for it, and a button can open
+        // a dialog that needs the controller.
+        foreach (var button in pressed)
+            Dispatcher.BeginInvoke(DispatcherPriority.Background, () => OnGamepadPressed(window, button));
     }
 
     /// <param name="window">The editor or one of its dialogs, or null for a dialog of Windows.</param>
@@ -128,7 +123,7 @@ public partial class EditorWindow
                     MoveFocus(window, focused, button);
                 break;
             case GamepadButtons.A:
-                Activate(focused);
+                Activate(window, focused);
                 break;
             case GamepadButtons.B when window == this && !ViewModel.CanClosePanel && ViewModel is { HasSelection: true, Renaming: null } &&
                                        !TileList.IsKeyboardFocusWithin:
@@ -148,6 +143,9 @@ public partial class EditorWindow
                 break;
             case GamepadButtons.Menu when window == this:
                 ViewModel.SaveCommand.Execute(null);
+                break;
+            case GamepadButtons.View when window == this:
+                Close();
                 break;
         }
     }
@@ -201,7 +199,12 @@ public partial class EditorWindow
 
         targets.Remove(focused);
         var index = SpatialFocus.Find(GetBounds(focused), targets.Select(GetBounds).ToList(), direction);
-        if (index < 0) return;
+        if (index < 0)
+        {
+            // Scrolls a long message.
+            if (window is MessageDialog) PressKey(GetKey(direction));
+            return;
+        }
 
         var target = targets[index];
         // Moving between tabs shows their pages. Passing through them goes over the one already shown.
@@ -239,12 +242,12 @@ public partial class EditorWindow
         }
     }
 
-    private void Activate(FrameworkElement? focused)
+    private void Activate(Window window, FrameworkElement? focused)
     {
         switch (focused)
         {
             case TextBoxBase:
-                _keyboard?.Show();
+                OnScreenKeyboard.Show(new WindowInteropHelper(window).Handle);
                 break;
             case ListBoxItem { DataContext: TileViewModel tile }:
                 ViewModel.SelectedTile = tile;

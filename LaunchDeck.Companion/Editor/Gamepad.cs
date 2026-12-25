@@ -15,6 +15,7 @@ public enum GamepadButtons : ushort
     Left = 0x4,
     Right = 0x8,
     Menu = 0x10,
+    View = 0x20,
     LeftShoulder = 0x100,
     RightShoulder = 0x200,
     A = 0x1000,

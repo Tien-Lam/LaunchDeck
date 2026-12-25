@@ -317,8 +317,9 @@ Every mouse action has a keyboard shortcut. The shortcuts work while a tile has 
 | X | Open the menu of the tile or page |
 | Left / right shoulder | Previous / next page. In a file dialog, the right one goes to its next part |
 | Menu | Save |
+| View | Close the editor |
 
-While the on-screen keyboard is open, the controller only controls the keyboard. A button that was already held when the editor came to the front does nothing until it is released.
+While the on-screen keyboard is open, the controller only controls the keyboard, which newer versions of Windows support. B closes it. A button that was already held when the editor came to the front does nothing until it is released.
 
 The shortcuts are also shown in the right-click menus and in the tooltips of the buttons, with the key names of the user's language.
 

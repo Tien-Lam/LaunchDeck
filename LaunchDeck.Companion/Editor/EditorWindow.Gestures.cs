@@ -50,10 +50,13 @@ public partial class EditorWindow
     /// </summary>
     private void OnSurfaceTouchDown(object sender, TouchEventArgs e)
     {
-        // A second finger, for example to scroll with two, ends the hold.
-        var isFirst = _finger == null;
-        EndHold();
-        if (!isFirst || _dragging || e.OriginalSource is not DependencyObject source || GetTile(source) is not { } tile ||
+        if (_finger != null)
+        {
+            // A second finger, for example to scroll with two.
+            EndDrag(commit: false);
+            return;
+        }
+        if (_dragging || e.OriginalSource is not DependencyObject source || GetTile(source) is not { } tile ||
             FindAncestor<TextBoxBase>(source) != null || FindAncestor<Thumb>(source) != null)
             return;
 
@@ -117,8 +120,13 @@ public partial class EditorWindow
 
         EndHold();
         FocusSelectedTile();
-        TileList.ContextMenu!.PlacementTarget = TileList;
-        TileList.ContextMenu.IsOpen = true;
+        var menu = TileList.ContextMenu!;
+        // Below the tile instead of at the mouse pointer, which is somewhere else.
+        menu.PlacementTarget = TileList;
+        if (ViewModel.SelectedTile is { } tile)
+            menu.PlacementRectangle = new Rect(tile.X, tile.Y, tile.Width, tile.Height);
+        menu.Placement = PlacementMode.Bottom;
+        menu.IsOpen = true;
     }
 
     private void OnFingerGone(object? sender, EventArgs e)
@@ -484,7 +492,11 @@ public partial class EditorWindow
             ViewModel.SelectedTile = tile;
     }
 
-    private void OnTileMenuClosed(object sender, RoutedEventArgs e) => FocusSelectedTile();
+    private void OnTileMenuClosed(object sender, RoutedEventArgs e)
+    {
+        TileList.ContextMenu!.PlacementRectangle = Rect.Empty;
+        FocusSelectedTile();
+    }
 
     // The button hides itself.
     private void OnUseSuggestedNameClick(object sender, RoutedEventArgs e) => NameField.Focus();

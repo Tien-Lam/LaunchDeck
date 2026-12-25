@@ -11,7 +11,6 @@ namespace LaunchDeck.Companion.Editor;
 /// </summary>
 internal sealed class OnScreenKeyboard : IDisposable
 {
-    private readonly nint _window;
     private readonly IFrameworkInputPane? _pane;
     private readonly uint _cookie;
 
@@ -20,7 +19,6 @@ internal sealed class OnScreenKeyboard : IDisposable
     /// </param>
     public OnScreenKeyboard(nint window, Action<Rect> changed)
     {
-        _window = window;
         try
         {
             var type = Type.GetTypeFromCLSID(new Guid("D5120AA3-46BA-44C5-822D-CA8092C1FC72"), throwOnError: true)!;
@@ -36,9 +34,12 @@ internal sealed class OnScreenKeyboard : IDisposable
     }
 
     /// <summary>Also true while it floats.</summary>
-    public bool IsVisible => Use(pane => pane.Visible);
+    /// <param name="window">The window in front, which the keyboard types into.</param>
+    public static bool IsVisible(nint window) => Use(window, pane => pane.Visible);
 
-    public void Show() => Use(pane => pane.TryShow());
+    public static void Show(nint window) => Use(window, pane => pane.TryShow());
+
+    public static void Hide(nint window) => Use(window, pane => pane.TryHide());
 
     public void Dispose()
     {
@@ -54,11 +55,11 @@ internal sealed class OnScreenKeyboard : IDisposable
         Marshal.ReleaseComObject(_pane);
     }
 
-    private bool Use(Func<InputPane, bool> action)
+    private static bool Use(nint window, Func<InputPane, bool> action)
     {
         try
         {
-            return action(InputPaneInterop.GetForWindow(_window));
+            return action(InputPaneInterop.GetForWindow(window));
         }
         catch (Exception ex)
         {

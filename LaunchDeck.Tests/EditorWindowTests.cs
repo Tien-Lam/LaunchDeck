@@ -174,10 +174,11 @@ public sealed class EditorWindowTests : IDisposable
     // A finger that WPF follows like a real one, including the scrolling.
     private sealed class RealFinger : TouchDevice
     {
+        private static int _nextId = 100;
         private readonly Visual _root;
         private Point _at;
 
-        public RealFinger(Visual root, Point at) : base(1)
+        public RealFinger(Visual root, Point at) : base(_nextId++)
         {
             (_root, _at) = (root, at);
             SetActiveSource(PresentationSource.FromVisual(root)!);
@@ -253,8 +254,30 @@ public sealed class EditorWindowTests : IDisposable
         Assert.Null(vm.GestureTile);
         var menu = ((ListBox)window.FindName("TileList")).ContextMenu!;
         Assert.Equal(how == "menu", menu.IsOpen);
+        // Below the tile, not at the mouse pointer.
+        if (how == "menu") Assert.Equal((PlacementMode.Bottom, vm.Tiles[1].X), (menu.Placement, menu.PlacementRectangle.X));
         menu.IsOpen = false;
         // It scrolls again.
+        Assert.Equal(PanningMode.Both, ((ScrollViewer)window.FindName("PreviewScroller")).PanningMode);
+    });
+
+    [Fact]
+    public void ASecondFinger_EndsADrag() => WithWindow((window, vm) =>
+    {
+        var root = (FrameworkElement)window.Content;
+        var from = MiddleOf(Container(window, "TileList", vm.Tiles[1]), root);
+        var finger = new RealFinger(root, from);
+        Wait(500);
+        finger.MoveTo(from - new Vector(60, 0));
+        Assert.NotNull(vm.GestureTile);
+
+        var second = new RealFinger(root, from);
+
+        Assert.Null(vm.GestureTile);
+        Assert.False(((UIElement)window.FindName("DragGhost")).IsVisible);
+        finger.Lift();
+        second.Lift();
+        Assert.Equal(["a", "b"], vm.Tiles.Select(t => t.Id));
         Assert.Equal(PanningMode.Both, ((ScrollViewer)window.FindName("PreviewScroller")).PanningMode);
     });
 
@@ -356,6 +379,8 @@ public sealed class EditorWindowTests : IDisposable
         press(GamepadButtons.RightShoulder);
         Assert.Same(vm.Pages[1], vm.SelectedPage);
         Assert.Same(Container(window, "PageList", vm.Pages[1]), Keyboard.FocusedElement);
+        press(GamepadButtons.View);
+        Assert.False(window.IsVisible);
     });
 
     [Fact]
@@ -446,7 +471,8 @@ public sealed class EditorWindowTests : IDisposable
         Assert.Equal(200, content.ActualHeight, 1);
         Assert.InRange(MiddleOf(field, content).Y, 0, 200);
 
-        // The space left stays the same when it is reported again.
+        // The space left stays the same when it is reported again, also before the window was laid out.
+        window.MakeRoomForKeyboard(new Rect(top.X - 100, top.Y - 20, 2000, 1000));
         window.MakeRoomForKeyboard(new Rect(top.X - 100, top.Y, 2000, 1000));
         Pump();
         Assert.Equal(200, content.ActualHeight, 1);
@@ -824,6 +850,10 @@ public sealed class EditorWindowTests : IDisposable
             }
 
             var details = (ScrollViewer)dialog.FindName("Details");
+            var keys = new List<Key>();
+            window.PressKey = keys.Add;
+            window.OnGamepadPressed(dialog, GamepadButtons.Down);
+            Assert.Equal([Key.Down], keys);
             Press((UIElement)Keyboard.FocusedElement, Key.End);
             details.UpdateLayout();
             Assert.True(details.VerticalOffset > 0);
