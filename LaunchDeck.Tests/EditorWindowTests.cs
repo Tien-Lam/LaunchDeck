@@ -33,7 +33,8 @@ public sealed class EditorWindowTests : IDisposable
         {
             var container = (ListBoxItem)list.ItemContainerGenerator.ContainerFromItem(tile);
             var position = container.TranslatePoint(new Point(), list);
-            Assert.Equal((tile.X, tile.Y), (position.X, position.Y));
+            Assert.Equal(tile.X, position.X, 6);
+            Assert.Equal(tile.Y, position.Y, 6);
             Assert.Equal((tile.Width, tile.Height), (container.ActualWidth, container.ActualHeight));
         }
 
@@ -74,6 +75,7 @@ public sealed class EditorWindowTests : IDisposable
     public void InspectorFields_LeaveUndoToTheEditor() => WithWindow((window, vm) =>
     {
         vm.SelectedTile = vm.Tiles[0];
+        FindAll<Expander>(window).Single().IsExpanded = true;
         Pump();
         var fields = FindAll<TextBox>(window).Where(b => b.IsVisible).ToList();
 
@@ -141,7 +143,9 @@ public sealed class EditorWindowTests : IDisposable
     [Fact]
     public void ResizeHandleAndSliders_KeepTheFinger() => WithWindow((window, vm) =>
     {
-        // Shown only while no tile is selected.
+        vm.IsSettingsOpen = true;
+        Pump();
+        Assert.Equal(2, FindAll<Slider>(window).Count());
         Assert.All(FindAll<Slider>(window), slider => Assert.True(Touch(slider)));
 
         vm.SelectedTile = vm.Tiles[1];
@@ -187,8 +191,10 @@ public sealed class EditorWindowTests : IDisposable
     });
 
     [Fact]
-    public void Opening_ShowsTheLayoutSettingsWithoutChangingThem() => WithWindow((window, vm) =>
+    public void OpeningTheSettings_ShowsThemWithoutChangingThem() => WithWindow((window, vm) =>
     {
+        vm.IsSettingsOpen = true;
+        Pump();
         // A slider that gets its value before its range would clamp it, and could write that back.
         Assert.Equal([80.0, 8.0], FindAll<Slider>(window).Select(s => s.Value));
         Assert.False(vm.IsDirty);
@@ -203,6 +209,8 @@ public sealed class EditorWindowTests : IDisposable
     [Fact]
     public void PressingAndReleasingASlider_SeparatesUndoSteps() => WithWindow((window, vm) =>
     {
+        vm.IsSettingsOpen = true;
+        Pump();
         var slider = FindAll<Slider>(window).First();
         vm.CellSize = 83;
         RaiseMouse(slider, Mouse.PreviewMouseDownEvent);
@@ -260,6 +268,8 @@ public sealed class EditorWindowTests : IDisposable
     public void EveryControl_HasANameForScreenReaders(bool tileSelected) => WithWindow((window, vm) =>
     {
         if (tileSelected) vm.SelectedTile = vm.Tiles[0];
+        else vm.IsSettingsOpen = true;
+        FindAll<Expander>(window).Single().IsExpanded = true;
         vm.RenameCommand.Execute(null);
         if (tileSelected) vm.SetExePath(vm.Tiles[0], "Suggested.exe");
         Pump();
@@ -321,15 +331,14 @@ public sealed class EditorWindowTests : IDisposable
 
         Assert.Equal(
         [
-            "Pages", vm.Pages[0].AutomationName, "+ Add page", "+ Add item",
-            "Widget width", vm.Tiles[0].AutomationName,
-            "NAME", "1 × 1", "2 × 1", "2 × 2", "PATH", "Browse PATH", "ARGUMENTS", "CUSTOM ICON", "Browse CUSTOM ICON",
+            "Pages", vm.Pages[0].AutomationName, "+ Add page", "Page options", vm.Tiles[0].AutomationName,
             // "Move earlier" is off for the first tile, and undo and redo while there is nothing to undo.
-            "Move to page", "Move later", "Delete", "Save and Refresh"
+            "Name", "Path", "Browse Path", "1 × 1", "2 × 1", "2 × 2", "Move later", "Move to page", "Delete", "More options",
+            "+ Add item", "Settings", "Save"
         ], visited);
     });
 
-    /// <summary>Undo is outside the inspector, which looks after the focus on its own as well.</summary>
+    /// <summary>Undo is outside the panel, which looks after the focus on its own as well.</summary>
     [Fact]
     public void AButtonThatTurnsItselfOff_PassesTheFocusOn() => WithWindow((window, vm) =>
     {
@@ -519,6 +528,16 @@ public sealed class EditorWindowTests : IDisposable
             Assert.Equal(details.ScrollableHeight, details.VerticalOffset);
         }));
 
+    [Fact]
+    public void ALongDialog_FitsOnASmallScreen() => WithWindow((window, _) =>
+    {
+        window.Height = 352;
+        Pump();
+        var details = string.Join("\n", Enumerable.Repeat("Problem", 100));
+        WithDialog(window, $"{details}\n\nSave anyway?", MessageBoxButton.YesNo,
+            dialog => Assert.InRange(dialog.ActualHeight, 200, 352));
+    });
+
     private static void WithDialog(Window owner, string message, MessageBoxButton buttons, Action<Window> test)
     {
         // Runs while the dialog waits for an answer.
@@ -571,7 +590,23 @@ public sealed class EditorWindowTests : IDisposable
         var list = (ListBox)window.FindName("PageList");
         var box = Assert.Single(FindAll<TextBox>(list), b => b.IsVisible);
         Assert.Same(vm.Pages[^1], box.DataContext);
-        Assert.InRange(box.TranslatePoint(new Point(), list).Y, 0, list.ActualHeight);
+        Assert.InRange(box.TranslatePoint(new Point(), list).X, 0, list.ActualWidth - box.ActualWidth);
+    });
+
+    [Fact]
+    public void MakingTheWindowNarrower_KeepsTheTabOfThePageShownInView() => WithWindow((window, vm) =>
+    {
+        for (var i = 0; i < 6; i++)
+            vm.DuplicatePageCommand.Execute(null);
+        vm.SelectedPage = vm.Pages[^1];
+        Pump();
+
+        window.Width = window.MinWidth;
+        Pump();
+
+        var list = (ListBox)window.FindName("PageList");
+        var tab = Container(window, "PageList", vm.SelectedPage!);
+        Assert.InRange(tab.TranslatePoint(new Point(), list).X, 0, list.ActualWidth - tab.ActualWidth + 0.5);
     });
 
     [Fact]
@@ -587,21 +622,101 @@ public sealed class EditorWindowTests : IDisposable
     });
 
     [Fact]
-    public void AtTheMinimumSize_NoPaneIsCutOff() => WithWindow((window, _) =>
+    public void AtTheMinimumSize_NoButtonIsCutOff() => WithWindow((window, vm) =>
     {
         window.Width = window.MinWidth;
         window.Height = window.MinHeight;
-        Pump();
+        vm.SelectedTile = vm.Tiles[1];
+        CheckButtons(8);
+        vm.EditItemCommand.Execute(null);
+        CheckButtons(8);
+        vm.IsSettingsOpen = true;
+        CheckButtons(4);
 
-        var root = (FrameworkElement)window.Content;
-        var panes = FindAll<Grid>(root).First(g => g.ColumnDefinitions.Count == 5);
-        Assert.True(panes.ColumnDefinitions.Sum(c => c.ActualWidth) <= panes.ActualWidth + 0.5);
-        foreach (var button in FindAll<Button>(root).Where(b => b.IsVisible))
+        void CheckButtons(int atLeast)
         {
-            var bounds = button.TransformToAncestor(root).TransformBounds(new Rect(button.RenderSize));
-            Assert.True(bounds.Right <= root.ActualWidth, $"{button.Content} is cut off");
+            Pump();
+            var root = (FrameworkElement)window.Content;
+            var buttons = FindAll<ButtonBase>(root).Where(b => b.IsVisible && b.TemplatedParent == null).ToList();
+            Assert.True(buttons.Count >= atLeast, $"Only {buttons.Count} buttons found.");
+            foreach (var button in buttons)
+            {
+                var bounds = button.TransformToAncestor(root).TransformBounds(new Rect(button.RenderSize));
+                Assert.True(bounds.Left >= 0 && bounds.Right <= root.ActualWidth, $"{button.Content} is cut off");
+            }
         }
     });
+
+    // Prevents: a small screen where neither the tiles nor the fields have enough room.
+    [Fact]
+    public void ANarrowWindow_ShowsThePreviewOrThePanel() => WithWindow((window, vm) =>
+    {
+        var preview = (UIElement)window.FindName("PreviewScroller");
+        var name = (UIElement)window.FindName("NameField");
+        var edit = (Button)window.FindName("EditItemButton");
+        vm.SelectedTile = vm.Tiles[0];
+        Pump();
+        Assert.True(preview.IsVisible && name.IsVisible && !edit.IsVisible);
+
+        window.Width = 600;
+        Pump();
+        Assert.True(preview.IsVisible && !name.IsVisible && edit.IsVisible);
+
+        Click(edit);
+        Assert.True(!preview.IsVisible && name.IsVisible);
+        Assert.Same(window.FindName("ClosePanelButton"), Keyboard.FocusedElement);
+
+        Click((Button)window.FindName("ClosePanelButton"));
+        Assert.True(preview.IsVisible && !name.IsVisible);
+        // Still selected, and ready for the keyboard.
+        Assert.Same(vm.Tiles[0], vm.SelectedTile);
+        Assert.Same(Container(window, "TileList", vm.Tiles[0]), Keyboard.FocusedElement);
+
+        window.Width = 960;
+        Pump();
+        Assert.True(preview.IsVisible && name.IsVisible);
+    });
+
+    [Theory]
+    [InlineData(600)]
+    [InlineData(960)]
+    public void Escape_ClosesTheSettings(double width) => WithWindow((window, vm) =>
+    {
+        window.Width = width;
+        vm.IsSettingsOpen = true;
+        Pump();
+        var slider = FindAll<Slider>(window).First();
+        slider.Focus();
+
+        slider.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(slider)!, 0, Key.Escape)
+            { RoutedEvent = Keyboard.KeyDownEvent });
+        Pump();
+
+        Assert.False(vm.IsSettingsOpen);
+        Assert.False(slider.IsVisible);
+        Assert.Same(window.FindName("SettingsButton"), Keyboard.FocusedElement);
+    });
+
+    [Fact]
+    public void ThePageOptionsButton_OpensTheMenuOfThePageShown() => WithWindow((window, vm) =>
+    {
+        vm.SelectedPage = vm.Pages[1];
+        Click((Button)window.FindName("PageOptionsButton"));
+        var menu = ((ListBox)window.FindName("PageList")).ContextMenu!;
+
+        Assert.True(menu.IsOpen);
+        // The menu gets its commands from the list it belongs to.
+        var duplicate = menu.Items.OfType<MenuItem>().Single(i => i.Command == vm.DuplicatePageCommand);
+        Assert.True(duplicate.IsEnabled);
+        menu.IsOpen = false;
+        Pump();
+    });
+
+    private static void Click(Button button)
+    {
+        ((IInvokeProvider)new ButtonAutomationPeer(button)).Invoke();
+        Pump();
+    }
 
     /// <summary>Without it, touch only acts as a mouse in the installed editor, and a swipe moves tiles.</summary>
     [Fact]
@@ -615,11 +730,13 @@ public sealed class EditorWindowTests : IDisposable
     }
 
     [Theory]
-    [InlineData(2736, 1776, 1120, 700)]
+    [InlineData(2736, 1776, 960, 640)]
     // A 2736x1824 screen at 300% scaling
     [InlineData(912, 560, 912, 560)]
+    // A handheld's 1280x800 screen at 200% scaling
+    [InlineData(640, 352, 640, 352)]
     // Smaller than the minimum size
-    [InlineData(683, 336, 683, 336)]
+    [InlineData(400, 300, 400, 300)]
     public void OnASmallScreen_TheWindowFits(double areaWidth, double areaHeight, double width, double height) =>
         WpfThread.Run(() =>
         {

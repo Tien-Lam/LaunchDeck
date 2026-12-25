@@ -6,13 +6,12 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="AddItem" xml:space="preserve"><value>+ Add item</value></data>
   <data name="AppFallback" xml:space="preserve"><value>APP</value></data>
-  <data name="ArgumentsLabel" xml:space="preserve"><value>ARGUMENTS</value></data>
+  <data name="ArgumentsLabel" xml:space="preserve"><value>Arguments</value></data>
   <data name="Browse" xml:space="preserve"><value>Browse</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
-  <data name="CustomIconLabel" xml:space="preserve"><value>CUSTOM ICON</value></data>
+  <data name="CustomIconLabel" xml:space="preserve"><value>Custom icon</value></data>
   <data name="Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="DontSave" xml:space="preserve"><value>Don't Save</value></data>
-  <data name="EditorSubtitle" xml:space="preserve"><value>Configure your launch items</value></data>
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - Config Editor</value></data>
   <data name="ExeApplication" xml:space="preserve"><value>EXE Application</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>Executables (*.exe)|*.exe</value></data>
@@ -22,13 +21,13 @@
   <data name="ItemCountMany" xml:space="preserve"><value>{0} items</value></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} item</value></data>
   <data name="LoadingInstalledApps" xml:space="preserve"><value>Loading installed apps...</value></data>
-  <data name="NameLabel" xml:space="preserve"><value>NAME</value></data>
+  <data name="NameLabel" xml:space="preserve"><value>Name</value></data>
   <data name="NewApp" xml:space="preserve"><value>New App</value></data>
   <data name="NewStoreApp" xml:space="preserve"><value>New Store App</value></data>
   <data name="NewUrl" xml:space="preserve"><value>New URL</value></data>
   <data name="No" xml:space="preserve"><value>No</value></data>
   <data name="Ok" xml:space="preserve"><value>OK</value></data>
-  <data name="PathLabel" xml:space="preserve"><value>PATH</value></data>
+  <data name="PathLabel" xml:space="preserve"><value>Path</value></data>
   <data name="Save" xml:space="preserve"><value>Save</value></data>
   <data name="SaveAndRefresh" xml:space="preserve"><value>Save and Refresh</value></data>
   <data name="SaveAnyway" xml:space="preserve"><value>Save anyway?</value></data>
@@ -45,7 +44,6 @@
   <data name="SelectStoreApp" xml:space="preserve"><value>Select Store App</value></data>
   <data name="StoreApp" xml:space="preserve"><value>Store App</value></data>
   <data name="TypeExe" xml:space="preserve"><value>exe</value></data>
-  <data name="TypeLabel" xml:space="preserve"><value>TYPE</value></data>
   <data name="TypeStore" xml:space="preserve"><value>store</value></data>
   <data name="TypeUrl" xml:space="preserve"><value>url</value></data>
   <data name="UnsavedChangesMessage" xml:space="preserve"><value>You have unsaved changes. Save before closing?</value></data>
@@ -60,7 +58,6 @@
   <data name="Pages" xml:space="preserve"><value>Pages</value></data>
   <data name="Preview" xml:space="preserve"><value>Preview</value></data>
   <data name="EmptyPage" xml:space="preserve"><value>This page is empty. Add an item to get started.</value></data>
-  <data name="ItemSettings" xml:space="preserve"><value>Item</value></data>
   <data name="SelectTileHint" xml:space="preserve"><value>Select a tile to edit it.</value></data>
   <data name="MoveEarlier" xml:space="preserve"><value>Move earlier</value></data>
   <data name="MoveLater" xml:space="preserve"><value>Move later</value></data>
@@ -72,15 +69,13 @@
   <data name="Undo" xml:space="preserve"><value>Undo</value></data>
   <data name="Redo" xml:space="preserve"><value>Redo</value></data>
   <data name="Rename" xml:space="preserve"><value>Rename</value></data>
-  <data name="SizeLabel" xml:space="preserve"><value>SIZE</value></data>
+  <data name="SizeLabel" xml:space="preserve"><value>Size</value></data>
   <data name="ResizeHandle" xml:space="preserve"><value>Drag to resize</value></data>
   <data name="UseSuggestedName" xml:space="preserve"><value>Use “{0}”</value></data>
   <data name="AddPage" xml:space="preserve"><value>+ Add page</value></data>
   <data name="NewPage" xml:space="preserve"><value>New page</value></data>
   <data name="PageCopyName" xml:space="preserve"><value>{0} (copy)</value></data>
   <data name="Duplicate" xml:space="preserve"><value>Duplicate</value></data>
-  <data name="MoveUp" xml:space="preserve"><value>Move up</value></data>
-  <data name="MoveDown" xml:space="preserve"><value>Move down</value></data>
   <data name="OpensFirst" xml:space="preserve"><value>opens first</value></data>
   <data name="OpenFirst" xml:space="preserve"><value>Open this page first</value></data>
   <data name="DeletePageTitle" xml:space="preserve"><value>Delete page</value></data>
@@ -88,20 +83,21 @@
   <data name="DeletePageNewDefault" xml:space="preserve"><value>The widget will then open “{0}” first.</value></data>
   <data name="MoveToPage" xml:space="preserve"><value>Move to page</value></data>
   <data name="MoveToPageToolTip" xml:space="preserve"><value>Adds the item at the end of that page</value></data>
-  <data name="AllPages" xml:space="preserve"><value>All pages</value></data>
   <data name="MaxColumnsToolTip" xml:space="preserve"><value>Narrow windows show fewer. Wider tiles are narrowed to this many columns.</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>Show names on tiles</value></data>
   <data name="WindowWidth" xml:space="preserve"><value>Widget width</value></data>
   <data name="ColumnsShown" xml:space="preserve"><value>Columns: {0}</value></data>
-  <data name="MaxColumnsLabel" xml:space="preserve"><value>MOST COLUMNS</value></data>
-  <data name="CellSizeLabel" xml:space="preserve"><value>TILE SIZE</value></data>
-  <data name="GapLabel" xml:space="preserve"><value>SPACE BETWEEN TILES</value></data>
+  <data name="MaxColumnsLabel" xml:space="preserve"><value>Most columns</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>Tile size</value></data>
+  <data name="GapLabel" xml:space="preserve"><value>Space between tiles</value></data>
   <data name="KeyCtrl" xml:space="preserve"><value>Ctrl</value></data>
   <data name="KeyDelete" xml:space="preserve"><value>Del</value></data>
   <data name="SizeHelp" xml:space="preserve"><value>Columns × rows. Shift with the arrow keys changes the selected tile's size by one cell.</value></data>
   <data name="SearchApps" xml:space="preserve"><value>Search apps</value></data>
   <data name="AppsUnavailable" xml:space="preserve"><value>Could not list the installed apps.</value></data>
-  <data name="PageListWidth" xml:space="preserve"><value>Page list width</value></data>
-  <data name="SettingsWidth" xml:space="preserve"><value>Settings pane width</value></data>
   <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="MoreOptions" xml:space="preserve"><value>More options</value></data>
+  <data name="PageOptions" xml:space="preserve"><value>Page options</value></data>
 </root>

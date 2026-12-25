@@ -12,7 +12,6 @@
   <data name="CustomIconLabel" xml:space="preserve"><value>自訂圖示</value></data>
   <data name="Delete" xml:space="preserve"><value>刪除</value></data>
   <data name="DontSave" xml:space="preserve"><value>不要儲存</value></data>
-  <data name="EditorSubtitle" xml:space="preserve"><value>設定你的啟動項目</value></data>
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - 設定編輯器</value></data>
   <data name="ExeApplication" xml:space="preserve"><value>EXE 應用程式</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>可執行檔 (*.exe)|*.exe</value></data>
@@ -45,7 +44,6 @@
   <data name="SelectStoreApp" xml:space="preserve"><value>選取 Store 應用程式</value></data>
   <data name="StoreApp" xml:space="preserve"><value>Store 應用程式</value></data>
   <data name="TypeExe" xml:space="preserve"><value>exe</value></data>
-  <data name="TypeLabel" xml:space="preserve"><value>類型</value></data>
   <data name="TypeStore" xml:space="preserve"><value>store</value></data>
   <data name="TypeUrl" xml:space="preserve"><value>url</value></data>
   <data name="UnsavedChangesMessage" xml:space="preserve"><value>你有尚未儲存的變更。關閉前要儲存嗎?</value></data>
@@ -60,7 +58,6 @@
   <data name="Pages" xml:space="preserve"><value>頁面</value></data>
   <data name="Preview" xml:space="preserve"><value>預覽</value></data>
   <data name="EmptyPage" xml:space="preserve"><value>此頁面是空的。請新增項目。</value></data>
-  <data name="ItemSettings" xml:space="preserve"><value>項目</value></data>
   <data name="SelectTileHint" xml:space="preserve"><value>選取一個磚以進行編輯。</value></data>
   <data name="MoveEarlier" xml:space="preserve"><value>前移</value></data>
   <data name="MoveLater" xml:space="preserve"><value>後移</value></data>
@@ -79,8 +76,6 @@
   <data name="NewPage" xml:space="preserve"><value>新頁面</value></data>
   <data name="PageCopyName" xml:space="preserve"><value>{0}（複本）</value></data>
   <data name="Duplicate" xml:space="preserve"><value>複製</value></data>
-  <data name="MoveUp" xml:space="preserve"><value>上移</value></data>
-  <data name="MoveDown" xml:space="preserve"><value>下移</value></data>
   <data name="OpensFirst" xml:space="preserve"><value>優先開啟</value></data>
   <data name="OpenFirst" xml:space="preserve"><value>優先開啟此頁面</value></data>
   <data name="DeletePageTitle" xml:space="preserve"><value>刪除頁面</value></data>
@@ -88,7 +83,6 @@
   <data name="DeletePageNewDefault" xml:space="preserve"><value>之後小工具會優先開啟「{0}」。</value></data>
   <data name="MoveToPage" xml:space="preserve"><value>移至頁面</value></data>
   <data name="MoveToPageToolTip" xml:space="preserve"><value>將項目新增到該頁面結尾</value></data>
-  <data name="AllPages" xml:space="preserve"><value>所有頁面</value></data>
   <data name="MaxColumnsToolTip" xml:space="preserve"><value>較窄的視窗顯示的欄較少。更寬的磚會縮小至此欄數。</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>在磚上顯示名稱</value></data>
   <data name="WindowWidth" xml:space="preserve"><value>小工具寬度</value></data>
@@ -101,7 +95,9 @@
   <data name="SizeHelp" xml:space="preserve"><value>欄 × 列。按住 Shift 並按方向鍵，可將所選磚的大小變更一個儲存格。</value></data>
   <data name="SearchApps" xml:space="preserve"><value>搜尋應用程式</value></data>
   <data name="AppsUnavailable" xml:space="preserve"><value>無法列出已安裝的應用程式。</value></data>
-  <data name="PageListWidth" xml:space="preserve"><value>頁面清單寬度</value></data>
-  <data name="SettingsWidth" xml:space="preserve"><value>設定窗格寬度</value></data>
   <data name="Settings" xml:space="preserve"><value>設定</value></data>
+  <data name="Edit" xml:space="preserve"><value>編輯</value></data>
+  <data name="Close" xml:space="preserve"><value>關閉</value></data>
+  <data name="MoreOptions" xml:space="preserve"><value>更多選項</value></data>
+  <data name="PageOptions" xml:space="preserve"><value>頁面選項</value></data>
 </root>

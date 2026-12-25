@@ -12,7 +12,6 @@
   <data name="CustomIconLabel" xml:space="preserve"><value>Ícone personalizado</value></data>
   <data name="Delete" xml:space="preserve"><value>Excluir</value></data>
   <data name="DontSave" xml:space="preserve"><value>Não salvar</value></data>
-  <data name="EditorSubtitle" xml:space="preserve"><value>Configure seus itens de inicialização</value></data>
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - Editor de configuração</value></data>
   <data name="ExeApplication" xml:space="preserve"><value>Aplicativo EXE</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>Executáveis (*.exe)|*.exe</value></data>
@@ -45,7 +44,6 @@
   <data name="SelectStoreApp" xml:space="preserve"><value>Selecionar aplicativo da Store</value></data>
   <data name="StoreApp" xml:space="preserve"><value>Aplicativo da Store</value></data>
   <data name="TypeExe" xml:space="preserve"><value>exe</value></data>
-  <data name="TypeLabel" xml:space="preserve"><value>Tipo</value></data>
   <data name="TypeStore" xml:space="preserve"><value>store</value></data>
   <data name="TypeUrl" xml:space="preserve"><value>url</value></data>
   <data name="UnsavedChangesMessage" xml:space="preserve"><value>Você tem alterações não salvas. Deseja salvar antes de fechar?</value></data>
@@ -60,7 +58,6 @@
   <data name="Pages" xml:space="preserve"><value>Páginas</value></data>
   <data name="Preview" xml:space="preserve"><value>Visualização</value></data>
   <data name="EmptyPage" xml:space="preserve"><value>Esta página está vazia. Adicione um item para começar.</value></data>
-  <data name="ItemSettings" xml:space="preserve"><value>Item</value></data>
   <data name="SelectTileHint" xml:space="preserve"><value>Selecione um bloco para editá-lo.</value></data>
   <data name="MoveEarlier" xml:space="preserve"><value>Mover para antes</value></data>
   <data name="MoveLater" xml:space="preserve"><value>Mover para depois</value></data>
@@ -79,8 +76,6 @@
   <data name="NewPage" xml:space="preserve"><value>Nova página</value></data>
   <data name="PageCopyName" xml:space="preserve"><value>{0} (cópia)</value></data>
   <data name="Duplicate" xml:space="preserve"><value>Duplicar</value></data>
-  <data name="MoveUp" xml:space="preserve"><value>Mover para cima</value></data>
-  <data name="MoveDown" xml:space="preserve"><value>Mover para baixo</value></data>
   <data name="OpensFirst" xml:space="preserve"><value>abre primeiro</value></data>
   <data name="OpenFirst" xml:space="preserve"><value>Abrir esta página primeiro</value></data>
   <data name="DeletePageTitle" xml:space="preserve"><value>Excluir página</value></data>
@@ -88,7 +83,6 @@
   <data name="DeletePageNewDefault" xml:space="preserve"><value>O widget passará a abrir “{0}” primeiro.</value></data>
   <data name="MoveToPage" xml:space="preserve"><value>Mover para a página</value></data>
   <data name="MoveToPageToolTip" xml:space="preserve"><value>Coloca o item no fim dessa página</value></data>
-  <data name="AllPages" xml:space="preserve"><value>Todas as páginas</value></data>
   <data name="MaxColumnsToolTip" xml:space="preserve"><value>Janelas estreitas mostram menos. Blocos mais largos são reduzidos a este número de colunas.</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>Mostrar nomes nos blocos</value></data>
   <data name="WindowWidth" xml:space="preserve"><value>Largura do widget</value></data>
@@ -101,7 +95,9 @@
   <data name="SizeHelp" xml:space="preserve"><value>Colunas × linhas. Shift com as teclas de seta altera o tamanho do bloco selecionado em uma célula.</value></data>
   <data name="SearchApps" xml:space="preserve"><value>Pesquisar aplicativos</value></data>
   <data name="AppsUnavailable" xml:space="preserve"><value>Não foi possível listar os aplicativos instalados.</value></data>
-  <data name="PageListWidth" xml:space="preserve"><value>Largura da lista de páginas</value></data>
-  <data name="SettingsWidth" xml:space="preserve"><value>Largura do painel de configurações</value></data>
   <data name="Settings" xml:space="preserve"><value>Configurações</value></data>
+  <data name="Edit" xml:space="preserve"><value>Editar</value></data>
+  <data name="Close" xml:space="preserve"><value>Fechar</value></data>
+  <data name="MoreOptions" xml:space="preserve"><value>Mais opções</value></data>
+  <data name="PageOptions" xml:space="preserve"><value>Opções da página</value></data>
 </root>

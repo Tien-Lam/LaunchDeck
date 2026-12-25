@@ -28,7 +28,7 @@
             <TextBlock x:Name="TitleText" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"
                        Foreground="{StaticResource TextPrimary}" Margin="0,0,0,12"/>
             <!-- Limited, so that a long list of problems can't push the buttons off the screen. -->
-            <ScrollViewer x:Name="Details" MaxHeight="320" VerticalScrollBarVisibility="Auto" Margin="0,0,0,12">
+            <ScrollViewer x:Name="Details" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto" Margin="0,0,0,12">
                 <TextBlock x:Name="DetailsText" FontSize="13" TextWrapping="Wrap"
                            Foreground="{StaticResource TextSecondary}"/>
             </ScrollViewer>

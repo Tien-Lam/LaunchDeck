@@ -5,11 +5,13 @@
         xmlns:shared="clr-namespace:LaunchDeck.Shared;assembly=LaunchDeck.Shared"
         xmlns:localization="clr-namespace:LaunchDeck.Companion.Localization"
         Title="{localization:Loc EditorWindowTitle}"
-        Width="1120" Height="700"
-        MinWidth="820" MinHeight="480"
+        Width="960" Height="640"
+        MinWidth="440" MinHeight="320"
         WindowStartupLocation="CenterScreen"
         Closing="OnWindowClosing"
         PreviewKeyDown="OnWindowPreviewKeyDown"
+        KeyDown="OnWindowKeyDown"
+        SizeChanged="OnWindowSizeChanged"
         TouchDown="OnTouchDown"
         Icon="/LaunchDeck.Companion;component/Assets/Icon.png">
     <Window.Resources>
@@ -37,107 +39,120 @@
     </Window.Resources>
 
     <DockPanel Background="{StaticResource PageBackground}">
-        <!-- Header. Outside the resizable panes, so Save is always visible. -->
-        <DockPanel DockPanel.Dock="Top" Margin="20,16,20,12">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+        <Grid DockPanel.Dock="Top" Margin="12,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Menu HorizontalAlignment="Left" VerticalAlignment="Center">
+                <MenuItem Header="{localization:Loc AddItem}" MinHeight="40">
+                    <MenuItem Header="{localization:Loc ExeApplication}" Command="{Binding AddExeCommand}"/>
+                    <MenuItem Header="{localization:Loc Url}" Command="{Binding AddUrlCommand}"/>
+                    <MenuItem Header="{localization:Loc StoreApp}" Command="{Binding AddStoreCommand}"/>
+                </MenuItem>
+            </Menu>
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
                 <Button x:Name="UndoButton" Content="&#xE7A7;" Style="{StaticResource IconButton}" Command="{Binding UndoCommand}" IsEnabledChanged="OnButtonEnabledChanged"
                         ToolTip="{localization:Loc Undo, Shortcut=Ctrl+Z}" AutomationProperties.Name="{localization:Loc Undo}"
                         AutomationProperties.AcceleratorKey="{localization:Shortcut Ctrl+Z}"/>
                 <Button Content="&#xE7A6;" Style="{StaticResource IconButton}" Command="{Binding RedoCommand}" IsEnabledChanged="OnButtonEnabledChanged"
                         ToolTip="{localization:Loc Redo, Shortcut=Ctrl+Y}" AutomationProperties.Name="{localization:Loc Redo}"
                         AutomationProperties.AcceleratorKey="{localization:Shortcut Ctrl+Y}"/>
-                <Button Content="{localization:Loc SaveAndRefresh}" Margin="12,0,0,0"
+                <ToggleButton x:Name="SettingsButton" Style="{StaticResource IconButton}" Content="&#xE713;" IsChecked="{Binding IsSettingsOpen}"
+                              ToolTip="{localization:Loc Settings}" AutomationProperties.Name="{localization:Loc Settings}"/>
+                <Button Content="{localization:Loc Save}" Margin="8,0,0,0" MinHeight="40" MinWidth="72"
                         Style="{DynamicResource AccentButtonStyle}"
                         ToolTip="{localization:Loc SaveAndRefresh, Shortcut=Ctrl+S}"
                         AutomationProperties.AcceleratorKey="{localization:Shortcut Ctrl+S}"
                         Command="{Binding SaveCommand}"/>
             </StackPanel>
-            <StackPanel>
-                <TextBlock Text="LaunchDeck" Style="{StaticResource PageTitle}" Margin="0,0,0,2"/>
-                <TextBlock Text="{localization:Loc EditorSubtitle}" FontSize="12"
-                           Foreground="{StaticResource TextSecondary}"/>
-            </StackPanel>
-        </DockPanel>
+        </Grid>
 
-        <!-- Proportional widths shrink with the window; the minimums fit the minimum width set above. -->
-        <Grid Margin="20,0,20,20">
+        <Grid Margin="12,0,12,12">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2*" MinWidth="170"/>
+                <ColumnDefinition/>
                 <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="5*" MinWidth="300"/>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="3*" MinWidth="260"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Pages. Tab goes from the list to the buttons below it, which are docked first. -->
-            <DockPanel Grid.Column="0" KeyboardNavigation.TabNavigation="Local">
-                <TextBlock DockPanel.Dock="Top" Text="{localization:Loc Pages}" Style="{StaticResource SectionHeader}"/>
-                <Menu DockPanel.Dock="Bottom" TabIndex="3" Margin="0,4,0,0" HorizontalAlignment="Left">
-                    <MenuItem Header="{localization:Loc AddItem}">
-                        <MenuItem Header="{localization:Loc ExeApplication}" Command="{Binding AddExeCommand}"/>
-                        <MenuItem Header="{localization:Loc Url}" Command="{Binding AddUrlCommand}"/>
-                        <MenuItem Header="{localization:Loc StoreApp}" Command="{Binding AddStoreCommand}"/>
-                    </MenuItem>
-                </Menu>
-                <Button DockPanel.Dock="Bottom" TabIndex="2" Content="{localization:Loc AddPage}" Margin="0,8,0,0" HorizontalAlignment="Left"
-                        Command="{Binding AddPageCommand}" Click="OnPageButtonClick"/>
-                <!-- Not virtualized, so that a new page has its name box even when it is out of view. -->
-                <ListBox x:Name="PageList" TabIndex="1" VirtualizingPanel.IsVirtualizing="False"
-                         ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}"
-                         SelectionChanged="OnPageSelectionChanged"
-                         PreviewKeyDown="OnPageKeyDown" LostKeyboardFocus="OnRenameLostFocus"
-                         MouseDoubleClick="OnPageDoubleClick"
-                         Background="Transparent" BorderThickness="0" Padding="0"
-                         AutomationProperties.Name="{localization:Loc Pages}"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                         ScrollViewer.PanningMode="VerticalOnly">
-                    <ListBox.ContextMenu>
-                        <ContextMenu Closed="OnPageMenuClosed">
-                            <MenuItem Header="{localization:Loc Rename}" InputGestureText="{localization:Shortcut F2}" Command="{Binding RenamePageCommand}"/>
-                            <MenuItem Header="{localization:Loc Duplicate}" Command="{Binding DuplicatePageCommand}"/>
-                            <MenuItem Header="{localization:Loc OpenFirst}" IsCheckable="True"
-                                      IsChecked="{Binding IsDefaultPage}" IsEnabled="{Binding CanSetDefaultPage}"/>
-                            <Separator/>
-                            <MenuItem Header="{localization:Loc MoveUp}" InputGestureText="{localization:Shortcut Ctrl+Up}" Command="{Binding MovePageUpCommand}"/>
-                            <MenuItem Header="{localization:Loc MoveDown}" InputGestureText="{localization:Shortcut Ctrl+Down}" Command="{Binding MovePageDownCommand}"/>
-                            <Separator/>
-                            <MenuItem Header="{localization:Loc Delete}" InputGestureText="{localization:Shortcut Delete}" Command="{Binding DeletePageCommand}"/>
-                        </ContextMenu>
-                    </ListBox.ContextMenu>
-                    <ListBox.ItemContainerStyle>
-                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource SidebarItem}">
-                            <Setter Property="AutomationProperties.Name" Value="{Binding AutomationName}"/>
-                        </Style>
-                    </ListBox.ItemContainerStyle>
-                    <ListBox.ItemTemplate>
-                        <DataTemplate DataType="{x:Type editor:PageViewModel}">
-                            <StackPanel>
-                                <TextBlock Text="{Binding Name}" FontSize="14" TextTrimming="CharacterEllipsis"
-                                           Foreground="{StaticResource TextPrimary}"/>
-                                <TextBlock Text="{Binding Details}" FontSize="12" TextTrimming="CharacterEllipsis"
-                                           Foreground="{StaticResource TextSecondary}"/>
-                            </StackPanel>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-            </DockPanel>
-
-            <GridSplitter Grid.Column="1" Style="{StaticResource PaneSplitter}" AutomationProperties.Name="{localization:Loc PageListWidth}"/>
-
-            <!-- Live preview. Drawn from the same placements as the widget. -->
-            <Border Grid.Column="2" Background="{StaticResource PreviewBackdrop}" CornerRadius="8">
+            <!-- Pages and live preview, arranged like the widget and drawn from the same placements. -->
+            <Border Background="{StaticResource PreviewBackdrop}" CornerRadius="8"
+                    Visibility="{Binding ShowsPreview, Converter={StaticResource BoolToVis}}">
                 <DockPanel>
-                    <DockPanel DockPanel.Dock="Top" Margin="16,12,16,0">
-                        <TextBlock editor:LiveRegion.Text="{Binding ColumnsShown}" DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="12"
-                                   Foreground="{StaticResource TextSecondary}"/>
-                        <ComboBox DockPanel.Dock="Left" ItemsSource="{x:Static editor:EditorViewModel.WindowWidths}"
-                                  SelectedItem="{Binding WindowWidth}" ItemStringFormat="{}{0} px"
-                                  ToolTip="{localization:Loc WindowWidth}"
-                                  AutomationProperties.Name="{localization:Loc WindowWidth}"/>
-                        <TextBlock Text="{localization:Loc WindowWidth}" Margin="8,0" VerticalAlignment="Center" FontSize="12"
-                                   TextTrimming="CharacterEllipsis" Foreground="{StaticResource TextSecondary}"/>
+                    <DockPanel DockPanel.Dock="Top" Margin="8,8,8,0" KeyboardNavigation.TabNavigation="Local">
+                        <Button x:Name="PageOptionsButton" DockPanel.Dock="Right" TabIndex="3" Content="&#xE712;" Style="{StaticResource IconButton}" Click="OnPageOptionsClick"
+                                ToolTip="{localization:Loc PageOptions}" AutomationProperties.Name="{localization:Loc PageOptions}"/>
+                        <Button DockPanel.Dock="Right" TabIndex="2" Content="&#xE710;" Style="{StaticResource IconButton}"
+                                Command="{Binding AddPageCommand}" Click="OnPageButtonClick"
+                                ToolTip="{localization:Loc AddPage}" AutomationProperties.Name="{localization:Loc AddPage}"/>
+                        <!-- Not virtualized, so that a new page has its name box even when it is out of view. -->
+                        <ListBox x:Name="PageList" TabIndex="1" VirtualizingPanel.IsVirtualizing="False"
+                                 ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}"
+                                 SelectionChanged="OnPageSelectionChanged"
+                                 PreviewKeyDown="OnPageKeyDown" LostKeyboardFocus="OnRenameLostFocus"
+                                 MouseDoubleClick="OnPageDoubleClick" PreviewMouseWheel="OnPageListWheel" SizeChanged="OnPageListSizeChanged"
+                                 Background="Transparent" BorderThickness="0" Padding="0"
+                                 AutomationProperties.Name="{localization:Loc Pages}"
+                                 ScrollViewer.CanContentScroll="False"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                                 ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                 ScrollViewer.PanningMode="HorizontalOnly">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ContextMenu>
+                                <ContextMenu Closed="OnPageMenuClosed">
+                                    <MenuItem Header="{localization:Loc Rename}" InputGestureText="{localization:Shortcut F2}" Command="{Binding RenamePageCommand}"/>
+                                    <MenuItem Header="{localization:Loc Duplicate}" Command="{Binding DuplicatePageCommand}"/>
+                                    <MenuItem Header="{localization:Loc OpenFirst}" IsCheckable="True"
+                                              IsChecked="{Binding IsDefaultPage}" IsEnabled="{Binding CanSetDefaultPage}"/>
+                                    <Separator/>
+                                    <MenuItem Header="{localization:Loc MoveEarlier}" InputGestureText="{localization:Shortcut Ctrl+Left}" Command="{Binding MovePageEarlierCommand}"/>
+                                    <MenuItem Header="{localization:Loc MoveLater}" InputGestureText="{localization:Shortcut Ctrl+Right}" Command="{Binding MovePageLaterCommand}"/>
+                                    <Separator/>
+                                    <MenuItem Header="{localization:Loc Delete}" InputGestureText="{localization:Shortcut Delete}" Command="{Binding DeletePageCommand}"/>
+                                </ContextMenu>
+                            </ListBox.ContextMenu>
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem" BasedOn="{StaticResource PageTab}">
+                                    <Setter Property="ToolTip" Value="{Binding Details}"/>
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding AutomationName}"/>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate DataType="{x:Type editor:PageViewModel}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <!-- Home, on the page that the widget opens first -->
+                                        <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,0,6,0"
+                                                   VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}"
+                                                   Visibility="{Binding IsDefault, Converter={StaticResource BoolToVis}}"/>
+                                        <TextBlock Text="{Binding Name}" FontSize="14" MaxWidth="180" TextTrimming="CharacterEllipsis"
+                                                   VerticalAlignment="Center" Foreground="{StaticResource TextPrimary}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
                     </DockPanel>
-                    <ScrollViewer x:Name="PreviewScroller" AutomationProperties.Name="{localization:Loc Preview}"
+
+                    <!-- In a narrow window, the selected tile's most used actions. The rest is behind "Edit". -->
+                    <WrapPanel DockPanel.Dock="Bottom" Margin="8" HorizontalAlignment="Center"
+                               Visibility="{Binding ShowsItemBar, Converter={StaticResource BoolToVis}}">
+                        <Button x:Name="EditItemButton" Content="{localization:Loc Edit}" MinHeight="40" MinWidth="88" Margin="0,0,8,0"
+                                Command="{Binding EditItemCommand}" Click="OnEditItemClick"/>
+                        <Button Content="&#xE72B;" Style="{StaticResource IconButton}" Command="{Binding MoveEarlierCommand}" IsEnabledChanged="OnButtonEnabledChanged"
+                                ToolTip="{localization:Loc MoveEarlier, Shortcut=Ctrl+Left}"
+                                AutomationProperties.Name="{localization:Loc MoveEarlier}"/>
+                        <Button Content="&#xE72A;" Style="{StaticResource IconButton}" Command="{Binding MoveLaterCommand}" IsEnabledChanged="OnButtonEnabledChanged"
+                                ToolTip="{localization:Loc MoveLater, Shortcut=Ctrl+Right}"
+                                AutomationProperties.Name="{localization:Loc MoveLater}"/>
+                        <Button Content="&#xE74D;" Style="{StaticResource IconButton}" Command="{Binding DeleteCommand}" Click="OnDeleteClick"
+                                Foreground="{StaticResource DangerForeground}"
+                                ToolTip="{localization:Loc Delete, Shortcut=Delete}"
+                                AutomationProperties.Name="{localization:Loc Delete}"/>
+                    </WrapPanel>
+
+                    <ScrollViewer x:Name="PreviewScroller" FocusVisualStyle="{x:Null}" AutomationProperties.Name="{localization:Loc Preview}"
                                   VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
                                   PanningMode="Both"
                                   PreviewMouseLeftButtonDown="OnPreviewBackgroundClick">
@@ -188,17 +203,45 @@
                 </DockPanel>
             </Border>
 
-            <GridSplitter Grid.Column="3" Style="{StaticResource PaneSplitter}" AutomationProperties.Name="{localization:Loc SettingsWidth}"/>
-
-            <!-- Inspector -->
-            <ScrollViewer Grid.Column="4" AutomationProperties.Name="{localization:Loc Settings}" GotKeyboardFocus="OnInspectorFocused" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                          PanningMode="VerticalOnly">
+            <!-- Side panel. In a narrow window it takes the place of the preview. -->
+            <DockPanel Visibility="{Binding ShowsPanel, Converter={StaticResource BoolToVis}}">
+                <DockPanel.Style>
+                    <Style TargetType="DockPanel">
+                        <Setter Property="Grid.Column" Value="1"/>
+                        <Setter Property="Width" Value="308"/>
+                        <Setter Property="Margin" Value="12,0,0,0"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsNarrow}" Value="True">
+                                <Setter Property="Grid.Column" Value="0"/>
+                                <Setter Property="Width" Value="NaN"/>
+                                <Setter Property="Margin" Value="0"/>
+                                <Setter Property="MaxWidth" Value="560"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </DockPanel.Style>
+                <DockPanel DockPanel.Dock="Top" MinHeight="40" Margin="0,0,0,8">
+                    <Button x:Name="ClosePanelButton" DockPanel.Dock="Right" Content="&#xE711;" Style="{StaticResource IconButton}"
+                            Command="{Binding ClosePanelCommand}" Click="OnClosePanelClick"
+                            Visibility="{Binding CanClosePanel, Converter={StaticResource BoolToVis}}"
+                            ToolTip="{localization:Loc Close, Shortcut=Escape}" AutomationProperties.Name="{localization:Loc Close}"/>
+                    <Grid VerticalAlignment="Center">
+                        <TextBlock Text="{Binding SelectedTile.TypeName, FallbackValue=''}" Style="{StaticResource PanelTitle}"
+                                   Visibility="{Binding ShowsItem, Converter={StaticResource BoolToVis}}"/>
+                        <TextBlock Text="{localization:Loc Settings}" Style="{StaticResource PanelTitle}"
+                                   Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolToVis}}"/>
+                    </Grid>
+                </DockPanel>
+                <ScrollViewer FocusVisualStyle="{x:Null}" AutomationProperties.Name="{localization:Loc Settings}" GotKeyboardFocus="OnInspectorFocused" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                              PanningMode="VerticalOnly">
                 <Grid Margin="0,0,12,0">
+                    <TextBlock Text="{localization:Loc SelectTileHint}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,48,0,0"
+                               Foreground="{StaticResource TextTertiary}"
+                               Visibility="{Binding ShowsHint, Converter={StaticResource BoolToVis}}"/>
+
                     <!-- Selected item -->
                     <StackPanel DataContext="{Binding SelectedTile}"
-                                Visibility="{Binding DataContext.HasSelection, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Text="{localization:Loc ItemSettings}" Style="{StaticResource SectionHeader}"/>
-
+                                Visibility="{Binding DataContext.ShowsItem, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}">
                         <TextBlock editor:LiveRegion.Text="{Binding Issues}" Margin="0,0,0,12" TextWrapping="Wrap" FontSize="12"
                                    Foreground="{StaticResource DangerForeground}"
                                    Visibility="{Binding HasIssues, Converter={StaticResource BoolToVis}}"/>
@@ -206,22 +249,11 @@
                         <TextBlock Text="{localization:Loc NameLabel}" Style="{StaticResource FieldLabel}"/>
                         <TextBox x:Name="NameField" Style="{StaticResource InspectorField}" LostKeyboardFocus="OnFieldLostFocus"
                                  Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
-                                 AutomationProperties.Name="{localization:Loc NameLabel}"/>
-
-                        <TextBlock Text="{localization:Loc SizeLabel}" Style="{StaticResource FieldLabel}" Margin="0,12,0,4"/>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12" ToolTip="{localization:Loc SizeHelp}">
-                            <RadioButton GroupName="Size" Content="1 × 1" AutomationProperties.HelpText="{localization:Loc SizeHelp}" IsChecked="{Binding IsSmall}" Style="{StaticResource SizeOption}"/>
-                            <RadioButton GroupName="Size" Content="2 × 1" AutomationProperties.HelpText="{localization:Loc SizeHelp}" IsChecked="{Binding IsWide}" Style="{StaticResource SizeOption}"/>
-                            <RadioButton GroupName="Size" Content="2 × 2" AutomationProperties.HelpText="{localization:Loc SizeHelp}" IsChecked="{Binding IsLarge}" Style="{StaticResource SizeOption}"/>
-                        </StackPanel>
-
-                        <TextBlock Text="{localization:Loc TypeLabel}" Style="{StaticResource FieldLabel}"/>
-                        <TextBlock Text="{Binding TypeLabel}" Foreground="{StaticResource TextTertiary}"
-                                   FontSize="13" Margin="0,0,0,12" Padding="6,5"/>
+                                 AutomationProperties.Name="{localization:Loc NameLabel}" Margin="0,0,0,12"/>
 
                         <TextBlock Text="{localization:Loc PathLabel}" Style="{StaticResource FieldLabel}"/>
                         <DockPanel Margin="0,0,0,12" KeyboardNavigation.TabNavigation="Local">
-                            <Button Content="{localization:Loc Browse}" DockPanel.Dock="Right" TabIndex="2" Margin="4,0,0,0"
+                            <Button Content="{localization:Loc Browse}" DockPanel.Dock="Right" TabIndex="2" Margin="4,0,0,0" MinHeight="36"
                                     AutomationProperties.HelpText="{localization:Loc PathLabel}" Click="OnBrowsePathClick"
                                     Visibility="{Binding CanBrowsePath, Converter={StaticResource BoolToVis}}"/>
                             <TextBox Style="{StaticResource InspectorField}" TabIndex="1" LostKeyboardFocus="OnFieldLostFocus"
@@ -236,81 +268,68 @@
                             <TextBlock Text="{Binding UseSuggestedNameText}" TextTrimming="CharacterEllipsis"/>
                         </Button>
 
-                        <StackPanel Visibility="{Binding HasArgs, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="{localization:Loc ArgumentsLabel}" Style="{StaticResource FieldLabel}"/>
-                            <TextBox Style="{StaticResource InspectorField}" LostKeyboardFocus="OnFieldLostFocus"
-                                     Text="{Binding Args, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"
-                                     AutomationProperties.Name="{localization:Loc ArgumentsLabel}"/>
+                        <TextBlock Text="{localization:Loc SizeLabel}" Style="{StaticResource FieldLabel}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12" ToolTip="{localization:Loc SizeHelp}">
+                            <RadioButton GroupName="Size" Content="1 × 1" AutomationProperties.HelpText="{localization:Loc SizeHelp}" IsChecked="{Binding IsSmall}" Style="{StaticResource SizeOption}"/>
+                            <RadioButton GroupName="Size" Content="2 × 1" AutomationProperties.HelpText="{localization:Loc SizeHelp}" IsChecked="{Binding IsWide}" Style="{StaticResource SizeOption}"/>
+                            <RadioButton GroupName="Size" Content="2 × 2" AutomationProperties.HelpText="{localization:Loc SizeHelp}" IsChecked="{Binding IsLarge}" Style="{StaticResource SizeOption}"/>
                         </StackPanel>
 
-                        <TextBlock Text="{localization:Loc CustomIconLabel}" Style="{StaticResource FieldLabel}"/>
-                        <DockPanel Margin="0,0,0,16" KeyboardNavigation.TabNavigation="Local">
-                            <Button Content="{localization:Loc Browse}" DockPanel.Dock="Right" TabIndex="2" Margin="4,0,0,0"
-                                    AutomationProperties.HelpText="{localization:Loc CustomIconLabel}" Click="OnBrowseIconClick"/>
-                            <TextBox Style="{StaticResource InspectorField}" TabIndex="1" LostKeyboardFocus="OnFieldLostFocus"
-                                     Text="{Binding CustomIcon, UpdateSourceTrigger=PropertyChanged}"
-                                     AutomationProperties.Name="{localization:Loc CustomIconLabel}"/>
-                        </DockPanel>
-
-                        <Menu Margin="0,0,0,12" HorizontalAlignment="Left"
-                              DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
-                            <MenuItem Header="{localization:Loc MoveToPage}" ToolTip="{localization:Loc MoveToPageToolTip}"
-                                      ItemsSource="{Binding OtherPages}" IsEnabled="{Binding CanMoveToPage}"
-                                      ItemContainerStyle="{StaticResource MoveTarget}"/>
-                        </Menu>
-
-                        <StackPanel Orientation="Horizontal"
-                                    DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
+                        <!-- Wraps in languages with long words. -->
+                        <WrapPanel DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
                             <Button Content="&#xE72B;" Style="{StaticResource IconButton}" Command="{Binding MoveEarlierCommand}" IsEnabledChanged="OnButtonEnabledChanged"
                                     ToolTip="{localization:Loc MoveEarlier, Shortcut=Ctrl+Left}"
                                     AutomationProperties.Name="{localization:Loc MoveEarlier}"/>
                             <Button Content="&#xE72A;" Style="{StaticResource IconButton}" Command="{Binding MoveLaterCommand}" IsEnabledChanged="OnButtonEnabledChanged"
                                     ToolTip="{localization:Loc MoveLater, Shortcut=Ctrl+Right}"
                                     AutomationProperties.Name="{localization:Loc MoveLater}"/>
+                            <Menu VerticalAlignment="Center">
+                                <MenuItem Header="{localization:Loc MoveToPage}" ToolTip="{localization:Loc MoveToPageToolTip}"
+                                          ItemsSource="{Binding OtherPages}" IsEnabled="{Binding CanMoveToPage}"
+                                          ItemContainerStyle="{StaticResource MoveTarget}"/>
+                            </Menu>
                             <Button Content="&#xE74D;" Style="{StaticResource IconButton}" Command="{Binding DeleteCommand}" Click="OnDeleteClick"
                                     Foreground="{StaticResource DangerForeground}"
                                     ToolTip="{localization:Loc Delete, Shortcut=Delete}"
                                     AutomationProperties.Name="{localization:Loc Delete}"/>
-                        </StackPanel>
+                        </WrapPanel>
+
+                        <!-- Rarely needed -->
+                        <Expander Header="{localization:Loc MoreOptions}" Margin="0,16,0,0">
+                            <StackPanel>
+                                <StackPanel Visibility="{Binding HasArgs, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{localization:Loc ArgumentsLabel}" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox Style="{StaticResource InspectorField}" LostKeyboardFocus="OnFieldLostFocus"
+                                             Text="{Binding Args, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"
+                                             AutomationProperties.Name="{localization:Loc ArgumentsLabel}"/>
+                                </StackPanel>
+
+                                <TextBlock Text="{localization:Loc CustomIconLabel}" Style="{StaticResource FieldLabel}"/>
+                                <DockPanel Margin="0,0,0,16" KeyboardNavigation.TabNavigation="Local">
+                                    <Button Content="{localization:Loc Browse}" DockPanel.Dock="Right" TabIndex="2" Margin="4,0,0,0" MinHeight="36"
+                                            AutomationProperties.HelpText="{localization:Loc CustomIconLabel}" Click="OnBrowseIconClick"/>
+                                    <TextBox Style="{StaticResource InspectorField}" TabIndex="1" LostKeyboardFocus="OnFieldLostFocus"
+                                             Text="{Binding CustomIcon, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="{localization:Loc CustomIconLabel}"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </Expander>
                     </StackPanel>
 
-                    <!-- Nothing selected: settings for the page and the whole config -->
-                    <StackPanel PreviewMouseLeftButtonDown="OnSettingsPressed">
-                        <StackPanel.Style>
-                            <Style TargetType="StackPanel">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding HasSelection}" Value="True">
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </StackPanel.Style>
-                        <TextBlock Text="{Binding SelectedPage.Name}" Style="{StaticResource SectionHeader}"
-                                   TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Text="{localization:Loc SelectTileHint}" TextWrapping="Wrap" FontSize="12"
-                                   Foreground="{StaticResource TextSecondary}" Margin="0,0,0,12"/>
-                        <CheckBox IsChecked="{Binding IsDefaultPage}" IsEnabled="{Binding CanSetDefaultPage}" IsEnabledChanged="OnButtonEnabledChanged"
-                                  AutomationProperties.Name="{localization:Loc OpenFirst}">
-                            <TextBlock Text="{localization:Loc OpenFirst}" TextWrapping="Wrap"/>
-                        </CheckBox>
-                        <StackPanel Orientation="Horizontal" Margin="0,8,0,24">
-                            <Button Content="&#xE8AC;" Style="{StaticResource IconButton}" Command="{Binding RenamePageCommand}" Click="OnPageButtonClick"
-                                    ToolTip="{localization:Loc Rename, Shortcut=F2}" AutomationProperties.Name="{localization:Loc Rename}"/>
-                            <Button Content="&#xE74A;" Style="{StaticResource IconButton}" Command="{Binding MovePageUpCommand}" IsEnabledChanged="OnButtonEnabledChanged"
-                                    ToolTip="{localization:Loc MoveUp, Shortcut=Ctrl+Up}" AutomationProperties.Name="{localization:Loc MoveUp}"/>
-                            <Button Content="&#xE74B;" Style="{StaticResource IconButton}" Command="{Binding MovePageDownCommand}" IsEnabledChanged="OnButtonEnabledChanged"
-                                    ToolTip="{localization:Loc MoveDown, Shortcut=Ctrl+Down}" AutomationProperties.Name="{localization:Loc MoveDown}"/>
-                            <Button Content="&#xE8C8;" Style="{StaticResource IconButton}" Command="{Binding DuplicatePageCommand}"
-                                    ToolTip="{localization:Loc Duplicate}" AutomationProperties.Name="{localization:Loc Duplicate}"/>
-                            <Button Content="&#xE74D;" Style="{StaticResource IconButton}" Command="{Binding DeletePageCommand}" IsEnabledChanged="OnButtonEnabledChanged"
-                                    Foreground="{StaticResource DangerForeground}"
-                                    ToolTip="{localization:Loc Delete, Shortcut=Delete}" AutomationProperties.Name="{localization:Loc Delete}"/>
-                        </StackPanel>
-
-                        <TextBlock Text="{localization:Loc AllPages}" Style="{StaticResource SectionHeader}"/>
+                    <!-- Settings for the whole config, and the width to preview -->
+                    <StackPanel PreviewMouseLeftButtonDown="OnSettingsPressed"
+                                Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolToVis}}">
+                        <DockPanel>
+                            <TextBlock editor:LiveRegion.Text="{Binding ColumnsShown}" DockPanel.Dock="Right" FontSize="12"
+                                       Foreground="{StaticResource TextSecondary}"/>
+                            <TextBlock Text="{localization:Loc WindowWidth}" Style="{StaticResource FieldLabel}"/>
+                        </DockPanel>
+                        <ComboBox ItemsSource="{x:Static editor:EditorViewModel.WindowWidths}"
+                                  SelectedItem="{Binding WindowWidth}" ItemStringFormat="{}{0} px" Margin="0,0,0,12"
+                                  AutomationProperties.Name="{localization:Loc WindowWidth}"/>
                         <TextBlock Text="{localization:Loc MaxColumnsLabel}" Style="{StaticResource FieldLabel}"/>
                         <ComboBox ItemsSource="{x:Static editor:EditorViewModel.ColumnChoices}" SelectedItem="{Binding MaxColumns}"
-                                  HorizontalAlignment="Left" Margin="0,0,0,12" ToolTip="{localization:Loc MaxColumnsToolTip}"
+                                  Margin="0,0,0,12" ToolTip="{localization:Loc MaxColumnsToolTip}"
                                   AutomationProperties.Name="{localization:Loc MaxColumnsLabel}"/>
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Right" Text="{Binding CellSize, StringFormat={}{0} px}" FontSize="12"
@@ -342,10 +361,11 @@
                         </CheckBox>
                     </StackPanel>
                 </Grid>
-            </ScrollViewer>
+                </ScrollViewer>
+            </DockPanel>
 
             <!-- The dragged tile, following the pointer above every pane, so that it can reach the page list -->
-            <Canvas x:Name="DragLayer" Grid.ColumnSpan="5" IsHitTestVisible="False" ClipToBounds="True">
+            <Canvas x:Name="DragLayer" Grid.ColumnSpan="2" IsHitTestVisible="False" ClipToBounds="True">
                 <Border x:Name="DragGhost" Visibility="Collapsed" Opacity="0.85" CornerRadius="8"
                         Background="{StaticResource TileBackgroundHover}">
                     <ContentPresenter ContentTemplate="{StaticResource TileContent}" Content="{Binding}"/>

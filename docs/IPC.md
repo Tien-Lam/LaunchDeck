@@ -553,7 +553,7 @@ Widget UI                CompanionClient              Companion
    |                           |                          |
    |                           |       (user edits config in editor)
    |                           |                          |
-   |                           |       User clicks "Save and Refresh"
+   |                           |       User clicks "Save"
    |                           |                          | ConfigLoader.Save(path, config)
    |                           |                          |
    |   { action: "config-updated" }                       |

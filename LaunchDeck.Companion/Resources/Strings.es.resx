@@ -6,13 +6,12 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
   <data name="AddItem" xml:space="preserve"><value>+ Agregar elemento</value></data>
   <data name="AppFallback" xml:space="preserve"><value>APP</value></data>
-  <data name="ArgumentsLabel" xml:space="preserve"><value>ARGUMENTOS</value></data>
+  <data name="ArgumentsLabel" xml:space="preserve"><value>Argumentos</value></data>
   <data name="Browse" xml:space="preserve"><value>Examinar</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
-  <data name="CustomIconLabel" xml:space="preserve"><value>ICONO PERSONALIZADO</value></data>
+  <data name="CustomIconLabel" xml:space="preserve"><value>Icono personalizado</value></data>
   <data name="Delete" xml:space="preserve"><value>Eliminar</value></data>
   <data name="DontSave" xml:space="preserve"><value>No guardar</value></data>
-  <data name="EditorSubtitle" xml:space="preserve"><value>Configura tus elementos de inicio</value></data>
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - Editor de configuración</value></data>
   <data name="ExeApplication" xml:space="preserve"><value>Aplicación EXE</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>Ejecutables (*.exe)|*.exe</value></data>
@@ -22,13 +21,13 @@
   <data name="ItemCountMany" xml:space="preserve"><value>{0} elementos</value></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} elemento</value></data>
   <data name="LoadingInstalledApps" xml:space="preserve"><value>Cargando apps instaladas...</value></data>
-  <data name="NameLabel" xml:space="preserve"><value>NOMBRE</value></data>
+  <data name="NameLabel" xml:space="preserve"><value>Nombre</value></data>
   <data name="NewApp" xml:space="preserve"><value>Nueva app</value></data>
   <data name="NewStoreApp" xml:space="preserve"><value>Nueva app de Store</value></data>
   <data name="NewUrl" xml:space="preserve"><value>Nueva URL</value></data>
   <data name="No" xml:space="preserve"><value>No</value></data>
   <data name="Ok" xml:space="preserve"><value>Aceptar</value></data>
-  <data name="PathLabel" xml:space="preserve"><value>RUTA</value></data>
+  <data name="PathLabel" xml:space="preserve"><value>Ruta</value></data>
   <data name="Save" xml:space="preserve"><value>Guardar</value></data>
   <data name="SaveAndRefresh" xml:space="preserve"><value>Guardar y actualizar</value></data>
   <data name="SaveAnyway" xml:space="preserve"><value>¿Guardar de todos modos?</value></data>
@@ -45,7 +44,6 @@
   <data name="SelectStoreApp" xml:space="preserve"><value>Seleccionar app de Store</value></data>
   <data name="StoreApp" xml:space="preserve"><value>App de Store</value></data>
   <data name="TypeExe" xml:space="preserve"><value>exe</value></data>
-  <data name="TypeLabel" xml:space="preserve"><value>TIPO</value></data>
   <data name="TypeStore" xml:space="preserve"><value>store</value></data>
   <data name="TypeUrl" xml:space="preserve"><value>url</value></data>
   <data name="UnsavedChangesMessage" xml:space="preserve"><value>Tienes cambios sin guardar. ¿Guardar antes de cerrar?</value></data>
@@ -60,7 +58,6 @@
   <data name="Pages" xml:space="preserve"><value>Páginas</value></data>
   <data name="Preview" xml:space="preserve"><value>Vista previa</value></data>
   <data name="EmptyPage" xml:space="preserve"><value>Esta página está vacía. Agrega un elemento para empezar.</value></data>
-  <data name="ItemSettings" xml:space="preserve"><value>Elemento</value></data>
   <data name="SelectTileHint" xml:space="preserve"><value>Selecciona un mosaico para editarlo.</value></data>
   <data name="MoveEarlier" xml:space="preserve"><value>Mover antes</value></data>
   <data name="MoveLater" xml:space="preserve"><value>Mover después</value></data>
@@ -72,15 +69,13 @@
   <data name="Undo" xml:space="preserve"><value>Deshacer</value></data>
   <data name="Redo" xml:space="preserve"><value>Rehacer</value></data>
   <data name="Rename" xml:space="preserve"><value>Cambiar nombre</value></data>
-  <data name="SizeLabel" xml:space="preserve"><value>TAMAÑO</value></data>
+  <data name="SizeLabel" xml:space="preserve"><value>Tamaño</value></data>
   <data name="ResizeHandle" xml:space="preserve"><value>Arrastra para cambiar el tamaño</value></data>
   <data name="UseSuggestedName" xml:space="preserve"><value>Usar «{0}»</value></data>
   <data name="AddPage" xml:space="preserve"><value>+ Agregar página</value></data>
   <data name="NewPage" xml:space="preserve"><value>Página nueva</value></data>
   <data name="PageCopyName" xml:space="preserve"><value>{0} (copia)</value></data>
   <data name="Duplicate" xml:space="preserve"><value>Duplicar</value></data>
-  <data name="MoveUp" xml:space="preserve"><value>Subir</value></data>
-  <data name="MoveDown" xml:space="preserve"><value>Bajar</value></data>
   <data name="OpensFirst" xml:space="preserve"><value>se abre primero</value></data>
   <data name="OpenFirst" xml:space="preserve"><value>Abrir esta página primero</value></data>
   <data name="DeletePageTitle" xml:space="preserve"><value>Eliminar página</value></data>
@@ -88,20 +83,21 @@
   <data name="DeletePageNewDefault" xml:space="preserve"><value>El widget abrirá primero «{0}».</value></data>
   <data name="MoveToPage" xml:space="preserve"><value>Mover a página</value></data>
   <data name="MoveToPageToolTip" xml:space="preserve"><value>Coloca el elemento al final de esa página</value></data>
-  <data name="AllPages" xml:space="preserve"><value>Todas las páginas</value></data>
   <data name="MaxColumnsToolTip" xml:space="preserve"><value>Las ventanas estrechas muestran menos. Los mosaicos más anchos se reducen a este número de columnas.</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>Mostrar nombres en los mosaicos</value></data>
   <data name="WindowWidth" xml:space="preserve"><value>Ancho del widget</value></data>
   <data name="ColumnsShown" xml:space="preserve"><value>Columnas: {0}</value></data>
-  <data name="MaxColumnsLabel" xml:space="preserve"><value>MÁXIMO DE COLUMNAS</value></data>
-  <data name="CellSizeLabel" xml:space="preserve"><value>TAMAÑO DE LOS MOSAICOS</value></data>
-  <data name="GapLabel" xml:space="preserve"><value>ESPACIO ENTRE MOSAICOS</value></data>
+  <data name="MaxColumnsLabel" xml:space="preserve"><value>Máximo de columnas</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>Tamaño de los mosaicos</value></data>
+  <data name="GapLabel" xml:space="preserve"><value>Espacio entre mosaicos</value></data>
   <data name="KeyCtrl" xml:space="preserve"><value>Ctrl</value></data>
   <data name="KeyDelete" xml:space="preserve"><value>Supr</value></data>
   <data name="SizeHelp" xml:space="preserve"><value>Columnas × filas. Mayús y las teclas de flecha cambian el tamaño del mosaico seleccionado en una celda.</value></data>
   <data name="SearchApps" xml:space="preserve"><value>Buscar aplicaciones</value></data>
   <data name="AppsUnavailable" xml:space="preserve"><value>No se pudieron mostrar las aplicaciones instaladas.</value></data>
-  <data name="PageListWidth" xml:space="preserve"><value>Ancho de la lista de páginas</value></data>
-  <data name="SettingsWidth" xml:space="preserve"><value>Ancho del panel de configuración</value></data>
   <data name="Settings" xml:space="preserve"><value>Configuración</value></data>
+  <data name="Edit" xml:space="preserve"><value>Editar</value></data>
+  <data name="Close" xml:space="preserve"><value>Cerrar</value></data>
+  <data name="MoreOptions" xml:space="preserve"><value>Más opciones</value></data>
+  <data name="PageOptions" xml:space="preserve"><value>Opciones de página</value></data>
 </root>

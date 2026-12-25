@@ -33,6 +33,8 @@ public partial class MessageDialog : Window
         dialog.QuestionText.Text = split < 0 ? "" : message[(split + 2)..];
         dialog.QuestionText.Visibility = split < 0 ? Visibility.Collapsed : Visibility.Visible;
         dialog.BuildButtons(buttons);
+        // Leaves room for the title, the question and the buttons on a small screen.
+        dialog.Details.MaxHeight = Math.Clamp(owner.ActualHeight - 200, 60, 320);
         dialog.ShowDialog();
         return dialog.Result;
     }
@@ -84,6 +86,7 @@ public partial class MessageDialog : Window
         {
             Content = text,
             MinWidth = 80,
+            MinHeight = 40,
             Margin = new Thickness(ButtonPanel.Children.Count > 0 ? 8 : 0, 0, 0, 0)
         };
 

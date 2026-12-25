@@ -12,7 +12,6 @@
   <data name="CustomIconLabel" xml:space="preserve"><value>自定义图标</value></data>
   <data name="Delete" xml:space="preserve"><value>删除</value></data>
   <data name="DontSave" xml:space="preserve"><value>不保存</value></data>
-  <data name="EditorSubtitle" xml:space="preserve"><value>配置你的启动项目</value></data>
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - 配置编辑器</value></data>
   <data name="ExeApplication" xml:space="preserve"><value>EXE 应用程序</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>可执行文件 (*.exe)|*.exe</value></data>
@@ -45,7 +44,6 @@
   <data name="SelectStoreApp" xml:space="preserve"><value>选择 Store 应用</value></data>
   <data name="StoreApp" xml:space="preserve"><value>Store 应用</value></data>
   <data name="TypeExe" xml:space="preserve"><value>exe</value></data>
-  <data name="TypeLabel" xml:space="preserve"><value>类型</value></data>
   <data name="TypeStore" xml:space="preserve"><value>store</value></data>
   <data name="TypeUrl" xml:space="preserve"><value>url</value></data>
   <data name="UnsavedChangesMessage" xml:space="preserve"><value>你有未保存的更改。关闭前要保存吗?</value></data>
@@ -60,7 +58,6 @@
   <data name="Pages" xml:space="preserve"><value>页面</value></data>
   <data name="Preview" xml:space="preserve"><value>预览</value></data>
   <data name="EmptyPage" xml:space="preserve"><value>此页面为空。请添加项目。</value></data>
-  <data name="ItemSettings" xml:space="preserve"><value>项目</value></data>
   <data name="SelectTileHint" xml:space="preserve"><value>选择一个磁贴进行编辑。</value></data>
   <data name="MoveEarlier" xml:space="preserve"><value>前移</value></data>
   <data name="MoveLater" xml:space="preserve"><value>后移</value></data>
@@ -79,8 +76,6 @@
   <data name="NewPage" xml:space="preserve"><value>新页面</value></data>
   <data name="PageCopyName" xml:space="preserve"><value>{0}（副本）</value></data>
   <data name="Duplicate" xml:space="preserve"><value>复制</value></data>
-  <data name="MoveUp" xml:space="preserve"><value>上移</value></data>
-  <data name="MoveDown" xml:space="preserve"><value>下移</value></data>
   <data name="OpensFirst" xml:space="preserve"><value>首先打开</value></data>
   <data name="OpenFirst" xml:space="preserve"><value>首先打开此页面</value></data>
   <data name="DeletePageTitle" xml:space="preserve"><value>删除页面</value></data>
@@ -88,7 +83,6 @@
   <data name="DeletePageNewDefault" xml:space="preserve"><value>之后小组件将首先打开“{0}”。</value></data>
   <data name="MoveToPage" xml:space="preserve"><value>移动到页面</value></data>
   <data name="MoveToPageToolTip" xml:space="preserve"><value>将项目添加到该页面末尾</value></data>
-  <data name="AllPages" xml:space="preserve"><value>所有页面</value></data>
   <data name="MaxColumnsToolTip" xml:space="preserve"><value>较窄的窗口显示的列更少。更宽的磁贴会缩小到此列数。</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>在磁贴上显示名称</value></data>
   <data name="WindowWidth" xml:space="preserve"><value>小组件宽度</value></data>
@@ -101,7 +95,9 @@
   <data name="SizeHelp" xml:space="preserve"><value>列 × 行。按住 Shift 并按方向键，可将所选磁贴的大小更改一个单元格。</value></data>
   <data name="SearchApps" xml:space="preserve"><value>搜索应用</value></data>
   <data name="AppsUnavailable" xml:space="preserve"><value>无法列出已安装的应用。</value></data>
-  <data name="PageListWidth" xml:space="preserve"><value>页面列表宽度</value></data>
-  <data name="SettingsWidth" xml:space="preserve"><value>设置窗格宽度</value></data>
   <data name="Settings" xml:space="preserve"><value>设置</value></data>
+  <data name="Edit" xml:space="preserve"><value>编辑</value></data>
+  <data name="Close" xml:space="preserve"><value>关闭</value></data>
+  <data name="MoreOptions" xml:space="preserve"><value>更多选项</value></data>
+  <data name="PageOptions" xml:space="preserve"><value>页面选项</value></data>
 </root>

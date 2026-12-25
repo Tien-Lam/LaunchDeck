@@ -252,6 +252,33 @@ public partial class EditorWindow
         e.Handled = true;
     }
 
+    // Not the preview event, so that Escape first closes a list or menu.
+    private void OnWindowKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape || !ViewModel.CanClosePanel) return;
+        ClosePanel();
+        e.Handled = true;
+    }
+
+    private void OnClosePanelClick(object sender, RoutedEventArgs e) => FocusAfterClosing(ViewModel.IsSettingsOpen);
+
+    private void ClosePanel()
+    {
+        FocusAfterClosing(ViewModel.IsSettingsOpen);
+        ViewModel.ClosePanelCommand.Execute(null);
+    }
+
+    private void FocusAfterClosing(bool settings)
+    {
+        if (settings)
+            SettingsButton.Focus();
+        else
+            FocusSelectedTile();
+    }
+
+    private void OnEditItemClick(object sender, RoutedEventArgs e) =>
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => ClosePanelButton.Focus());
+
     private void OnTileKeyDown(object sender, KeyEventArgs e)
     {
         if (e.OriginalSource is TextBox)
@@ -263,7 +290,7 @@ public partial class EditorWindow
         if (e.OriginalSource is not DependencyObject source || GetTile(source) is not { } tile) return;
         if (e.Key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None && ViewModel.HasSelection)
         {
-            // Keeps the focus on the tile, from where Tab leads to the page's settings.
+            // Keeps the focus on the tile.
             ViewModel.SelectedTile = null;
             e.Handled = true;
             return;
@@ -339,6 +366,29 @@ public partial class EditorWindow
     // The button hides itself.
     private void OnUseSuggestedNameClick(object sender, RoutedEventArgs e) => NameField.Focus();
 
+    /// <summary>For touch, and for anyone who doesn't think of a right-click.</summary>
+    private void OnPageOptionsClick(object sender, RoutedEventArgs e)
+    {
+        var menu = PageList.ContextMenu!;
+        menu.PlacementTarget = PageOptionsButton;
+        menu.Placement = PlacementMode.Bottom;
+        menu.IsOpen = true;
+    }
+
+    /// <summary>The tabs only scroll sideways, which the wheel doesn't do by itself.</summary>
+    private void OnPageListWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (FindDescendant<ScrollViewer>(PageList) is not { ScrollableWidth: > 0 } scroller) return;
+        scroller.ScrollToHorizontalOffset(scroller.HorizontalOffset - e.Delta);
+        e.Handled = true;
+    }
+
+    /// <summary>A narrower window would otherwise leave the tab of the page shown out of view.</summary>
+    private void OnPageListSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (e.WidthChanged && PageList.SelectedItem != null) PageList.ScrollIntoView(PageList.SelectedItem);
+    }
+
     private void OnPageMenuClosed(object sender, RoutedEventArgs e) => FocusSelectedPage();
 
     private void OnPageButtonClick(object sender, RoutedEventArgs e) => FocusSelectedPage();
@@ -389,6 +439,13 @@ public partial class EditorWindow
     /// </summary>
     private void FocusSelected(ListBox list, Func<RenamableViewModel?> getSelected) => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
     {
+        if (!list.IsVisible)
+        {
+            // The panel has taken its place in a narrow window.
+            ClosePanelButton.Focus();
+            return;
+        }
+
         var selected = getSelected();
         if (selected == null || list.ItemContainerGenerator.ContainerFromItem(selected) is not ListBoxItem container)
         {

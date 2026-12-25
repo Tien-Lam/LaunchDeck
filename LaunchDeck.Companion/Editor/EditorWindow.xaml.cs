@@ -57,6 +57,9 @@ public partial class EditorWindow : Window
         Height = Math.Min(Height, area.Height);
     }
 
+    private void OnWindowSizeChanged(object sender, SizeChangedEventArgs e) =>
+        ViewModel.IsNarrow = e.NewSize.Width < EditorViewModel.SideBySideWidth;
+
     private void ScrollToSelectedTile()
     {
         if (TileList.ItemContainerGenerator.ContainerFromItem(ViewModel.SelectedTile) is ListBoxItem tile)
@@ -103,6 +106,7 @@ public partial class EditorWindow : Window
         if (tile.Type == LaunchItemType.Store)
         {
             var picker = new StoreAppPickerWindow { Owner = this };
+            picker.Height = Math.Min(picker.Height, Math.Max(ActualHeight, picker.MinHeight));
             if (picker.ShowDialog() == true && picker.SelectedApp != null)
                 ViewModel.SetStoreApp(tile, picker.SelectedApp.Name, picker.SelectedApp.Aumid);
         }
@@ -145,6 +149,16 @@ public partial class EditorWindow : Window
             e.Cancel = !ViewModel.TrySave();
         else if (result != MessageBoxResult.No)
             e.Cancel = true;
+    }
+
+    private static T? FindDescendant<T>(DependencyObject root) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if ((child as T ?? FindDescendant<T>(child)) is { } found) return found;
+        }
+        return null;
     }
 
     private static T? FindAncestor<T>(DependencyObject? element) where T : DependencyObject

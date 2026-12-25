@@ -303,7 +303,7 @@ Source under test: `LaunchDeck.Companion/Editor/EditorViewModel.cs`, `EditorHist
 
 ### EditorWindowTests
 
-Opens the real editor window off-screen and checks tile positions, selection, the minimum window size, that the window fits a small screen, and that the companion is set up for touch. It also checks that every control has a name for screen readers, the Tab order, and that the focus follows moved tiles. Any WPF binding error fails the test, because a mistyped binding compiles and only shows up at run time. Window tests share one WPF thread (`WpfThread`), since a process can only have one WPF `Application`.
+Opens the real editor window off-screen and checks tile positions, selection, the minimum window size, that the window fits a small screen, that a narrow window shows either the preview or the panel, and that the companion is set up for touch. It also checks that every control has a name for screen readers, the Tab order, and that the focus follows moved tiles. Any WPF binding error fails the test, because a mistyped binding compiles and only shows up at run time. Window tests share one WPF thread (`WpfThread`), since a process can only have one WPF `Application`.
 
 Source under test: `LaunchDeck.Companion/Editor/EditorWindow.xaml`, `EditorTheme.xaml`
 
@@ -544,13 +544,14 @@ environment, checklist results, and linked defects on that GitHub issue.
 - **URL launch:** Click a URL-type item. Verify the browser opens to the correct URL.
 - **Store app launch:** Click a store-type item. Verify the store app launches.
 - **Editor comes to the front:** With another program in front, open Game Bar and click the gear button. Verify the editor appears in front of that program. Repeat with the editor already open behind it, and with a maximized editor, which must stay maximized.
-- **Add EXE via editor:** Open the editor (gear button), click "+ Add item" > "EXE Application". Verify a new tile is added and selected. Set a name and browse for an EXE, then click "Save and Refresh". Verify the item appears in the widget grid.
-- **Add Store App via editor:** Click "+ Add item" > "Store App". Verify a new tile is added and selected. Click Browse in the inspector to open the Store App Picker. Select an app and verify Name and Path are populated. Save and verify the item appears.
+- **Add EXE via editor:** Open the editor (gear button), click "+ Add item" > "EXE Application". Verify a new tile is added and selected. Set a name and browse for an EXE, then click "Save". Verify the item appears in the widget grid.
+- **Add Store App via editor:** Click "+ Add item" > "Store App". Verify a new tile is added and selected. Click Browse in the panel to open the Store App Picker. Select an app and verify Name and Path are populated. Save and verify the item appears.
 - **Drag and resize:** Drag a tile to another place and drag its corner handle. Verify the preview shows the result before you release, Escape cancels, and the preview scrolls near its edges.
 - **Manage pages:** Add, rename, reorder, duplicate and delete pages in the editor. Drag a tile onto another page. Choose which page opens first, save, and verify the widget follows.
 - **Layout settings:** Change the columns, tile size, spacing and names on tiles, and preview at 300, 400 and 600 pixels. Save and verify the widget looks like the preview at the same width.
 - **Editor with a keyboard and Narrator:** Add, name, move, resize and delete a tile without the mouse. Verify that Narrator reads the tile, its size, its problems and the dialogs.
 - **Editor with touch:** Select tiles, scroll the preview, and move and resize with the buttons. Drag the resize handle and the sliders. Dragging a tile by touch scrolls instead.
+- **Editor on a small screen:** Make the editor window as small as it goes, or use a handheld. Verify that selecting a tile shows a bar below the preview, that "Edit" and the settings button replace the preview and Escape brings it back, and that nothing is cut off.
 - **Unsaved changes prompt:** Make a change (add, edit, delete, or reorder), then close the window. Verify a themed dialog appears with Save / Don't Save / Cancel options.
 - **Store App Picker scrolling:** Open the Store App Picker and verify smooth scrolling with touch, keyboard arrows, and mouse wheel.
 - **Icon display:** Verify EXE items show extracted icons and URL items show favicons.
