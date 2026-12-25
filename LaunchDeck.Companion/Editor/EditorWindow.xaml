@@ -77,8 +77,13 @@
             <!-- Pages and live preview, arranged like the widget and drawn from the same placements. -->
             <Border Background="{StaticResource PreviewBackdrop}" CornerRadius="8"
                     Visibility="{Binding ShowsPreview, Converter={StaticResource BoolToVis}}">
-                <DockPanel>
-                    <DockPanel DockPanel.Dock="Top" Margin="8,8,8,0" KeyboardNavigation.TabNavigation="Local">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel Margin="8,8,8,0" KeyboardNavigation.TabNavigation="Local">
                         <Button x:Name="PageOptionsButton" DockPanel.Dock="Right" TabIndex="3" Content="&#xE712;" Style="{StaticResource IconButton}" Click="OnPageOptionsClick"
                                 ToolTip="{localization:Loc PageOptions}" AutomationProperties.Name="{localization:Loc PageOptions}"/>
                         <Button DockPanel.Dock="Right" TabIndex="2" Content="&#xE710;" Style="{StaticResource IconButton}"
@@ -135,31 +140,7 @@
                         </ListBox>
                     </DockPanel>
 
-                    <!-- In a narrow window, the selected tile's most used actions. The rest is behind "Edit". Keeps its
-                         space without a selection, so that the tiles don't scroll away under the pointer or finger. -->
-                    <Grid x:Name="ItemBar" DockPanel.Dock="Bottom" Margin="8" MinHeight="40"
-                          Visibility="{Binding IsNarrow, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Text="{localization:Loc SelectTileHint}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                   TextWrapping="Wrap" Foreground="{StaticResource TextTertiary}"
-                                   Visibility="{Binding ShowsHint, Converter={StaticResource BoolToVis}}"/>
-                        <WrapPanel HorizontalAlignment="Center"
-                                   Visibility="{Binding ShowsItemBar, Converter={StaticResource BoolToVis}}">
-                            <Button x:Name="EditItemButton" Content="{localization:Loc Edit}" MinHeight="40" MinWidth="88" Margin="0,0,8,0"
-                                    Command="{Binding EditItemCommand}" Click="OnEditItemClick"/>
-                            <Button Content="&#xE72B;" Style="{StaticResource IconButton}" Command="{Binding MoveEarlierCommand}" IsEnabledChanged="OnButtonEnabledChanged"
-                                    ToolTip="{localization:Loc MoveEarlier, Shortcut=Ctrl+Left}"
-                                    AutomationProperties.Name="{localization:Loc MoveEarlier}"/>
-                            <Button Content="&#xE72A;" Style="{StaticResource IconButton}" Command="{Binding MoveLaterCommand}" IsEnabledChanged="OnButtonEnabledChanged"
-                                    ToolTip="{localization:Loc MoveLater, Shortcut=Ctrl+Right}"
-                                    AutomationProperties.Name="{localization:Loc MoveLater}"/>
-                            <Button Content="&#xE74D;" Style="{StaticResource IconButton}" Command="{Binding DeleteCommand}" Click="OnDeleteClick"
-                                    Foreground="{StaticResource DangerForeground}"
-                                    ToolTip="{localization:Loc Delete, Shortcut=Delete}"
-                                    AutomationProperties.Name="{localization:Loc Delete}"/>
-                        </WrapPanel>
-                    </Grid>
-
-                    <ScrollViewer x:Name="PreviewScroller" FocusVisualStyle="{x:Null}" AutomationProperties.Name="{localization:Loc Preview}"
+                    <ScrollViewer x:Name="PreviewScroller" Grid.Row="1" FocusVisualStyle="{x:Null}" AutomationProperties.Name="{localization:Loc Preview}"
                                   VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
                                   PanningMode="Both"
                                   PreviewMouseLeftButtonDown="OnPreviewBackgroundClick">
@@ -207,7 +188,31 @@
                             </Grid>
                         </Border>
                     </ScrollViewer>
-                </DockPanel>
+
+                    <!-- In a narrow window, the selected tile's most used actions. The rest is behind "Edit". Keeps its
+                         space without a selection, so that the tiles don't scroll away under the pointer or finger. -->
+                    <Grid x:Name="ItemBar" Grid.Row="2" Margin="8" MinHeight="40"
+                          Visibility="{Binding IsNarrow, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{localization:Loc SelectTileHint}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   TextWrapping="Wrap" Foreground="{StaticResource TextTertiary}"
+                                   Visibility="{Binding ShowsHint, Converter={StaticResource BoolToVis}}"/>
+                        <WrapPanel HorizontalAlignment="Center"
+                                   Visibility="{Binding ShowsItemBar, Converter={StaticResource BoolToVis}}">
+                            <Button x:Name="EditItemButton" Content="{localization:Loc Edit}" MinHeight="40" MinWidth="88" Margin="0,0,8,0"
+                                    Command="{Binding EditItemCommand}" Click="OnEditItemClick"/>
+                            <Button Content="&#xE72B;" Style="{StaticResource IconButton}" Command="{Binding MoveEarlierCommand}" IsEnabledChanged="OnButtonEnabledChanged"
+                                    ToolTip="{localization:Loc MoveEarlier, Shortcut=Ctrl+Left}"
+                                    AutomationProperties.Name="{localization:Loc MoveEarlier}"/>
+                            <Button Content="&#xE72A;" Style="{StaticResource IconButton}" Command="{Binding MoveLaterCommand}" IsEnabledChanged="OnButtonEnabledChanged"
+                                    ToolTip="{localization:Loc MoveLater, Shortcut=Ctrl+Right}"
+                                    AutomationProperties.Name="{localization:Loc MoveLater}"/>
+                            <Button Content="&#xE74D;" Style="{StaticResource IconButton}" Command="{Binding DeleteCommand}" Click="OnDeleteClick"
+                                    Foreground="{StaticResource DangerForeground}"
+                                    ToolTip="{localization:Loc Delete, Shortcut=Delete}"
+                                    AutomationProperties.Name="{localization:Loc Delete}"/>
+                        </WrapPanel>
+                    </Grid>
+                </Grid>
             </Border>
 
             <!-- Side panel. In a narrow window it takes the place of the preview. -->

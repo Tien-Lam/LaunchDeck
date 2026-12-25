@@ -36,7 +36,7 @@ public class EditorViewModel : ObservableObject
     ];
 
     /// <summary>The panel and the preview of the default widget width don't fit side by side below this.</summary>
-    internal const double SideBySideWidth = 780;
+    internal const double SideBySideWidth = 800;
 
     private static readonly TimeSpan IconEditDelay = TimeSpan.FromMilliseconds(400);
 
@@ -49,7 +49,8 @@ public class EditorViewModel : ObservableObject
     private bool _refreshing;
     private bool _isNarrow;
     private bool _isSettingsOpen;
-    private bool _isItemOpen;
+    /// <summary>The item that "Edit" opened. Not just whether, so that deleting it or undo doesn't show another item's fields.</summary>
+    private string? _openItemId;
     private Gesture? _gesture;
 
     /// <summary>
@@ -198,7 +199,7 @@ public class EditorViewModel : ObservableObject
         }
     }
 
-    public bool ShowsPanel => !IsNarrow || IsSettingsOpen || (_isItemOpen && HasSelection);
+    public bool ShowsPanel => !IsNarrow || IsSettingsOpen || (HasSelection && _model.SelectedItemId == _openItemId);
 
     public bool ShowsPreview => !IsNarrow || !ShowsPanel;
 
@@ -553,23 +554,15 @@ public class EditorViewModel : ObservableObject
 
     private void MoveSelectedToPage(PageViewModel page)
     {
-        if (_model.SelectedItemId == null || !_model.MoveToPage(_model.SelectedItemId, page.Id)) return;
-        Refresh();
-        ShowPreview();
+        if (_model.SelectedItemId != null)
+            RefreshIf(_model.MoveToPage(_model.SelectedItemId, page.Id));
     }
 
     private void DeleteSelected()
     {
-        if (_model.SelectedItemId == null || !_model.Remove(_model.SelectedItemId)) return;
-        Refresh();
-        ShowPreview();
+        if (_model.SelectedItemId != null && _model.Remove(_model.SelectedItemId))
+            Refresh();
     }
-
-    /// <summary>
-    /// After the selected item left the page, so that a narrow window doesn't show the next item's fields as if
-    /// they were still the same item's.
-    /// </summary>
-    private void ShowPreview() => Arrange();
 
     private bool CanMoveSelected(int direction) =>
         _model.SelectedItemId != null && _model.CanMove(_model.SelectedItemId, direction);
@@ -669,14 +662,15 @@ public class EditorViewModel : ObservableObject
 
     private void Arrange(bool settingsOpen = false, bool itemOpen = false)
     {
-        (_isSettingsOpen, _isItemOpen) = (settingsOpen, itemOpen);
+        _isSettingsOpen = settingsOpen;
+        _openItemId = itemOpen ? _model.SelectedItemId : null;
         foreach (var property in ArrangementProperties)
             OnPropertyChanged(property);
     }
 
     private void OnSelectionChanged()
     {
-        Arrange(_isSettingsOpen && !HasSelection, _isItemOpen && HasSelection);
+        Arrange(_isSettingsOpen && !HasSelection, HasSelection && _model.SelectedItemId == _openItemId);
         OnPropertyChanged(nameof(SelectedTile));
         OnPropertyChanged(nameof(HasSelection));
         OnPropertyChanged(nameof(CanMoveToPage));

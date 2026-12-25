@@ -246,7 +246,7 @@ The window's code-behind only follows the mouse and keyboard and opens dialogs. 
 
 The window opens at 960x640, or smaller if the screen has less room. It can shrink to 440x320, and to less on a smaller screen.
 
-**Narrow windows.** Below 780 pixels (`EditorViewModel.SideBySideWidth`), which includes most handhelds at a high display scaling, the preview and the panel don't fit next to each other, so only one is shown. Selecting a tile keeps the preview, so that the tile can still be moved and resized. A bar under it has buttons to edit, move or delete the tile, and keeps its space while nothing is selected so that the tiles stay where they are. "Edit" and the settings button show the panel instead of the preview, and so does adding an item. The close button or Escape goes back, and so does deleting the item or moving it to another page. The view model decides what is shown (`ShowsPreview`, `ShowsPanel`, `ShowsItemBar`).
+**Narrow windows.** Below 800 pixels (`EditorViewModel.SideBySideWidth`), which includes most handhelds at a high display scaling, the preview and the panel don't fit next to each other, so only one is shown. Selecting a tile keeps the preview, so that the tile can still be moved and resized. A bar under it has buttons to edit, move or delete the tile, and keeps its space while nothing is selected so that the tiles stay where they are. "Edit" and the settings button show the panel instead of the preview, and so does adding an item. The close button or Escape goes back, and so does anything that removes the item from the page, such as deleting it or undo. The view model decides what is shown (`ShowsPreview`, `ShowsPanel`, `ShowsItemBar`).
 
 Buttons and settings are at least 40 pixels high, and fields and the Browse buttons beside them 36, so that they can be used with a finger.
 
@@ -326,7 +326,7 @@ Only icons on the current page are loaded, at most four local icons and four fav
 ### Accessibility
 
 - Every control has a name for screen readers. A tile's includes its type and size, and a page's its item count and whether it opens first.
-- Tab goes through the header, the page tabs, the preview and the panel, in that order. Arrow keys move within the tabs and the tiles.
+- Tab goes through the header, the page tabs, the preview, the bar under it in a narrow window, and the panel, in that order. Arrow keys move within the tabs and the tiles.
 - The focus follows a tile or page that moves, and goes to an item that was just added. When a button turns itself off, such as "Move earlier" on the first tile, the focus goes to the selected tile or page.
 - An item's problems and the column count are live regions, so changes to them are announced.
 - In the dialogs, Enter chooses the highlighted button and Escape the one that changes nothing. In a long list of problems, the arrow and page keys scroll, and the question stays in view.

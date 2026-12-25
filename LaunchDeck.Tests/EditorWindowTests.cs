@@ -314,8 +314,27 @@ public sealed class EditorWindowTests : IDisposable
     {
         vm.SelectedTile = vm.Tiles[0];
         Pump();
-        ((UIElement)window.FindName("PageList")).Focus();
 
+        Assert.Equal(
+        [
+            "Pages", vm.Pages[0].AutomationName, "+ Add page", "Page options", vm.Tiles[0].AutomationName,
+            // "Move earlier" is off for the first tile, and undo and redo while there is nothing to undo.
+            "Name", "Path", "Browse Path", "1 × 1", "2 × 1", "2 × 2", "Move later", "Move to page", "Delete", "More options",
+            "+ Add item", "Settings", "Save"
+        ], GetTabOrder(window));
+
+        window.Width = 600;
+        Pump();
+        Assert.Equal(
+        [
+            "Pages", vm.Pages[0].AutomationName, "+ Add page", "Page options", vm.Tiles[0].AutomationName,
+            "Edit", "Move later", "Delete", "+ Add item", "Settings", "Save"
+        ], GetTabOrder(window));
+    });
+
+    private static List<string> GetTabOrder(Window window)
+    {
+        ((UIElement)window.FindName("PageList")).Focus();
         var visited = new List<string>();
         for (var i = 0; i < 40; i++)
         {
@@ -328,15 +347,8 @@ public sealed class EditorWindowTests : IDisposable
             visited.Add(name);
             focused.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
         }
-
-        Assert.Equal(
-        [
-            "Pages", vm.Pages[0].AutomationName, "+ Add page", "Page options", vm.Tiles[0].AutomationName,
-            // "Move earlier" is off for the first tile, and undo and redo while there is nothing to undo.
-            "Name", "Path", "Browse Path", "1 × 1", "2 × 1", "2 × 2", "Move later", "Move to page", "Delete", "More options",
-            "+ Add item", "Settings", "Save"
-        ], visited);
-    });
+        return visited;
+    }
 
     /// <summary>Undo is outside the panel, which looks after the focus on its own as well.</summary>
     [Fact]
@@ -713,6 +725,33 @@ public sealed class EditorWindowTests : IDisposable
 
         Assert.True(vm.ShowsPreview);
         Assert.Same(Container(window, "TileList", vm.SelectedTile!), Keyboard.FocusedElement);
+    });
+
+    // Prevents: typing into another item's fields, because the panel stayed open on the one selected before.
+    [Fact]
+    public void UndoingAnAddInANarrowWindow_GoesBackToThePreview() => WithWindow((window, vm) =>
+    {
+        window.Width = 600;
+        vm.SelectedTile = vm.Tiles[0];
+        vm.AddExeCommand.Execute(null);
+        Pump();
+        Assert.True(vm.ShowsPanel);
+
+        vm.UndoCommand.Execute(null);
+        Pump();
+
+        Assert.Same(vm.Tiles[0], vm.SelectedTile);
+        Assert.True(vm.ShowsPreview);
+    });
+
+    [Fact]
+    public void AtTheSmallestSideBySideWidth_ThePreviewFits() => WithWindow((window, vm) =>
+    {
+        window.Width = EditorViewModel.SideBySideWidth;
+        Pump();
+
+        Assert.False(vm.IsNarrow);
+        Assert.Equal(0, ((ScrollViewer)window.FindName("PreviewScroller")).ScrollableWidth);
     });
 
     [Theory]
