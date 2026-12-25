@@ -43,7 +43,7 @@ public sealed class EditorProcessTests : IDisposable
             {
                 Assert.False(editor.HasExited, "The editor's process ended before it showed a window.");
                 editor.Refresh();
-                return editor.MainWindowHandle != 0;
+                return editor.MainWindowHandle != IntPtr.Zero;
             }, "The editor did not show a window.");
             var window = editor.MainWindowHandle;
             // So that a new companion doesn't end it along with one that hangs.
