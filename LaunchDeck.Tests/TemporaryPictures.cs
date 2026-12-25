@@ -9,6 +9,8 @@ using LaunchDeck.Companion.Editor;
 namespace LaunchDeck.Tests;
 
 /// <summary>TEMPORARY, not for main: draws the editor into the CI evidence, to compare both runtimes by eye.</summary>
+[CollectionDefinition("Pictures", DisableParallelization = true)]
+[Collection("Pictures")]
 public sealed class TemporaryPictures
 {
     [Fact]
