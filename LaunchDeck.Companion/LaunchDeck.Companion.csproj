@@ -13,10 +13,12 @@
     <AppConfig>App.config</AppConfig>
     <DebugType>embedded</DebugType>
   </PropertyGroup>
-  <!-- .NET Framework 4.8 has no ARM64 compiler target. AnyCPU runs natively on ARM64 with 4.8.1, and emulated before that. -->
+  <!-- .NET Framework 4.8 has no ARM64 compiler target. AnyCPU with PreferNativeArm64 runs
+       natively from Windows 11 24H2, and emulated before that. -->
   <PropertyGroup Condition="'$(Platform)' == 'ARM64'">
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
+    <PreferNativeArm64>true</PreferNativeArm64>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="LaunchDeck.Tests" />

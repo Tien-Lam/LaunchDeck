@@ -58,6 +58,9 @@ package was 86 MB, and an MSIX package cannot ask Windows to install .NET. To ke
   missing ones there, with the same name and result, instead of changing the code that calls them.
 - `Path` throws on characters such as quotes. Use `PathText` for a path that the user may still be typing.
 
+On ARM64, the widget is native. The companion is native from Windows 11 24H2, through `PreferNativeArm64`. Older
+versions run it with Windows' x64 emulation.
+
 ### Full solution (requires Visual Studio / MSBuild)
 
 The Widget project is a classic UWP project (not SDK-style) and requires MSBuild with the UWP workload. It cannot be built with `dotnet build`.
@@ -193,7 +196,7 @@ uninstall scripts.
   - `Microsoft.Gaming.XboxGameBar` 5.8.220627001 (Widget)
   - `Microsoft.NETCore.UniversalWindowsPlatform` 6.2.14 (Widget)
   - `System.Text.Json` 8.0.5 (Shared)
-  - Companion has no explicit NuGet dependencies; `System.Drawing` is available implicitly via `<UseWindowsForms>true</UseWindowsForms>`
+  - `Microsoft.Windows.SDK.Contracts` 10.0.19041.1 (Companion, only for the compiler)
 
 ---
 
