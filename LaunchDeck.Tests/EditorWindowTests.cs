@@ -1237,7 +1237,7 @@ public sealed class EditorWindowTests : IDisposable
     [Fact]
     public void TheCompanion_UsesPointerInputForTouch()
     {
-        var config = System.Xml.Linq.XDocument.Load(Path.Combine(AppContext.BaseDirectory, "LaunchDeck.Companion.exe.config"));
+        var config = System.Xml.Linq.XDocument.Load(Path.Combine(TestFolder.Path, "LaunchDeck.Companion.exe.config"));
 
         Assert.Contains("Switch.System.Windows.Input.Stylus.EnablePointerSupport=true",
             config.Descendants("AppContextSwitchOverrides").Select(e => (string)e.Attribute("value")!));
