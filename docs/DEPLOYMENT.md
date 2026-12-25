@@ -268,7 +268,7 @@ The manifest (`Package.appxmanifest`) declares the following:
 ### Identity
 
 ```xml
-<Identity Name="34667TienLongLam.LaunchDeck" Publisher="CN=E37AAF35-..." Version="1.2.1.0" />
+<Identity Name="34667TienLongLam.LaunchDeck" Publisher="CN=E37AAF35-..." Version="1.3.0.0" />
 ```
 
 Target: `Windows.Desktop`, minimum SDK `10.0.19041.0`, max tested `10.0.26100.0`.
