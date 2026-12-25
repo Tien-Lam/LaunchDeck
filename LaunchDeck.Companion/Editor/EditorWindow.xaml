@@ -247,7 +247,7 @@
                                    Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolToVis}}"/>
                     </Grid>
                 </DockPanel>
-                <ScrollViewer FocusVisualStyle="{x:Null}" AutomationProperties.Name="{localization:Loc Settings}" GotKeyboardFocus="OnInspectorFocused" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                <ScrollViewer x:Name="PanelScroller" FocusVisualStyle="{x:Null}" AutomationProperties.Name="{localization:Loc Settings}" GotKeyboardFocus="OnInspectorFocused" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                               PanningMode="VerticalOnly">
                 <Grid Margin="0,0,12,0">
                     <TextBlock Text="{localization:Loc SelectTileHint}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,48,0,0"

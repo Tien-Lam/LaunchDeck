@@ -52,32 +52,38 @@ public partial class EditorWindow
     internal void MakeRoomForKeyboard(Rect place)
     {
         _keyboardPlace = place;
-        FitAboveKeyboard();
+        var tooLow = FitAboveKeyboard();
         if (place.IsEmpty) return;
+        // Only now, so that the user can still move the window anywhere while the keyboard is open.
+        if (tooLow > 0 && WindowState == WindowState.Normal) Top -= tooLow;
         // After layout, so that it scrolls within the smaller space.
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => (Keyboard.FocusedElement as FrameworkElement)?.BringIntoView());
     }
 
-    private void FitAboveKeyboard()
+    /// <returns>How much further up the window would have to be to show enough.</returns>
+    private double FitAboveKeyboard()
     {
         // The space around the content keeps its size. The content's own is only up to date after layout.
         if (Content is not FrameworkElement content || PresentationSource.FromVisual(content) == null ||
             VisualTreeHelper.GetParent(content) is not FrameworkElement area)
-            return;
-        var covered = 0.0;
+            return 0;
+        var (covered, tooLow) = (0.0, 0.0);
         if (!_keyboardPlace.IsEmpty)
         {
             var height = area.ActualHeight;
             var window = new Rect(area.PointToScreen(new Point()), area.PointToScreen(new Point(area.ActualWidth, height)));
-            var overlap = Rect.Intersect(window, _keyboardPlace);
-            if (!overlap.IsEmpty && window.Height > 0)
+            if (window.Height > 0 && window.IntersectsWith(_keyboardPlace))
             {
-                covered = Math.Min(overlap.Height / window.Height * height, Math.Max(0, height - MinHeightAboveKeyboard));
+                covered = Math.Max(0, (window.Bottom - _keyboardPlace.Top) / window.Height * height);
+                var most = Math.Max(0, height - MinHeightAboveKeyboard);
+                tooLow = Math.Max(0, covered - most);
+                covered = Math.Min(covered, most);
                 Header.Visibility = height - covered < MinHeightWithHeader ? Visibility.Collapsed : Visibility.Visible;
             }
         }
         if (covered == 0) Header.Visibility = Visibility.Visible;
         content.Margin = new Thickness(0, 0, 0, covered);
+        return tooLow;
     }
 
     private void OnGamepadTick(object? sender, EventArgs e)
@@ -90,7 +96,12 @@ public partial class EditorWindow
         if (!_keyboardPlace.IsEmpty || OnScreenKeyboard.IsVisible(foreground))
         {
             // Newer versions of Windows' keyboard use the controller themselves. With older ones, this is the way out.
-            if (pressed.Contains(GamepadButtons.B)) OnScreenKeyboard.Hide(foreground);
+            if (pressed.Contains(GamepadButtons.B))
+            {
+                OnScreenKeyboard.Hide(foreground);
+                // Also if Windows didn't say that it closed.
+                MakeRoomForKeyboard(Rect.Empty);
+            }
             return;
         }
 
@@ -226,7 +237,7 @@ public partial class EditorWindow
     /// Looks in the pane that scrolls with the focused control first, also at what is out of view there. Otherwise,
     /// a button beside the pane could be nearer than the next tile. Outside the pane, only what is in view counts.
     /// </summary>
-    private static FrameworkElement? FindTarget(Window window, FrameworkElement from, List<FrameworkElement> targets, GamepadButtons direction)
+    private FrameworkElement? FindTarget(Window window, FrameworkElement from, List<FrameworkElement> targets, GamepadButtons direction)
     {
         var pane = FindAncestor<ScrollViewer>(from);
         var inPane = pane == null ? [] : targets.Where(t => FindAncestor<ScrollViewer>(t) == pane).ToList();
@@ -235,6 +246,9 @@ public partial class EditorWindow
 
         var others = targets.Except(inPane).Where(t => !GetVisibleBounds(t).IsEmpty).ToList();
         var visible = GetVisibleBounds(from);
+        // Below the end of the panel, a tile beside it would change what the panel shows. Left leads there.
+        if (pane == PanelScroller && direction is (GamepadButtons.Up or GamepadButtons.Down))
+            others.RemoveAll(t => TileList.IsAncestorOf(t));
         index = SpatialFocus.Find(visible.IsEmpty ? GetBounds(from) : visible, others.Select(GetVisibleBounds).ToList(), direction);
         return index < 0 ? null : others[index];
 

@@ -434,6 +434,26 @@ public sealed class EditorWindowTests : IDisposable
         }
     });
 
+    // Prevents: holding Down in the fields of one item ending in those of another.
+    [Fact]
+    public void AController_StaysInThePanelAtItsEnd() => WithWindow((window, vm) =>
+    {
+        for (var i = 0; i < 40; i++)
+            vm.AddExeCommand.Execute(null);
+        vm.SelectedTile = vm.Tiles[1];
+        Pump();
+        var press = UseGamepad(window, []);
+        ((UIElement)window.FindName("NameField")).Focus();
+
+        for (var i = 0; i < 12; i++)
+            press(GamepadButtons.Down);
+
+        Assert.Same(vm.Tiles[1], vm.SelectedTile);
+        Assert.IsType<ToggleButton>(Keyboard.FocusedElement);
+        press(GamepadButtons.Left);
+        Assert.IsType<ListBoxItem>(Keyboard.FocusedElement);
+    });
+
     [Fact]
     public void AController_PassesTheTabsWithoutSwitchingThePage() => WithWindow((window, vm) =>
     {
@@ -527,6 +547,13 @@ public sealed class EditorWindowTests : IDisposable
         window.MakeRoomForKeyboard(new Rect(top.X - 100, top.Y, 2000, 1000));
         Pump();
         Assert.Equal(200, content.ActualHeight, 1);
+
+        // Too low on the screen to show anything above the keyboard.
+        var from = window.Top;
+        window.MakeRoomForKeyboard(new Rect(top.X - 100, top.Y - 180, 2000, 1000));
+        Pump();
+        Assert.Equal(from - 100, window.Top, 1);
+        Assert.Equal(120, content.ActualHeight, 1);
 
         window.MakeRoomForKeyboard(Rect.Empty);
         Pump();
