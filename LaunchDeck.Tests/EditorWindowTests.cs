@@ -445,7 +445,7 @@ public sealed class EditorWindowTests : IDisposable
         List<double> Walk(GamepadButtons direction)
         {
             var visited = new List<double>();
-            while (Keyboard.FocusedElement is ListBoxItem { DataContext: TileViewModel tile } && visited.LastOrDefault(-1) != tile.Y)
+            while (Keyboard.FocusedElement is ListBoxItem { DataContext: TileViewModel tile } && visited.DefaultIfEmpty(-1).Last() != tile.Y)
             {
                 visited.Add(tile.Y);
                 if (tile.Y == (direction == GamepadButtons.Down ? rows[^1] : rows[0])) break;
