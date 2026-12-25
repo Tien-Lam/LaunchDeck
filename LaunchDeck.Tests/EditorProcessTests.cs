@@ -46,6 +46,8 @@ public sealed class EditorProcessTests : IDisposable
 
             Assert.True(editor.CloseMainWindow());
             Assert.True(editor.WaitForExit(Timeout), "The editor's process is still running.");
+            // Prevents: closing the editor crashing its process, as an error while closing the window did.
+            Assert.Equal(0, editor.ExitCode);
             Assert.True(EditorProcess.Closed.WaitOne(Timeout));
         }
         finally
