@@ -1,6 +1,6 @@
 # IPC Protocol Reference
 
-Inter-process communication protocol between the LaunchDeck UWP widget and the .NET 10 Win32 companion process.
+Inter-process communication protocol between the LaunchDeck UWP widget and the .NET Framework 4.8 Win32 companion process.
 
 ## Transport
 

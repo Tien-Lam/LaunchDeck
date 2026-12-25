@@ -88,13 +88,13 @@ Configs from version 1.1.6 and earlier keep working. LaunchDeck reads them witho
 LaunchDeck uses a two-process design to work around UWP sandbox restrictions:
 
 - **Widget** (UWP) — the tile grid UI that runs inside Game Bar
-- **Companion** (.NET 10 Win32) — handles file I/O, process launching, icon extraction, and hosts the config editor
+- **Companion** (.NET Framework 4.8 Win32) — handles file I/O, process launching, icon extraction, and hosts the config editor
 
 The two processes communicate over Windows App Service IPC, packaged together in a single MSIX via a Windows Application Packaging Project.
 
 ```
 LaunchDeck.Widget/       # UWP XAML widget
-LaunchDeck.Companion/    # .NET 10 companion (WPF editor, IPC handlers)
+LaunchDeck.Companion/    # .NET Framework 4.8 companion (WPF editor, IPC handlers)
 LaunchDeck.Shared/       # Shared library (config models, loader)
 LaunchDeck.Tests/        # xUnit tests
 LaunchDeck.Package/      # MSIX packaging and manifest

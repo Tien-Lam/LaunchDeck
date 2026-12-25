@@ -2,7 +2,7 @@
 
 ## Overview
 
-LaunchDeck uses **xUnit 2.9** on **.NET 10** (`net10.0-windows10.0.19041.0`) for automated testing. Tests live in the `LaunchDeck.Tests` project, which references both `LaunchDeck.Shared` and `LaunchDeck.Companion`.
+LaunchDeck uses **xUnit 2.9** on **.NET Framework 4.8** (`net48`) for automated testing. Tests live in the `LaunchDeck.Tests` project, which references both `LaunchDeck.Shared` and `LaunchDeck.Companion`.
 
 ## Running Tests
 

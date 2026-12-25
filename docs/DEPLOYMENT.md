@@ -8,8 +8,8 @@ The solution (`LaunchDeck.sln`) contains five projects:
 |---------|------|--------|---------|
 | `LaunchDeck.Shared` | .NET Standard 2.0 class library | `netstandard2.0` | Config models, JSON serialization (System.Text.Json 8.0.5). Referenced by both Widget and Companion. |
 | `LaunchDeck.Widget` | UWP XAML app | UAP (target 10.0.26100.0, min 10.0.19041.0) | Game Bar widget UI. Output type `AppContainerExe`. References Shared. |
-| `LaunchDeck.Companion` | .NET 10 WinExe | `net10.0-windows10.0.19041.0` | Full-trust Win32 companion process. Uses WPF for editor windows and WindowsForms for file dialogs. References Shared. |
-| `LaunchDeck.Tests` | .NET test project | `net10.0-windows10.0.19041.0` | Unit tests for Shared and Companion logic. |
+| `LaunchDeck.Companion` | .NET Framework 4.8 WinExe | `net48` | Full-trust Win32 companion process. Uses WPF for editor windows and WindowsForms for file dialogs. References Shared. |
+| `LaunchDeck.Tests` | .NET test project | `net48` | Unit tests for Shared and Companion logic. |
 | `LaunchDeck.Package` | Windows Application Packaging (WAPPROJ) | MSIX | Packages Widget + Companion into a single MSIX bundle for deployment. |
 
 ### Project Dependencies
@@ -18,7 +18,7 @@ The solution (`LaunchDeck.sln`) contains five projects:
 LaunchDeck.Package (WAPPROJ)
   +-- LaunchDeck.Widget (UWP, entry point)
   |     +-- LaunchDeck.Shared (.NET Standard 2.0)
-  +-- LaunchDeck.Companion (.NET 10, net10.0-windows10.0.19041.0)
+  +-- LaunchDeck.Companion (.NET Framework 4.8, net48)
         +-- LaunchDeck.Shared (.NET Standard 2.0)
 ```
 
@@ -46,7 +46,17 @@ mise x dotnet@10 -- dotnet build LaunchDeck.Shared/LaunchDeck.Shared.csproj
 
 The Companion and Tests assemblies can cross-compile by passing
 `-p:EnableWindowsTargeting=true`, but `dotnet test` cannot execute them on
-macOS because the test host requires `Microsoft.WindowsDesktop.App`.
+macOS because they require .NET Framework, which only runs on Windows.
+
+### Why the companion uses .NET Framework 4.8
+
+.NET Framework 4.8 is part of Windows 10 2004 and later, so the package contains no runtime. With .NET 10, the
+package was 86 MB, and an MSIX package cannot ask Windows to install .NET. To keep the package small:
+
+- Check the size of new NuGet packages before using them in Companion or Shared. Their files are shipped.
+- `Compatibility/` in the companion adds the newer language features and .NET members that the code uses. Add
+  missing ones there, with the same name and result, instead of changing the code that calls them.
+- `Path` throws on characters such as quotes. Use `PathText` for a path that the user may still be typing.
 
 ### Full solution (requires Visual Studio / MSBuild)
 
@@ -178,7 +188,7 @@ uninstall scripts.
 
 - Visual Studio 2022 with the **Universal Windows Platform development** workload
 - Windows SDK 10.0.26100.0 (required as `TargetPlatformVersion`; minimum platform version is 10.0.19041.0)
-- .NET 10 SDK (for Companion)
+- .NET 10 SDK (builds Companion, which runs on .NET Framework 4.8)
 - NuGet packages:
   - `Microsoft.Gaming.XboxGameBar` 5.8.220627001 (Widget)
   - `Microsoft.NETCore.UniversalWindowsPlatform` 6.2.14 (Widget)
@@ -238,9 +248,10 @@ LaunchDeck.Package/
     LaunchDeck.Widget.exe
     LaunchDeck.Widget.dll
     (XAML pages, assets, SDK WinMD files)
-  LaunchDeck.Companion/          -- .NET 10 companion binaries (net10.0-windows10.0.19041.0)
+  LaunchDeck.Companion/          -- companion binaries (net48)
     LaunchDeck.Companion.exe
-    (runtime dependencies)
+    LaunchDeck.Companion.exe.config
+    (System.Text.Json and its dependencies, translations)
 ```
 
 Package signing is disabled (`AppxPackageSigningEnabled=false`), which is appropriate for local development deployment via Visual Studio.
