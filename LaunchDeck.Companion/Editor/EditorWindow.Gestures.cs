@@ -25,6 +25,7 @@ public partial class EditorWindow
     // the mouse when it is over.
     private TouchDevice? _finger;
     private bool _fingerHeld;
+    private long _heldUntil;
     private readonly DispatcherTimer _holdTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
 
     // How far a finger can move and still count as staying in one place.
@@ -75,6 +76,8 @@ public partial class EditorWindow
         // Stops the scrolling that the finger would otherwise start.
         PreviewScroller.PanningMode = PanningMode.None;
         PreviewSurface.CaptureTouch(_finger);
+        // The list would select each tile that the finger passes.
+        TileList.ReleaseMouseCapture();
         // Shows that the tile can be moved now.
         ViewModel.SelectedTile = _pressed;
     }
@@ -144,12 +147,20 @@ public partial class EditorWindow
         if (_finger is not { } finger) return;
         // Cleared first, because releasing the touch can call this again.
         _finger = null;
+        if (_fingerHeld) _heldUntil = Environment.TickCount64;
         _fingerHeld = false;
         if (!_dragging) _pressed = null;
         finger.Deactivated -= OnFingerGone;
         PreviewSurface.ReleaseTouchCapture(finger);
         PreviewScroller.PanningMode = PanningMode.Both;
     }
+
+    /// <summary>
+    /// Whether the mouse input stands for a finger that holds a tile, or did just now. Windows can pass it on during
+    /// the touch or after it, and it must not select or drag anything a second time.
+    /// </summary>
+    private bool IsFromHeldFinger(MouseEventArgs e) =>
+        _fingerHeld || (e.StylusDevice != null && Environment.TickCount64 - _heldUntil < 300);
 
     private Point GetPointer(IInputElement relativeTo) =>
         _finger?.GetTouchPoint(relativeTo).Position ?? Mouse.GetPosition(relativeTo);
@@ -163,7 +174,8 @@ public partial class EditorWindow
 
     private void OnSurfaceMouseDown(object sender, MouseButtonEventArgs e)
     {
-        if (_finger != null) return;
+        if (IsFromHeldFinger(e)) e.Handled = true;
+        if (_finger != null || e.Handled) return;
         _pressed = null;
         // The rename box and the resize handle use the mouse themselves.
         if (e.OriginalSource is not DependencyObject source || GetTile(source) is not { } tile ||
@@ -185,7 +197,8 @@ public partial class EditorWindow
 
     private void OnSurfaceMouseMove(object sender, MouseEventArgs e)
     {
-        if (_pressed == null || _finger != null) return;
+        if (IsFromHeldFinger(e)) e.Handled = true;
+        if (_pressed == null || _finger != null || e.Handled) return;
         if (e.LeftButton != MouseButtonState.Pressed)
         {
             EndDrag(commit: false);
@@ -276,7 +289,8 @@ public partial class EditorWindow
 
     private void OnSurfaceMouseUp(object sender, MouseButtonEventArgs e)
     {
-        if (_finger != null) return;
+        if (IsFromHeldFinger(e)) e.Handled = true;
+        if (_finger != null || e.Handled) return;
         if (_dragging) e.Handled = true;
         EndDrag(commit: true);
     }
@@ -292,6 +306,8 @@ public partial class EditorWindow
     {
         var wasDragging = _dragging;
         commit &= ViewModel.GestureTile == _pressed;
+        // The list can have selected a tile that the pointer passed.
+        if (wasDragging && commit) ViewModel.SelectedTile = _pressed;
         // Cleared first, because releasing the mouse calls this again.
         _pressed = null;
         _dragging = false;

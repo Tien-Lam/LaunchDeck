@@ -198,15 +198,13 @@ public partial class EditorWindow
         }
 
         targets.Remove(focused);
-        var index = SpatialFocus.Find(GetBounds(focused), targets.Select(GetBounds).ToList(), direction);
-        if (index < 0)
+        if (FindTarget(window, focused, targets, direction) is not { } target)
         {
             // Scrolls a long message.
             if (window is MessageDialog) PressKey(GetKey(direction));
             return;
         }
 
-        var target = targets[index];
         // Moving between tabs shows their pages. Passing through them goes over the one already shown.
         if (target is ListBoxItem { DataContext: PageViewModel page })
         {
@@ -222,9 +220,33 @@ public partial class EditorWindow
             ViewModel.SelectedTile = tile;
         else if (target is ListViewItem item)
             item.IsSelected = true;
+    }
+
+    /// <summary>
+    /// Looks in the pane that scrolls with the focused control first, also at what is out of view there. Otherwise,
+    /// a button beside the pane could be nearer than the next tile. Outside the pane, only what is in view counts.
+    /// </summary>
+    private static FrameworkElement? FindTarget(Window window, FrameworkElement from, List<FrameworkElement> targets, GamepadButtons direction)
+    {
+        var pane = FindAncestor<ScrollViewer>(from);
+        var inPane = pane == null ? [] : targets.Where(t => FindAncestor<ScrollViewer>(t) == pane).ToList();
+        var index = SpatialFocus.Find(GetBounds(from), inPane.Select(GetBounds).ToList(), direction);
+        if (index >= 0) return inPane[index];
+
+        var others = targets.Except(inPane).Where(t => !GetVisibleBounds(t).IsEmpty).ToList();
+        var visible = GetVisibleBounds(from);
+        index = SpatialFocus.Find(visible.IsEmpty ? GetBounds(from) : visible, others.Select(GetVisibleBounds).ToList(), direction);
+        return index < 0 ? null : others[index];
 
         Rect GetBounds(FrameworkElement element) =>
             element.TransformToAncestor(window).TransformBounds(new Rect(element.RenderSize));
+
+        Rect GetVisibleBounds(FrameworkElement element)
+        {
+            var bounds = GetBounds(element);
+            if (FindAncestor<ScrollViewer>(element) is { } scroller) bounds.Intersect(GetBounds(scroller));
+            return bounds;
+        }
     }
 
     /// <summary>Everything the controller can stop at.</summary>

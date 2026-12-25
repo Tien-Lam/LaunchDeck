@@ -245,12 +245,15 @@ public sealed class EditorWindowTests : IDisposable
             // The start of the large tile, so that the drop goes before it.
             if (how == "lift") to -= new Vector(60, 60);
             finger.MoveTo(from + (to - from) / 2);
+            // As the list does when Windows passes the finger on as the mouse.
+            if (how == "lift") vm.SelectedTile = vm.Tiles.First(t => t.Id == "a");
             finger.MoveTo(to);
         }
         if (how == "lose") finger.Lose();
         else finger.Lift();
 
         Assert.Equal(how switch { "lift" => ["b", "a"], "tab" => ["a"], _ => ["a", "b"] }, vm.Tiles.Select(t => t.Id));
+        if (how == "lift") Assert.Equal("b", vm.SelectedTile!.Id);
         Assert.Null(vm.GestureTile);
         var menu = ((ListBox)window.FindName("TileList")).ContextMenu!;
         Assert.Equal(how == "menu", menu.IsOpen);
@@ -381,6 +384,54 @@ public sealed class EditorWindowTests : IDisposable
         Assert.Same(Container(window, "PageList", vm.Pages[1]), Keyboard.FocusedElement);
         press(GamepadButtons.View);
         Assert.False(window.IsVisible);
+    });
+
+    // Prevents: tiles and tabs that are scrolled out of view being skipped, because a button beside them is nearer.
+    [Theory]
+    [InlineData(960, 640)]
+    [InlineData(600, 640)]
+    [InlineData(600, 400)]
+    public void AController_GoesThroughLongPagesAndManyTabs(double width, double height) => WithWindow((window, vm) =>
+    {
+        (window.Width, window.Height) = (width, height);
+        for (var i = 0; i < 12; i++)
+            vm.DuplicatePageCommand.Execute(null);
+        vm.SelectedPage = vm.Pages[0];
+        for (var i = 0; i < 40; i++)
+            vm.AddExeCommand.Execute(null);
+        vm.ClosePanelCommand.Execute(null);
+        vm.Gap = 16;
+        vm.SelectedTile = vm.Tiles[0];
+        Pump();
+        var press = UseGamepad(window, []);
+        Container(window, "TileList", vm.Tiles[0]).Focus();
+
+        var rows = vm.Tiles.Select(t => t.Y).Distinct().Order().ToList();
+        // The first tile is two rows high.
+        rows.RemoveAt(1);
+        Assert.Equal(rows, Walk(GamepadButtons.Down));
+        Assert.Equal(rows.AsEnumerable().Reverse(), Walk(GamepadButtons.Up));
+
+        press(GamepadButtons.Up);
+        Assert.Same(Container(window, "PageList", vm.Pages[0]), Keyboard.FocusedElement);
+        for (var i = 1; i < vm.Pages.Count; i++)
+        {
+            press(GamepadButtons.Right);
+            Assert.Same(vm.Pages[i], vm.SelectedPage);
+        }
+
+        // The rows it stops at until it leaves the tiles.
+        List<double> Walk(GamepadButtons direction)
+        {
+            var visited = new List<double>();
+            while (Keyboard.FocusedElement is ListBoxItem { DataContext: TileViewModel tile } && visited.LastOrDefault(-1) != tile.Y)
+            {
+                visited.Add(tile.Y);
+                if (tile.Y == (direction == GamepadButtons.Down ? rows[^1] : rows[0])) break;
+                press(direction);
+            }
+            return visited;
+        }
     });
 
     [Fact]
