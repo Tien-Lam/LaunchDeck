@@ -30,6 +30,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Turns off xUnit's AppDomain. Unloading it at the end hangs, because WPF still runs in it. -->
+    <None Update="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\config.sample.json" Link="config.sample.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\LaunchDeck.Widget\Strings\**\Resources.resw" LinkBase="WidgetStrings" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\LaunchDeck.Widget\*.cs;..\LaunchDeck.Widget\Services\*.cs" LinkBase="WidgetSource" CopyToOutputDirectory="PreserveNewest" />
