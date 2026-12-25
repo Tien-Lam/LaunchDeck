@@ -1,0 +1,24 @@
+name: Memory probe
+on:
+  push:
+    branches: [claude/project-thread-d9rw0x]
+    paths: ['tools/MemoryProbe/**', '.github/workflows/memory-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - shell: pwsh
+        run: |
+          dotnet build tools/MemoryProbe/MemoryProbe.csproj -c Release -o out
+          if ($LASTEXITCODE) { exit 1 }
+          foreach ($n in 1..3) {
+            ./out/LaunchDeck.Tests.exe idle $n; if ($LASTEXITCODE) { exit 1 }
+            ./out/LaunchDeck.Tests.exe editor $n; if ($LASTEXITCODE) { exit 1 }
+          }
