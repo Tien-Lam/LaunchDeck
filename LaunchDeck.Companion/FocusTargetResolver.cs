@@ -32,7 +32,7 @@ internal static class FocusTargetResolver
         if (string.IsNullOrWhiteSpace(command))
             return null;
 
-        command = Environment.ExpandEnvironmentVariables(command.Trim());
+        command = Environment.ExpandEnvironmentVariables(command!.Trim());
         if (command.Length == 0)
             return null;
 
@@ -57,7 +57,7 @@ internal static class FocusTargetResolver
         var exePath = ExtractExecutablePathFromCommand(command);
         return string.IsNullOrWhiteSpace(exePath)
             ? null
-            : PathText.GetFileNameWithoutExtension(exePath);
+            : PathText.GetFileNameWithoutExtension(exePath!);
     }
 
     private static string? TryGetUrlHandlerCommand(string url)

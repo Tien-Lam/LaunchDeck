@@ -49,7 +49,7 @@ internal static class IconSource
         {
             if (!string.IsNullOrEmpty(request.CustomIcon))
             {
-                var (loaded, custom) = IconExtractor.LoadCustomIcon(request.CustomIcon);
+                var (loaded, custom) = IconExtractor.LoadCustomIcon(request.CustomIcon!);
                 if (loaded) return custom;
             }
 

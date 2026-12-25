@@ -163,7 +163,7 @@ public static class IconExtractor
             if (string.IsNullOrEmpty(logoRelative))
                 return (false, null);
 
-            var iconPath = StoreAppEnumerator.ResolveLogoPath(installPath, logoRelative);
+            var iconPath = StoreAppEnumerator.ResolveLogoPath(installPath, logoRelative!);
             if (iconPath == null || !File.Exists(iconPath))
                 return (false, null);
 

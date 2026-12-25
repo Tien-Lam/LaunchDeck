@@ -58,7 +58,7 @@ public static class StoreAppEnumerator
 
                     string? iconPath = null;
                     if (!string.IsNullOrEmpty(logoRelative))
-                        iconPath = ResolveLogoPath(installPath, logoRelative);
+                        iconPath = ResolveLogoPath(installPath, logoRelative!);
 
                     apps.Add(new StoreAppInfo(displayName, aumid, iconPath));
                 }
