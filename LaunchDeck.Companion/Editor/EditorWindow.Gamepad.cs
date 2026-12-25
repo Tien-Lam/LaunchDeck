@@ -91,7 +91,7 @@ public partial class EditorWindow
         var now = Stopwatch.GetElapsedTime(0);
         var foreground = NativeMethods.GetOwnForegroundWindow();
         // Only while the editor is in front. Otherwise the buttons are for a game or Game Bar.
-        var pressed = _presses.Update(foreground == 0 ? GamepadButtons.None : _gamepad.Read(now), foreground != 0, now);
+        var pressed = _presses.Update(foreground == 0 ? null : _gamepad.Read(now), now);
         if (pressed.Count == 0) return;
         if (!_keyboardPlace.IsEmpty || OnScreenKeyboard.IsVisible(foreground))
         {

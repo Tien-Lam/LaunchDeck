@@ -20,13 +20,13 @@ public class GamepadTests
     public void AHeldDirection_RepeatsAndAHeldButtonDoesNot()
     {
         var presses = new GamepadPresses();
-        presses.Update(GamepadButtons.None, true, TimeSpan.Zero);
+        presses.Update(GamepadButtons.None, TimeSpan.Zero);
 
         int[] Count(GamepadButtons button)
         {
             var count = Enumerable.Range(0, 41)
-                .Select(i => presses.Update(button, true, TimeSpan.FromMilliseconds(i * 25)).Count).ToArray();
-            presses.Update(GamepadButtons.None, true, TimeSpan.FromSeconds(1));
+                .Select(i => presses.Update(button, TimeSpan.FromMilliseconds(i * 25)).Count).ToArray();
+            presses.Update(GamepadButtons.None, TimeSpan.FromSeconds(1));
             return count;
         }
 
@@ -42,15 +42,15 @@ public class GamepadTests
     public void AButtonHeldWhileTheEditorComesToTheFront_DoesNothingUntilItIsReleased()
     {
         var presses = new GamepadPresses();
-        Assert.Empty(presses.Update(GamepadButtons.A, true, TimeSpan.Zero));
-        presses.Update(GamepadButtons.None, true, TimeSpan.Zero);
-        Assert.Equal([GamepadButtons.A], presses.Update(GamepadButtons.A, true, TimeSpan.Zero));
+        Assert.Empty(presses.Update(GamepadButtons.A, TimeSpan.Zero));
+        presses.Update(GamepadButtons.None, TimeSpan.Zero);
+        Assert.Equal([GamepadButtons.A], presses.Update(GamepadButtons.A, TimeSpan.Zero));
 
-        presses.Update(GamepadButtons.None, true, TimeSpan.Zero);
-        Assert.Empty(presses.Update(GamepadButtons.B, false, TimeSpan.Zero));
-        Assert.Empty(presses.Update(GamepadButtons.B, true, TimeSpan.Zero));
+        presses.Update(GamepadButtons.None, TimeSpan.Zero);
+        Assert.Empty(presses.Update(null, TimeSpan.Zero));
+        Assert.Empty(presses.Update(GamepadButtons.B, TimeSpan.Zero));
         // Another button isn't held back by it.
-        Assert.Equal([GamepadButtons.X], presses.Update(GamepadButtons.B | GamepadButtons.X, true, TimeSpan.Zero));
+        Assert.Equal([GamepadButtons.X], presses.Update(GamepadButtons.B | GamepadButtons.X, TimeSpan.Zero));
     }
 
     [Theory]

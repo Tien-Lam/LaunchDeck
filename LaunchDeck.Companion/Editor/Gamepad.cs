@@ -96,14 +96,23 @@ internal sealed class GamepadPresses
     private static readonly GamepadButtons[] Buttons = Enum.GetValues<GamepadButtons>()
         .Where(b => b != GamepadButtons.None && b != GamepadButtons.Directions).ToArray();
 
+    private const GamepadButtons All = (GamepadButtons)ushort.MaxValue;
+
     private GamepadButtons _held;
     // Held since before the editor listened, for example the A that opened it. Nothing until it is released.
-    private GamepadButtons _ignored = (GamepadButtons)ushort.MaxValue;
+    private GamepadButtons _ignored = All;
     private TimeSpan _repeatAt;
 
-    public IReadOnlyList<GamepadButtons> Update(GamepadButtons held, bool isListening, TimeSpan now)
+    /// <param name="buttons">What is held now, or null while the editor isn't in front.</param>
+    public IReadOnlyList<GamepadButtons> Update(GamepadButtons? buttons, TimeSpan now)
     {
-        _ignored = isListening ? _ignored & held : held;
+        if (buttons is not { } held)
+        {
+            (_held, _ignored) = (GamepadButtons.None, All);
+            return [];
+        }
+
+        _ignored &= held;
         held &= ~_ignored;
         var pressed = held & ~_held;
         _held = held;
