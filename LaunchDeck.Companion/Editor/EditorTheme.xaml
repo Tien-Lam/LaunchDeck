@@ -4,7 +4,7 @@
                     xmlns:localization="clr-namespace:LaunchDeck.Companion.Localization">
 
     <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="pack://application:,,,/PresentationFramework.Fluent;component/Themes/Fluent.xaml" />
+        <ResourceDictionary Source="/LaunchDeck.Companion;component/Editor/ControlStyles.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <!-- Colors -->
@@ -68,7 +68,7 @@
         <Setter Property="MinHeight" Value="40"/>
     </Style>
 
-    <!-- Name typed on a tile or page. Without the standard clear button, which takes half of a small tile. -->
+    <!-- Name typed on a tile or page. Small enough to fit on a tile. -->
     <Style x:Key="RenameField" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
         <Setter Property="MinWidth" Value="0"/>
         <Setter Property="MinHeight" Value="0"/>

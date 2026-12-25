@@ -21,6 +21,7 @@ public partial class EditorWindow : Window
     public EditorWindow(string configPath, Action? onSaved)
     {
         InitializeComponent();
+        NativeMethods.UseDarkTitleBar(this);
         var vm = new EditorViewModel(configPath, onSaved);
         vm.ConfirmAction = (message, title) =>
             MessageDialog.Show(this, message, title, MessageBoxButton.YesNo) == MessageBoxResult.Yes;

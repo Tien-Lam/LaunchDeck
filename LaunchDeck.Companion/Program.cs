@@ -312,7 +312,7 @@ class Program
 
     private static void TerminateOtherCompanionProcesses()
     {
-        var currentProcessId = Environment.ProcessId;
+        var currentProcessId = Process.GetCurrentProcess().Id;
         foreach (var process in Process.GetProcessesByName("LaunchDeck.Companion"))
         {
             using (process)
@@ -323,7 +323,7 @@ class Program
                 try
                 {
                     Log.Write($"Terminating stale companion pid={process.Id}");
-                    process.Kill(entireProcessTree: false);
+                    process.Kill();
                     process.WaitForExit(2000);
                 }
                 catch (Exception ex)

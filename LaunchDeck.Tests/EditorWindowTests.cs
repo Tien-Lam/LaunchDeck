@@ -822,11 +822,10 @@ public sealed class EditorWindowTests : IDisposable
     [Fact]
     public void TheCompanion_UsesPointerInputForTouch()
     {
-        var config = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "LaunchDeck.Companion.runtimeconfig.json"));
-        using var json = System.Text.Json.JsonDocument.Parse(config);
+        var config = System.Xml.Linq.XDocument.Load(Path.Combine(AppContext.BaseDirectory, "LaunchDeck.Companion.exe.config"));
 
-        Assert.True(json.RootElement.GetProperty("runtimeOptions").GetProperty("configProperties")
-            .GetProperty("Switch.System.Windows.Input.Stylus.EnablePointerSupport").GetBoolean());
+        Assert.Contains("Switch.System.Windows.Input.Stylus.EnablePointerSupport=true",
+            config.Descendants("AppContextSwitchOverrides").Select(e => (string)e.Attribute("value")!));
     }
 
     [Theory]

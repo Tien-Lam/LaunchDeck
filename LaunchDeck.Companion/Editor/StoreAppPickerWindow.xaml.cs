@@ -17,6 +17,7 @@ public partial class StoreAppPickerWindow : Window
     public StoreAppPickerWindow()
     {
         InitializeComponent();
+        NativeMethods.UseDarkTitleBar(this);
         Loaded += OnLoaded;
     }
 

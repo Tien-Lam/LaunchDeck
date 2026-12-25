@@ -36,7 +36,7 @@ public class WidgetLocalizationTests
         }
 
         static IEnumerable<string> Placeholders(string text) =>
-            Regex.Matches(text, @"\{\d\}").Select(m => m.Value).Distinct().Order();
+            Regex.Matches(text, @"\{\d\}").Cast<Match>().Select(m => m.Value).Distinct().Order();
     }
 
     // Prevents: a language folder that is added without being checked above.
@@ -53,7 +53,7 @@ public class WidgetLocalizationTests
     public void EveryKeyUsedByTheWidget_Exists()
     {
         var used = Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "WidgetSource"), "*.cs")
-            .SelectMany(f => Regex.Matches(File.ReadAllText(f), @"Localization\.(?:Get|Format)\(""(\w+)"""))
+            .SelectMany(f => Regex.Matches(File.ReadAllText(f), @"Localization\.(?:Get|Format)\(""(\w+)""").Cast<Match>())
             .Select(m => m.Groups[1].Value).Distinct().ToList();
 
         Assert.NotEmpty(used);

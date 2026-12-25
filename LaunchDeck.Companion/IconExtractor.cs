@@ -15,7 +15,7 @@ namespace LaunchDeck.Companion;
 
 public static class IconExtractor
 {
-    private static readonly HttpClient HttpClient = new();
+    private static readonly HttpClient HttpClient = new(new HttpClientHandler { MaxConnectionsPerServer = 8 });
     private static readonly string[] SupportedImageExtensions = { ".png", ".jpg", ".jpeg", ".bmp", ".ico" };
 
     public static string GetCacheFileName(string inputPath)
@@ -84,7 +84,7 @@ public static class IconExtractor
 
             var faviconUrl = GetFaviconUrl(url);
             var bytes = await HttpClient.GetByteArrayAsync(faviconUrl, cancellation);
-            await File.WriteAllBytesAsync(cacheFile, bytes);
+            File.WriteAllBytes(cacheFile, bytes);
             return (true, cacheFile);
         }
         catch (Exception)

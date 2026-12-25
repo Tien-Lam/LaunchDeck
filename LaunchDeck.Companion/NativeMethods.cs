@@ -63,6 +63,9 @@ internal static class NativeMethods
     [DllImport("dwmapi.dll")]
     private static extern int DwmGetWindowAttribute(nint hWnd, int attribute, out int value, int size);
 
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(nint hWnd, int attribute, in int value, int size);
+
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetClassName(nint hWnd, char[] className, int maxCount);
 
@@ -94,10 +97,20 @@ internal static class NativeMethods
     private const int GWL_EXSTYLE = -20;
     private const int WS_EX_TOPMOST = 0x8;
     private const int DWMWA_CLOAKED = 14;
+    private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
+    private const int DWMWA_CAPTION_COLOR = 35;
     // How long to wait for a Store app to get its own window frame.
     private const int StoreFrameTimeoutMs = 2000;
     // Other windows can still move while Game Bar closes, so look again after this time.
     private const int FrontRecheckMs = 300;
+
+    /// <summary>Gives the title bar the editor's background color, or on Windows 10 the system's dark one.</summary>
+    internal static void UseDarkTitleBar(System.Windows.Window window) => window.SourceInitialized += (_, _) =>
+    {
+        var hWnd = new System.Windows.Interop.WindowInteropHelper(window).Handle;
+        DwmSetWindowAttribute(hWnd, DWMWA_USE_IMMERSIVE_DARK_MODE, 1, sizeof(int));
+        DwmSetWindowAttribute(hWnd, DWMWA_CAPTION_COLOR, 0x202020, sizeof(int));
+    };
 
     internal static ForegroundObservation GetForegroundObservation()
     {
@@ -176,7 +189,7 @@ internal static class NativeMethods
             if (process != null && launchedProcessId is { } pid && isStoreApp)
             {
                 var frame = FindAppFrame(pid);
-                if (frame != nint.Zero)
+                if (frame != 0)
                 {
                     targetWindow = GetWindowSnapshot(frame);
                     if (await TryFocusWindowAsync(frame, [], events, "app-frame", isAppFrame: true) &&
@@ -316,7 +329,7 @@ internal static class NativeMethods
     /// <summary>The frame that holds this process's window, or zero if it has none (yet).</summary>
     private static nint FindAppFrame(int processId)
     {
-        var frame = nint.Zero;
+        nint frame = 0;
         EnumWindows((hWnd, _) =>
         {
             if (!IsWindowVisible(hWnd) || GetClassName(hWnd) != AppFrameClass)
@@ -330,10 +343,10 @@ internal static class NativeMethods
 
                 frame = hWnd;
                 return false;
-            }, nint.Zero);
+            }, 0);
 
-            return frame == nint.Zero;
-        }, nint.Zero);
+            return frame == 0;
+        }, 0);
 
         return frame;
     }
@@ -360,7 +373,7 @@ internal static class NativeMethods
             inFront = BelongsToFrame(hWnd);
             // Windows that always stay on top, such as the taskbar, don't count, unless the app's own does.
             return !inFront && (GetWindowLong(hWnd, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
-        }, nint.Zero);
+        }, 0);
 
         return inFront;
     }
@@ -384,7 +397,7 @@ internal static class NativeMethods
             process.Refresh();
             // A process that handed over to a running one has exited, and never gets a window.
             return process.HasExited ||
-                   process.MainWindowHandle != nint.Zero && GetClassName(process.MainWindowHandle) != CoreWindowClass;
+                   (nint)process.MainWindowHandle != 0 && GetClassName(process.MainWindowHandle) != CoreWindowClass;
         }
         catch
         {
@@ -406,8 +419,8 @@ internal static class NativeMethods
         try
         {
             process.Refresh();
-            var hWnd = process.MainWindowHandle;
-            if (hWnd == nint.Zero)
+            nint hWnd = process.MainWindowHandle;
+            if (hWnd == 0)
                 return (false, null);
 
             var targetWindow = GetWindowSnapshot(hWnd);
@@ -450,8 +463,8 @@ internal static class NativeMethods
                     try
                     {
                         process.Refresh();
-                        var hWnd = process.MainWindowHandle;
-                        if (hWnd == nint.Zero)
+                        nint hWnd = process.MainWindowHandle;
+                        if (hWnd == 0)
                             continue;
 
                         targetWindow = GetWindowSnapshot(hWnd);
@@ -507,14 +520,14 @@ internal static class NativeMethods
             }
 
             return true;
-        }, nint.Zero);
+        }, 0);
 
         return windows.ToArray();
     }
 
     private static bool WindowHasDescendantProcessName(nint hWnd, string[] processNames)
     {
-        if (hWnd == nint.Zero || processNames.Length == 0)
+        if (hWnd == 0 || processNames.Length == 0)
             return false;
 
         var found = false;
@@ -540,7 +553,7 @@ internal static class NativeMethods
                 }
 
                 return true;
-            }, nint.Zero);
+            }, 0);
         }
         catch
         {
@@ -557,7 +570,7 @@ internal static class NativeMethods
         bool restore = true,
         bool isAppFrame = false)
     {
-        if (hWnd == nint.Zero)
+        if (hWnd == 0)
             return false;
 
         var before = GetForegroundSnapshot();
@@ -593,7 +606,7 @@ internal static class NativeMethods
         var foregroundWindow = before.HWnd;
         var currentThreadId = GetCurrentThreadId();
         var targetThreadId = GetWindowThreadProcessId(hWnd, out _);
-        var foregroundThreadId = foregroundWindow == nint.Zero
+        var foregroundThreadId = foregroundWindow == 0
             ? 0
             : GetWindowThreadProcessId(foregroundWindow, out _);
 
@@ -630,7 +643,7 @@ internal static class NativeMethods
         WindowSnapshot target,
         string[] expectedProcessNames)
     {
-        if (foreground.HWnd != nint.Zero && foreground.HWnd == target.HWnd)
+        if (foreground.HWnd != 0 && foreground.HWnd == target.HWnd)
             return true;
 
         return foreground.ProcessName != null &&
@@ -644,7 +657,7 @@ internal static class NativeMethods
 
     private static WindowSnapshot GetWindowSnapshot(nint hWnd)
     {
-        if (hWnd == nint.Zero)
+        if (hWnd == 0)
             return new WindowSnapshot(hWnd, null, null);
 
         GetWindowThreadProcessId(hWnd, out var pid);
@@ -701,6 +714,6 @@ internal static class NativeMethods
 
     private static string FormatHwnd(nint hWnd)
     {
-        return $"0x{hWnd.ToInt64():X}";
+        return $"0x{(long)hWnd:X}";
     }
 }

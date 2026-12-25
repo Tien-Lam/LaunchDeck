@@ -1,24 +1,32 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- .NET Framework 4.8 is part of every Windows version the package supports, so the package doesn't have to
+       contain a runtime. A newer .NET would add about 80 MB to the download. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetFramework>net48</TargetFramework>
     <Platforms>x64;x86;ARM64</Platforms>
     <RuntimeIdentifiers>win-x64;win-x86;win-arm64</RuntimeIdentifiers>
+    <LangVersion>14</LangVersion>
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <UseWPF>true</UseWPF>
+    <AppConfig>App.config</AppConfig>
+    <DebugType>embedded</DebugType>
   </PropertyGroup>
-  <!-- AL.exe rejects ARM64 as a managed satellite assembly platform; the win-arm64 RID still produces an ARM64 apphost. -->
+  <!-- .NET Framework 4.8 has no ARM64 compiler target. AnyCPU runs natively on ARM64 with 4.8.1, and emulated before that. -->
   <PropertyGroup Condition="'$(Platform)' == 'ARM64'">
     <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="LaunchDeck.Tests" />
   </ItemGroup>
-  <!-- WPF's older touch input does not start in a companion launched by the widget. Touch then only acts as a mouse,
-       so a swipe moves tiles instead of scrolling. This uses Windows' pointer messages instead. -->
   <ItemGroup>
-    <RuntimeHostConfigurationOption Include="Switch.System.Windows.Input.Stylus.EnablePointerSupport" Value="true" />
+    <Reference Include="System.Net.Http" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Describes the Windows APIs to the compiler. Nothing of it is needed at run time. -->
+    <PackageReference Include="Microsoft.Windows.SDK.Contracts" Version="10.0.19041.1" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Assets\Icon.png" />

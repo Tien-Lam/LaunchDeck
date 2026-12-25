@@ -37,7 +37,7 @@ internal static class NameSuggestion
 
     private static string? FileName(string path)
     {
-        var name = Path.GetFileNameWithoutExtension(path).Trim();
+        var name = PathText.GetFileNameWithoutExtension(path).Trim();
         return name.Length == 0 ? null : name;
     }
 

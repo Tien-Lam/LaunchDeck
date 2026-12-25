@@ -5,6 +5,7 @@
         xmlns:shared="clr-namespace:LaunchDeck.Shared;assembly=LaunchDeck.Shared"
         xmlns:localization="clr-namespace:LaunchDeck.Companion.Localization"
         Title="{localization:Loc EditorWindowTitle}"
+        FontFamily="Segoe UI Variable, Segoe UI" FontSize="14" Foreground="White"
         Width="960" Height="640"
         MinWidth="440" MinHeight="320"
         WindowStartupLocation="CenterScreen"
