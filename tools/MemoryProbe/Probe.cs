@@ -1,3 +1,4 @@
+using System.IO;
 using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;
@@ -42,8 +43,8 @@ static class Probe
             Close();
             Thread.Sleep(5000);
             Report("closed 5 s");
-            Thread.Sleep(55000);
-            Report("closed 60 s");
+            Thread.Sleep(25000);
+            Report("closed 30 s");
             Open(configPath, "second open");
             Thread.Sleep(5000);
             Close();
