@@ -122,7 +122,7 @@ public partial class EditorWindow
         }
 
         EndHold();
-        FocusSelectedTile();
+        // Takes the focus, and gives it to the tile when it closes.
         var menu = TileList.ContextMenu!;
         // Below the tile instead of at the mouse pointer, which is somewhere else.
         menu.PlacementTarget = TileList;
@@ -162,6 +162,12 @@ public partial class EditorWindow
     private bool IsFromHeldFinger(MouseEventArgs e) =>
         _fingerHeld || (e.StylusDevice != null && Environment.TickCount64 - _heldUntil < 300);
 
+    // For the whole window, because the finger can be lifted anywhere, such as on another page's tab.
+    private void OnWindowMouseInput(object sender, MouseEventArgs e)
+    {
+        if (IsFromHeldFinger(e)) e.Handled = true;
+    }
+
     private Point GetPointer(IInputElement relativeTo) =>
         _finger?.GetTouchPoint(relativeTo).Position ?? Mouse.GetPosition(relativeTo);
 
@@ -174,8 +180,7 @@ public partial class EditorWindow
 
     private void OnSurfaceMouseDown(object sender, MouseButtonEventArgs e)
     {
-        if (IsFromHeldFinger(e)) e.Handled = true;
-        if (_finger != null || e.Handled) return;
+        if (_finger != null) return;
         _pressed = null;
         // The rename box and the resize handle use the mouse themselves.
         if (e.OriginalSource is not DependencyObject source || GetTile(source) is not { } tile ||
@@ -197,8 +202,7 @@ public partial class EditorWindow
 
     private void OnSurfaceMouseMove(object sender, MouseEventArgs e)
     {
-        if (IsFromHeldFinger(e)) e.Handled = true;
-        if (_pressed == null || _finger != null || e.Handled) return;
+        if (_pressed == null || _finger != null) return;
         if (e.LeftButton != MouseButtonState.Pressed)
         {
             EndDrag(commit: false);
@@ -289,8 +293,7 @@ public partial class EditorWindow
 
     private void OnSurfaceMouseUp(object sender, MouseButtonEventArgs e)
     {
-        if (IsFromHeldFinger(e)) e.Handled = true;
-        if (_finger != null || e.Handled) return;
+        if (_finger != null) return;
         if (_dragging) e.Handled = true;
         EndDrag(commit: true);
     }

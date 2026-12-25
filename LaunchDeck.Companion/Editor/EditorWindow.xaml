@@ -13,6 +13,9 @@
         KeyDown="OnWindowKeyDown"
         SizeChanged="OnWindowSizeChanged"
         TouchDown="OnTouchDown"
+        PreviewMouseDown="OnWindowMouseInput"
+        PreviewMouseMove="OnWindowMouseInput"
+        PreviewMouseUp="OnWindowMouseInput"
         PreviewTouchMove="OnWindowTouchMove"
         PreviewTouchUp="OnWindowTouchUp"
         Icon="/LaunchDeck.Companion;component/Assets/Icon.png">

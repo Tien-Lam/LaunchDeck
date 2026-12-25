@@ -112,7 +112,13 @@ public partial class EditorWindow
         // After that key has arrived. Also not in this handler, because the timer waits for it, and a button can open
         // a dialog that needs the controller.
         foreach (var button in pressed)
-            Dispatcher.BeginInvoke(DispatcherPriority.Background, () => OnGamepadPressed(window, button));
+        {
+            Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
+            {
+                // The button before it can have closed the editor or opened a dialog.
+                if (NativeMethods.GetOwnForegroundWindow() == foreground) OnGamepadPressed(window, button);
+            });
+        }
     }
 
     /// <param name="window">The editor or one of its dialogs, or null for a dialog of Windows.</param>

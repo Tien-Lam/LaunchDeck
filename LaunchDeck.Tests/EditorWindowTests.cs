@@ -264,6 +264,27 @@ public sealed class EditorWindowTests : IDisposable
         Assert.Equal(PanningMode.Both, ((ScrollViewer)window.FindName("PreviewScroller")).PanningMode);
     });
 
+    // Prevents: the menu closing at once, because the focus goes back to the tile.
+    [Fact]
+    public void HoldingATile_OpensItsMenuEachTime() => WithWindow((window, vm) =>
+    {
+        var root = (FrameworkElement)window.Content;
+        var menu = ((ListBox)window.FindName("TileList")).ContextMenu!;
+        for (var i = 0; i < 2; i++)
+        {
+            var finger = new RealFinger(root, MiddleOf(Container(window, "TileList", vm.Tiles[1]), root));
+            Wait(500);
+            finger.Lift();
+            Wait(50);
+
+            Assert.True(menu.IsOpen, $"Closed after hold {i + 1}");
+            Assert.False(Keyboard.FocusedElement is ListBoxItem && i > 0);
+            menu.IsOpen = false;
+            Pump();
+            Assert.Same(Container(window, "TileList", vm.Tiles[1]), Keyboard.FocusedElement);
+        }
+    });
+
     [Fact]
     public void ASecondFinger_EndsADrag() => WithWindow((window, vm) =>
     {
