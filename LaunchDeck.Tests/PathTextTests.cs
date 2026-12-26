@@ -22,4 +22,14 @@ public class PathTextTests
     [Fact]
     public void APastedPathInQuotes_StillGetsAName() =>
         Assert.Equal("Doom", NameSuggestion.ForTypedPath(LaunchItemType.Exe, "\"C:\\Games\\Doom.exe\""));
+
+    // Prevents: a path from "Copy as path" in File Explorer that can't be launched.
+    [Theory]
+    [InlineData("\"C:\\Games\\Doom.exe\"", "C:\\Games\\Doom.exe")]
+    [InlineData(" \"a.exe\" ", "a.exe")]
+    [InlineData("\"a.exe", "\"a.exe")]
+    [InlineData("\"", "\"")]
+    [InlineData("C:\\a b.exe ", "C:\\a b.exe ")]
+    public void QuotesAroundAPath_AreRemoved(string path, string expected) =>
+        Assert.Equal(expected, PathText.TrimQuotes(path));
 }

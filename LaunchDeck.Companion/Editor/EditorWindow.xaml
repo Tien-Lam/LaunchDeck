@@ -70,7 +70,7 @@
                         Style="{DynamicResource AccentButtonStyle}"
                         ToolTip="{localization:Loc SaveAndRefresh, Shortcut=Ctrl+S}"
                         AutomationProperties.AcceleratorKey="{localization:Shortcut Ctrl+S}"
-                        Command="{Binding SaveCommand}"/>
+                        Command="{Binding SaveCommand}" IsEnabledChanged="OnButtonEnabledChanged"/>
             </StackPanel>
         </Grid>
 

@@ -159,7 +159,7 @@ public partial class EditorWindow
                 ShowPage(1);
                 break;
             case GamepadButtons.Menu when window == this:
-                ViewModel.SaveCommand.Execute(null);
+                if (ViewModel.SaveCommand.CanExecute(null)) ViewModel.SaveCommand.Execute(null);
                 break;
             case GamepadButtons.View when window == this:
                 Close();
@@ -313,6 +313,8 @@ public partial class EditorWindow
 
     private void ShowPage(int direction)
     {
+        // The tile being renamed is about to go.
+        ViewModel.CommitRename();
         var index = ViewModel.Pages.IndexOf(ViewModel.SelectedPage!) + direction;
         if (!ViewModel.ShowsPreview || index < 0 || index >= ViewModel.Pages.Count) return;
         ViewModel.SelectedPage = ViewModel.Pages[index];

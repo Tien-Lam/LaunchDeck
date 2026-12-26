@@ -24,6 +24,7 @@
                        DockPanel.Dock="Top" Margin="0,0,0,12"/>
 
             <!-- Search box -->
+            <TextBlock Text="{localization:Loc SearchApps}" Style="{StaticResource FieldLabel}" DockPanel.Dock="Top"/>
             <TextBox x:Name="SearchBox"
                      DockPanel.Dock="Top" TabIndex="1" MinHeight="40" VerticalContentAlignment="Center"
                      Margin="0,0,0,12"
@@ -40,10 +41,10 @@
                         IsCancel="True" Click="OnCancelClick"/>
             </StackPanel>
 
-            <!-- Loading indicator -->
-            <TextBlock x:Name="LoadingText" Text="{localization:Loc LoadingInstalledApps}"
+            <!-- Shown while loading, and when there is nothing to list -->
+            <TextBlock x:Name="StatusText" Text="{localization:Loc LoadingInstalledApps}"
                        DockPanel.Dock="Top"
-                       HorizontalAlignment="Center"
+                       HorizontalAlignment="Center" TextWrapping="Wrap"
                        Margin="0,20,0,0"
                        Foreground="{StaticResource TextSecondary}"/>
 
@@ -71,7 +72,7 @@
                 </ListView.ItemContainerStyle>
                 <ListView.ItemTemplate>
                     <DataTemplate>
-                        <StackPanel Orientation="Horizontal" Margin="0,2">
+                        <DockPanel Margin="0,2" ToolTip="{Binding Name}">
                             <Grid Width="32" Height="32" Margin="0,0,10,0">
                                 <Image Source="{Binding IconPath, TargetNullValue={x:Null}}" Width="32" Height="32"
                                        Stretch="Uniform"
@@ -87,8 +88,8 @@
                             </Grid>
                             <TextBlock Text="{Binding Name}" FontSize="13"
                                        Foreground="{StaticResource TextPrimary}"
-                                       VerticalAlignment="Center"/>
-                        </StackPanel>
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
                     </DataTemplate>
                 </ListView.ItemTemplate>
             </ListView>

@@ -29,6 +29,7 @@ Or build from source — see [Build](#build) and [Deploy](#deploy) below.
 - Automatic icon extraction for EXEs, favicons for URLs, and package icons for Store apps
 - Built-in config editor with a live preview — drag, resize and rename tiles, manage pages and layout, and undo any change, with mouse, touch, keyboard or controller
 - Store app picker — browse installed apps and add them with one click
+- Controller support in the editor: move with the direction buttons, A selects, B goes back, X opens a tile's menu, the shoulder buttons switch pages, Menu saves and View closes
 - Runs as a Game Bar widget — open with Win+G while gaming
 - Brings launched apps to the front by default, with a setting to turn foreground forcing off
 - Localized app, widget, and editor strings for English, Spanish, French, German, Japanese, Brazilian Portuguese, Russian, Ukrainian, Simplified Chinese, and Traditional Chinese

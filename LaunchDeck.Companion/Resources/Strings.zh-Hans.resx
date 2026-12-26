@@ -15,9 +15,9 @@
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - 配置编辑器</value></data>
   <data name="ExeApplication" xml:space="preserve"><value>EXE 应用程序</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>可执行文件 (*.exe)|*.exe</value></data>
-  <data name="FocusLaunchedApps" xml:space="preserve"><value>聚焦已启动的应用</value></data>
-  <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>当 Windows 检测到窗口时，将已启动的应用、URL 和 Store 应用置于前台。</value></data>
-  <data name="ImageFilter" xml:space="preserve"><value>图像 (*.png;*.ico;*.jpg;*.bmp)|*.png;*.ico;*.jpg;*.bmp</value></data>
+  <data name="FocusLaunchedApps" xml:space="preserve"><value>将启动的应用置于最前</value></data>
+  <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>在 Windows 允许时，将你启动的应用或网站的窗口显示在其他窗口前面。</value></data>
+  <data name="ImageFilter" xml:space="preserve"><value>图像 (*.png;*.ico;*.jpg;*.jpeg;*.bmp)|*.png;*.ico;*.jpg;*.jpeg;*.bmp</value></data>
   <data name="ItemCountMany" xml:space="preserve"><value>{0} 个项目</value></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} 个项目</value></data>
   <data name="LoadingInstalledApps" xml:space="preserve"><value>正在加载已安装的应用...</value></data>
@@ -88,7 +88,7 @@
   <data name="MoveToPageToolTip" xml:space="preserve"><value>将项目添加到该页面末尾</value></data>
   <data name="MaxColumnsToolTip" xml:space="preserve"><value>较窄的窗口显示的列更少。更宽的磁贴会缩小到此列数。</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>在磁贴上显示名称</value></data>
-  <data name="WindowWidth" xml:space="preserve"><value>小组件宽度</value></data>
+  <data name="WindowWidth" xml:space="preserve"><value>预览宽度</value></data>
   <data name="ColumnsShown" xml:space="preserve"><value>列数：{0}</value></data>
   <data name="MaxColumnsLabel" xml:space="preserve"><value>最大列数</value></data>
   <data name="CellSizeLabel" xml:space="preserve"><value>磁贴大小</value></data>
@@ -103,4 +103,8 @@
   <data name="Close" xml:space="preserve"><value>关闭</value></data>
   <data name="MoreOptions" xml:space="preserve"><value>更多选项</value></data>
   <data name="PageOptions" xml:space="preserve"><value>页面选项</value></data>
+  <data name="ConfigChangedTitle" xml:space="preserve"><value>你的配置已在别处更改</value></data>
+  <data name="ConfigChangedMessage" xml:space="preserve"><value>自你在此处打开或上次保存以来，配置文件已更改。保存会将其替换为编辑器中显示的内容。</value></data>
+  <data name="NoAppsFound" xml:space="preserve"><value>未找到应用。</value></data>
+  <data name="KeyEscape" xml:space="preserve"><value>Esc</value></data>
 </root>

@@ -36,6 +36,7 @@ public sealed class ShortcutExtension : MarkupExtension
     {
         "Ctrl" => Strings.Get("KeyCtrl"),
         "Delete" => Strings.Get("KeyDelete"),
+        "Escape" => Strings.Get("KeyEscape"),
         "Left" => "←",
         "Right" => "→",
         "Up" => "↑",

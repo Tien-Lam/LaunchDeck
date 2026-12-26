@@ -269,7 +269,9 @@ Buttons and settings are at least 40 pixels high, and fields and the Browse butt
 - "More options" has Arguments (EXE only) and Custom icon (with Browse).
 - Adding an item puts it at the end of the page and selects it.
 
-Nothing is written to disk until "Save".
+A path pasted with quotes around it, as File Explorer's "Copy as path" gives it, loses them.
+
+Nothing is written to disk until "Save", which is off while there is nothing to save. If another program changed the file since the editor read or wrote it, "Save" asks before replacing it.
 
 ### Pages and Settings
 
@@ -288,10 +290,10 @@ Pages are managed from the menu that the "Page options" button (⋯) and a right
 
 The gear button opens the settings in the panel. They apply to every page and change `layout`, and the preview follows at once. They only offer the ranges in [Config](CONFIG.md).
 
-- **Widget width** previews the widget at its smallest, default or largest width (300, 400 or 600 pixels) and shows how many columns fit. The choice is not saved.
-- **Most columns** sets `maxColumns`. Choosing fewer narrows wider tiles on every page to that many columns, because the config does not allow wider ones. Undo restores them, but choosing more columns again does not.
+- **Preview width** previews the widget at its smallest, default or largest width (300, 400 or 600 pixels) and shows how many columns fit. The choice is not saved.
+- **Maximum columns** sets `maxColumns`. Choosing fewer narrows wider tiles on every page to that many columns, because the config does not allow wider ones. Undo restores them, but choosing more columns again does not.
 - **Tile size**, **Space between tiles** and **Show names on tiles** set `cellSize`, `gap` and `showLabels`. One drag of a slider is one undo step.
-- **Focus launched apps** sets the top-level `focusLaunchedApps` option, which is on by default.
+- **Bring launched apps to the front** sets the top-level `focusLaunchedApps` option, which is on by default.
 
 `layout.padding` can only be changed in the file.
 
@@ -385,7 +387,7 @@ A custom borderless WPF dialog (`MessageDialog`) replaces the Win32 `MessageBox`
 
 All colors and styles are defined in `EditorTheme.xaml`:
 - `PageBackground` (`#202020`), `CardBackground` (`#2D2D2D`), `CardBorder` (`#15FFFFFF`)
-- `TextPrimary` (white), `TextSecondary` (`#99FFFFFF`), `TextTertiary` (`#66FFFFFF`)
+- `TextPrimary` (white), `TextSecondary` (`#99FFFFFF`), `TextTertiary` (`#80FFFFFF`)
 - `TileBackground` (`#2D2D2D`) and `TileBackgroundHover` (`#383838`), as in the widget, and `TileSelection` (`#60CDFF`)
 - Styles: `IconButton`, `FieldLabel`, `PageTitle`, `PanelTitle`, `PageTab`, `PreviewTile`, `TileCanvas`
 
@@ -394,12 +396,12 @@ All colors and styles are defined in `EditorTheme.xaml`:
 The editor includes a "Select Store App" picker dialog (`StoreAppPickerWindow`) for browsing installed Store/UWP apps.
 
 - Opened via the Browse button in the panel when a Store App item is selected
-- Lists all installed Store/UWP apps using `PackageManager.FindPackagesForUser`
+- Lists every app that a package shows in the Start menu, using `PackageManager.FindPackagesForUser` and the package manifests. A package with several apps has one entry for each, with its own name and icon
 - Uses `ListView` with `VirtualizingPanel.ScrollUnit="Pixel"` for smooth scrolling
 - Touch support via `ScrollViewer.PanningMode="VerticalOnly"` and larger touch targets (`Padding="8,6"`)
 - Keyboard navigation with `KeyboardNavigation.DirectionalNavigation="Contained"`
 - Each entry shows a 32x32 icon (from the package manifest) and app name
-- Search box filters by app name (case-insensitive substring match)
+- Search box filters by app name (case-insensitive substring match). When nothing matches, the list says so
 - Selection via double-click or OK button
 - Selected app fills in the item's Name and Path (`shell:AppsFolder\{AUMID}`)
 - Uses the same `EditorTheme.xaml` for consistent visuals

@@ -231,18 +231,11 @@ public static class IconExtractor
                 return (false, null);
 
             var doc = XDocument.Load(manifestPath);
-            var ns = doc.Root?.GetDefaultNamespace() ?? XNamespace.None;
-            var uapNs = doc.Root?.GetNamespaceOfPrefix("uap")
-                ?? XNamespace.Get("http://schemas.microsoft.com/appx/manifest/uap/windows10");
-
-            var visualElements = doc.Descendants(uapNs + "VisualElements").FirstOrDefault();
-            var logoRelative = visualElements?.Attribute("Square44x44Logo")?.Value
-                ?? doc.Descendants(ns + "Logo").FirstOrDefault()?.Value;
-
-            if (string.IsNullOrEmpty(logoRelative))
+            var logo = StoreAppEnumerator.GetLogo(doc, aumid[(pfn.Length + 1)..]);
+            if (logo == null)
                 return (false, null);
 
-            var iconPath = StoreAppEnumerator.ResolveLogoPath(installPath, logoRelative!);
+            var iconPath = StoreAppEnumerator.ResolveLogoPath(installPath, logo);
             if (iconPath == null || !File.Exists(iconPath))
                 return (false, null);
 

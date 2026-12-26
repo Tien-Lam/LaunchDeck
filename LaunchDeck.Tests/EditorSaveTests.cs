@@ -118,6 +118,48 @@ public sealed class EditorSaveTests : IDisposable
         Assert.Equal(json, File.ReadAllText(path));
     }
 
+    // Prevents: changes made in a text editor, or by a sync tool, being replaced without a word.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AConfigChangedElsewhere_IsOnlyReplacedAfterAsking(bool agree)
+    {
+        var path = Path.Combine(_dir, "config.json");
+        File.WriteAllText(path, """{"items":[{"name":"One","path":"1.exe"}]}""");
+        var asked = 0;
+        var vm = new EditorViewModel(path, null) { ConfirmAction = (_, _) => { asked++; return agree; } };
+        vm.FocusLaunchedApps = false;
+        // The editor's own saves don't count.
+        Assert.True(vm.TrySave());
+        vm.FocusLaunchedApps = true;
+        Assert.True(vm.TrySave());
+        Assert.Equal(0, asked);
+
+        const string other = """{"items":[{"name":"Other","path":"2.exe"}]}""";
+        File.WriteAllText(path, other);
+        vm.FocusLaunchedApps = false;
+
+        Assert.Equal(agree, vm.TrySave());
+        Assert.Equal(1, asked);
+        Assert.Equal(!agree, vm.IsDirty);
+        Assert.Equal(!agree, File.ReadAllText(path) == other);
+    }
+
+    // Prevents: a damaged config that can't be replaced with an empty one, because nothing was changed.
+    [Fact]
+    public void ADamagedConfig_CanBeReplacedRightAway()
+    {
+        var path = Path.Combine(_dir, "config.json");
+        File.WriteAllText(path, "{");
+        var vm = new EditorViewModel(path, null);
+
+        Assert.True(vm.SaveCommand.CanExecute(null));
+        vm.SaveCommand.Execute(null);
+
+        Assert.False(vm.SaveCommand.CanExecute(null));
+        Assert.Equal(ConfigLoadStatus.Success, ConfigLoader.Load(path).Status);
+    }
+
     [Fact]
     public void DecliningValidationWarnings_DoesNotCountAsSaved()
     {

@@ -13,7 +13,7 @@
     <SolidColorBrush x:Key="CardBorder" Color="#15FFFFFF"/>
     <SolidColorBrush x:Key="TextPrimary" Color="White"/>
     <SolidColorBrush x:Key="TextSecondary" Color="#99FFFFFF"/>
-    <SolidColorBrush x:Key="TextTertiary" Color="#66FFFFFF"/>
+    <SolidColorBrush x:Key="TextTertiary" Color="#80FFFFFF"/>
     <SolidColorBrush x:Key="FallbackBadge" Color="#20FFFFFF"/>
     <SolidColorBrush x:Key="DangerForeground" Color="#FF99A4"/>
     <SolidColorBrush x:Key="PreviewBackdrop" Color="#181818"/>

@@ -123,6 +123,64 @@ public sealed class EditorWindowTests : IDisposable
         Assert.Contains("\"Typed\"", File.ReadAllText(Path.Combine(_dir, "config.json")));
     });
 
+    // Prevents: a save without a change, which replaces the backup with a copy of the same config.
+    [Fact]
+    public void SaveIsOff_UntilThereIsAChange() => WithWindow((window, vm) =>
+    {
+        var path = Path.Combine(_dir, "config.json");
+        var press = UseGamepad(window, []);
+        Assert.False(vm.SaveCommand.CanExecute(null));
+        press(GamepadButtons.Menu);
+        Assert.False(File.Exists(path + ".bak"));
+
+        vm.Tiles[1].BeginRename();
+        Assert.True(vm.SaveCommand.CanExecute(null));
+        vm.Tiles[1].RenameText = "Typed";
+        press(GamepadButtons.Menu);
+
+        Assert.True(File.Exists(path + ".bak"));
+        Assert.Equal("Typed", vm.Tiles[1].Name);
+        Assert.False(vm.SaveCommand.CanExecute(null));
+    });
+
+    // Prevents: a name being typed getting lost when a shoulder button shows another page.
+    [Fact]
+    public void SwitchingPagesWithAController_KeepsTheNameBeingTyped() => WithWindow((window, vm) =>
+    {
+        var press = UseGamepad(window, []);
+        vm.Tiles[1].BeginRename();
+        vm.Tiles[1].RenameText = "Typed";
+
+        press(GamepadButtons.RightShoulder);
+        Assert.Same(vm.Pages[1], vm.SelectedPage);
+        press(GamepadButtons.LeftShoulder);
+
+        Assert.Equal("Typed", vm.Tiles[1].Name);
+    });
+
+    [Theory]
+    [InlineData("Save", true, true)]
+    [InlineData("Don't Save", true, false)]
+    [InlineData("Cancel", false, false)]
+    public void ClosingWithChanges_DoesWhatTheButtonSays(string button, bool closes, bool saves) => WithWindow((window, vm) =>
+    {
+        vm.Tiles[0].Name = "Changed";
+        window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
+        {
+            var dialog = window.OwnedWindows[0]!;
+            var buttons = FindAll<Button>(dialog).ToDictionary(b => (string)b.Content);
+            // Closes the dialog also when the button isn't there, so that the test can't hang.
+            if (buttons.TryGetValue(button, out var found)) found.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            else dialog.Close();
+        });
+
+        window.Close();
+
+        Assert.Equal(closes, !window.IsVisible);
+        Assert.Equal(saves, File.ReadAllText(Path.Combine(_dir, "config.json")).Contains("Changed"));
+        Assert.Equal(!saves, vm.IsDirty);
+    });
+
     // Prevents: an update of LaunchDeck closing the editor and losing the changes.
     [Fact]
     public void UnsavedChanges_IncludeANameBeingTyped() => WithWindow((window, vm) =>
@@ -729,9 +787,9 @@ public sealed class EditorWindowTests : IDisposable
         Assert.Equal(
         [
             "Pages", vm.Pages[0].AutomationName, "+ Add page", "Page options", vm.Tiles[0].AutomationName,
-            // "Move earlier" is off for the first tile, and undo and redo while there is nothing to undo.
+            // "Move earlier" is off for the first tile, and undo, redo and save while there is no change.
             "Name", "Path", "Browse Path", "1 × 1", "2 × 1", "2 × 2", "Move later", "Move to page", "Delete", "More options",
-            "+ Add item", "Settings", "Save"
+            "+ Add item", "Settings"
         ], GetTabOrder(window));
 
         window.Width = 600;
@@ -739,7 +797,7 @@ public sealed class EditorWindowTests : IDisposable
         Assert.Equal(
         [
             "Pages", vm.Pages[0].AutomationName, "+ Add page", "Page options", vm.Tiles[0].AutomationName,
-            "Edit", "Move later", "Delete", "+ Add item", "Settings", "Save"
+            "Edit", "Move later", "Delete", "+ Add item", "Settings"
         ], GetTabOrder(window));
     });
 

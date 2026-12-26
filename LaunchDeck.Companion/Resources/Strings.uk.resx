@@ -15,9 +15,9 @@
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - редактор конфігурації</value></data>
   <data name="ExeApplication" xml:space="preserve"><value>EXE-програма</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>Виконувані файли (*.exe)|*.exe</value></data>
-  <data name="FocusLaunchedApps" xml:space="preserve"><value>Фокусувати запущені програми</value></data>
-  <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>Переміщує запущені програми, URL-адреси та Store-програми на передній план, коли Windows виявляє вікно.</value></data>
-  <data name="ImageFilter" xml:space="preserve"><value>Зображення (*.png;*.ico;*.jpg;*.bmp)|*.png;*.ico;*.jpg;*.bmp</value></data>
+  <data name="FocusLaunchedApps" xml:space="preserve"><value>Показувати запущені програми поверх інших</value></data>
+  <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>Показує вікно запущеної програми або сайту поверх інших вікон, якщо це дозволяє Windows.</value></data>
+  <data name="ImageFilter" xml:space="preserve"><value>Зображення (*.png;*.ico;*.jpg;*.jpeg;*.bmp)|*.png;*.ico;*.jpg;*.jpeg;*.bmp</value></data>
   <data name="ItemCountMany" xml:space="preserve"><value>елементів: {0}</value></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} елемент</value></data>
   <data name="LoadingInstalledApps" xml:space="preserve"><value>Завантаження встановлених програм...</value></data>
@@ -88,7 +88,7 @@
   <data name="MoveToPageToolTip" xml:space="preserve"><value>Елемент буде додано в кінець цієї сторінки</value></data>
   <data name="MaxColumnsToolTip" xml:space="preserve"><value>У вузьких вікнах їх менше. Ширші плитки звужуються до цієї кількості стовпців.</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>Показувати назви на плитках</value></data>
-  <data name="WindowWidth" xml:space="preserve"><value>Ширина віджета</value></data>
+  <data name="WindowWidth" xml:space="preserve"><value>Ширина попереднього перегляду</value></data>
   <data name="ColumnsShown" xml:space="preserve"><value>Стовпців: {0}</value></data>
   <data name="MaxColumnsLabel" xml:space="preserve"><value>Максимум стовпців</value></data>
   <data name="CellSizeLabel" xml:space="preserve"><value>Розмір плитки</value></data>
@@ -103,4 +103,8 @@
   <data name="Close" xml:space="preserve"><value>Закрити</value></data>
   <data name="MoreOptions" xml:space="preserve"><value>Інші параметри</value></data>
   <data name="PageOptions" xml:space="preserve"><value>Параметри сторінки</value></data>
+  <data name="ConfigChangedTitle" xml:space="preserve"><value>Конфігурацію змінено в іншому місці</value></data>
+  <data name="ConfigChangedMessage" xml:space="preserve"><value>Файл конфігурації змінився відтоді, як ви відкрили або востаннє зберегли його тут. Під час збереження його буде замінено тим, що показано в редакторі.</value></data>
+  <data name="NoAppsFound" xml:space="preserve"><value>Програм не знайдено.</value></data>
+  <data name="KeyEscape" xml:space="preserve"><value>Esc</value></data>
 </root>

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using LaunchDeck.Companion.Localization;
 using LaunchDeck.Shared;
 
@@ -27,6 +28,8 @@ public class EditorModel
     private int _savedRevision;
     private int _lastRevision;
     private string? _typingIn;
+    /// <summary>The file's text when it was last loaded or saved here, or null if there was none.</summary>
+    private string? _knownText;
 
     public EditorModel()
     {
@@ -80,6 +83,8 @@ public class EditorModel
 
     public void Load(string configPath)
     {
+        // Read first. A change made in between then causes a needless question instead of being lost.
+        _knownText = ReadText(configPath);
         var result = ConfigLoader.Load(configPath);
         _config = result.Config ?? new LaunchDeckConfig();
         LoadError = result.ErrorMessage;
@@ -89,6 +94,23 @@ public class EditorModel
         _history.Clear();
         EndTyping();
         _savedRevision = _revision;
+    }
+
+    /// <summary>Whether another program or the user changed the file since it was loaded or saved here.</summary>
+    public bool IsChangedOnDisk(string configPath) =>
+        ReadText(configPath) is { } text && text != _knownText;
+
+    /// <summary>The file's text, or null if it doesn't exist or can't be read. Saving then reports the reason.</summary>
+    private static string? ReadText(string path)
+    {
+        try
+        {
+            return File.Exists(path) ? File.ReadAllText(path) : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
     }
 
     public PageLayout Arrange(double viewportWidth) => GridLayout.Arrange(Items, Layout, viewportWidth);
@@ -423,7 +445,9 @@ public class EditorModel
         if (string.IsNullOrWhiteSpace(item.Name))
             issues.Add(ItemIssue.EmptyName);
 
-        if (string.IsNullOrWhiteSpace(item.Path))
+        // A new URL item starts with the scheme.
+        if (string.IsNullOrWhiteSpace(item.Path) ||
+            (item.Type == LaunchItemType.Url && item.Path.Trim().ToLowerInvariant() is ("http://" or "https://")))
             issues.Add(ItemIssue.EmptyPath);
         else if (item.Type == LaunchItemType.Url &&
                  !item.Path.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
@@ -472,6 +496,8 @@ public class EditorModel
         // Later typing becomes its own step, so that undoing it returns to what was saved.
         EndTyping();
         _savedRevision = _revision;
+        _knownText = ReadText(configPath);
+        LoadError = null;
         onSaved?.Invoke();
     }
 

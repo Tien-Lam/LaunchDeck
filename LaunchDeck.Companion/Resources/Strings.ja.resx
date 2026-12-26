@@ -15,9 +15,9 @@
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - 設定エディター</value></data>
   <data name="ExeApplication" xml:space="preserve"><value>EXE アプリケーション</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>実行可能ファイル (*.exe)|*.exe</value></data>
-  <data name="FocusLaunchedApps" xml:space="preserve"><value>起動したアプリにフォーカス</value></data>
-  <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>Windows がウィンドウを検出できる場合、起動したアプリ、URL、Store アプリを前面に表示します。</value></data>
-  <data name="ImageFilter" xml:space="preserve"><value>画像 (*.png;*.ico;*.jpg;*.bmp)|*.png;*.ico;*.jpg;*.bmp</value></data>
+  <data name="FocusLaunchedApps" xml:space="preserve"><value>起動したアプリを前面に表示する</value></data>
+  <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>Windows で可能な場合、起動したアプリや Web サイトのウィンドウをほかのウィンドウの前に表示します。</value></data>
+  <data name="ImageFilter" xml:space="preserve"><value>画像 (*.png;*.ico;*.jpg;*.jpeg;*.bmp)|*.png;*.ico;*.jpg;*.jpeg;*.bmp</value></data>
   <data name="ItemCountMany" xml:space="preserve"><value>{0} 個の項目</value></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} 個の項目</value></data>
   <data name="LoadingInstalledApps" xml:space="preserve"><value>インストール済みアプリを読み込んでいます...</value></data>
@@ -88,7 +88,7 @@
   <data name="MoveToPageToolTip" xml:space="preserve"><value>そのページの末尾に項目を追加します</value></data>
   <data name="MaxColumnsToolTip" xml:space="preserve"><value>幅の狭いウィンドウでは少なくなります。これより幅の広いタイルはこの列数に縮小されます。</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>タイルに名前を表示</value></data>
-  <data name="WindowWidth" xml:space="preserve"><value>ウィジェットの幅</value></data>
+  <data name="WindowWidth" xml:space="preserve"><value>プレビューの幅</value></data>
   <data name="ColumnsShown" xml:space="preserve"><value>列数: {0}</value></data>
   <data name="MaxColumnsLabel" xml:space="preserve"><value>最大列数</value></data>
   <data name="CellSizeLabel" xml:space="preserve"><value>タイルのサイズ</value></data>
@@ -103,4 +103,8 @@
   <data name="Close" xml:space="preserve"><value>閉じる</value></data>
   <data name="MoreOptions" xml:space="preserve"><value>その他のオプション</value></data>
   <data name="PageOptions" xml:space="preserve"><value>ページのオプション</value></data>
+  <data name="ConfigChangedTitle" xml:space="preserve"><value>構成がほかの場所で変更されました</value></data>
+  <data name="ConfigChangedMessage" xml:space="preserve"><value>構成ファイルは、ここで開いた後、または最後に保存した後に変更されています。保存すると、エディターに表示されている内容に置き換えられます。</value></data>
+  <data name="NoAppsFound" xml:space="preserve"><value>アプリが見つかりませんでした。</value></data>
+  <data name="KeyEscape" xml:space="preserve"><value>Esc</value></data>
 </root>
