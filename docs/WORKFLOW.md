@@ -1,22 +1,33 @@
 # Development Workflow
 
-GitHub Issues and [Projects](https://github.com/users/Tien-Lam/projects/3) are the source of truth for planning, implementation, review, testing and delivery. Workstreams retain the four prior project boundaries. GitHub also hosts source, PRs, checks, artifacts and releases. See [the migration index](linear-migration/README.md) for historical records and [the GitHub workflow](GITHUB_WORKFLOW.md) for current conventions.
+GitHub Issues and [Projects](https://github.com/users/Tien-Lam/projects/3) are the source of truth for planning, implementation, review, testing and delivery.
+
+| Product | Responsibility |
+| ------- | -------------- |
+| [Issues](https://github.com/Tien-Lam/LaunchDeck/issues) | Scope, ownership, decisions, sub-issues, dependencies and acceptance evidence |
+| [Projects](https://github.com/users/Tien-Lam/projects/3) | Status, priority and workstream |
+| [Milestones](https://github.com/Tien-Lam/LaunchDeck/milestones) | Delivery phases and their exit gates |
+| [Pull Requests](https://github.com/Tien-Lam/LaunchDeck/pulls) | Review and merge of code and documentation |
+| [Actions](https://github.com/Tien-Lam/LaunchDeck/actions) | Automated checks, builds and authorized publication |
+| [Releases](https://github.com/Tien-Lam/LaunchDeck/releases) | Release notes and packages |
+| [Wiki](https://github.com/Tien-Lam/LaunchDeck/wiki) | Links to the documents in this repository |
+
+## Documentation
+
+README.md, AGENTS.md and docs/ are canonical. Update the existing document in the same pull request as the change it describes. Do not copy specifications, workflows or task status to the wiki. Operational runbooks belong in Tien-Lam/runbooks. Temporary plans, full captures and full review reports stay in ignored local folders; put short, durable evidence on the issue and pull request.
 
 ## GitHub Projects workstream hierarchy
 
-Use the **LaunchDeck** GitHub Projects board linked above. Its Workstream field retains the four former Linear project boundaries:
+The board's Workstream field has four values:
 
-- [Layout Platform](https://github.com/Tien-Lam/LaunchDeck/blob/main/docs/linear-migration/projects/P-TIE-5.md)
-  owns configuration, migration, persistence, shared placement, and automated
-  layout confidence.
-- [Widget Experience](https://github.com/Tien-Lam/LaunchDeck/blob/main/docs/linear-migration/projects/P-TIE-8.md)
-  owns the Game Bar renderer, pages, focus navigation, and widget runtime.
-- [Live Grid Editor](https://github.com/Tien-Lam/LaunchDeck/blob/main/docs/linear-migration/projects/P-TIE-7.md)
-  owns the WPF editing experience, direct manipulation, layout controls, and
-  page management.
-- [Delivery & Quality](https://github.com/Tien-Lam/LaunchDeck/blob/main/docs/linear-migration/projects/P-TIE-6.md)
-  owns workflow, CI/review gates, cross-project release readiness, and final
-  release acceptance.
+- **Layout Platform** owns configuration, migration, persistence, shared
+  placement, and automated layout confidence.
+- **Widget Experience** owns the Game Bar renderer, pages, focus navigation,
+  and widget runtime.
+- **Live Grid Editor** owns the WPF editing experience, direct manipulation,
+  layout controls, and page management.
+- **Delivery & Quality** owns workflow, CI/review gates, cross-project release
+  readiness, and final release acceptance.
 
 Each workstream is organized as:
 
@@ -299,9 +310,8 @@ retry remains possible. The legacy tag-triggered
 `.github/workflows/release.yml` is retired and must remain disabled, preventing
 historical tags from executing historical publishing logic.
 
-Branch protection is GitHub repository state and cannot be committed. TIE-252
-commits the desired state in `.github/main-branch-protection.json` and applies
-it after the workflow change is merged:
+Branch protection is GitHub repository state and cannot be committed. The
+desired state is in `.github/main-branch-protection.json`. Apply it with:
 
 ```bash
 gh api --method PUT repos/Tien-Lam/LaunchDeck/branches/main/protection \

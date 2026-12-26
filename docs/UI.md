@@ -40,6 +40,7 @@ All colors are defined as `SolidColorBrush` resources in `LaunchDeckWidget.xaml`
 | `TileBackgroundPressed`        | `#252525`   | Tile background when pressed               |
 | `LaunchSuccessBrush`           | `#4D107C10` | Launch success overlay (Xbox green at 30%) |
 | `LaunchFailureBrush`           | `#4DC42B1C` | Launch failure overlay (red at 30%)        |
+| `TileFocusBorder`              | `#60FFFFFF` | Border of the focused tile                 |
 | `FailureBorderBrush`           | `#FF99A4`   | Border of a tile that failed to launch, and the message about it |
 | `ButtonBackground`             | `#2D2D2D`   | Edit button resting background             |
 | `ButtonBackgroundPointerOver`  | `#383838`   | Edit button hover background               |
@@ -203,7 +204,6 @@ Arrow keys, the D-pad and the left stick are handled in `OnPreviewKeyDown`, whic
 - **Down** from the lowest tiles goes to the current page's tab, or to the edit button when there is one page.
 - **Left and Right** in the bottom row move through the tabs and then the edit button. A tab opens its page only when activated.
 - **Up** from the bottom row returns to the page's remembered tile.
-- All tile colors are XAML resources, with no hardcoded values in code-behind.
 
 ---
 
@@ -239,10 +239,11 @@ The config editor (`EditorWindow`) is a WPF window with a live preview, tabs for
 - **TileViewModel** — one tile, and the panel's fields while it is selected. Edits are sent to the model by item ID, so an edit can only reach the item it was typed for.
 - **PageViewModel** — one page tab. Shares renaming in place with tiles through `RenamableViewModel`.
 - **TileIconLoader**, **IconSource** — icon loading, see [Editor Icons](#editor-icons).
-- **ControlStyles.xaml** — dark Windows 11 styles for the standard controls, merged by EditorTheme. WPF only has these itself in .NET 9 and later. A control type without a style here looks like Windows 7, so add one when the editor starts to use a new type
-- **EditorTheme.xaml** — shared resource dictionary with all colors, brushes, and styles (merged by both editor and picker windows)
-
+- **ControlStyles.xaml** — dark Windows 11 styles for the standard controls, merged by EditorTheme. WPF only has these itself in .NET 9 and later. A control type without a style here looks like Windows 7, so add one when the editor starts to use a new type.
+- **EditorTheme.xaml** — shared resource dictionary with all colors, brushes, and styles (merged by the editor, picker and dialog windows)
 - **EditorHistory** — undo and redo, see [Undo](#undo).
+- **Gamepad**, **SpatialFocus**, **OnScreenKeyboard** — controller and on-screen keyboard support, see [Moving, Resizing and Renaming](#moving-resizing-and-renaming).
+- **EditorManager**, **EditorProcess** — the editor's own process, see [Architecture](ARCHITECTURE.md#companion-lifecycle).
 
 The window's code-behind only follows the mouse and keyboard and opens dialogs. The view model decides what a drag, resize or shortcut does, so that can be tested without a window.
 
@@ -434,29 +435,6 @@ The editor includes a "Select Store App" picker dialog (`StoreAppPickerWindow`) 
 
 ---
 
-## Widget Window Sizing
-
-Configured in `Package.appxmanifest` under `GameBarWidget > Window > Size`:
-
-| Dimension  | Value (px) |
-|------------|------------|
-| Width      | 400        |
-| Height     | 350        |
-| MinWidth   | 300        |
-| MinHeight  | 250        |
-| MaxWidth   | 600        |
-| MaxHeight  | 500        |
-
-Resizing is enabled in both directions:
-- `Horizontal`: true
-- `Vertical`: true
-
-The widget is marked `PinningSupported`, `HomeMenuVisible`, `ActivateAfterInstall`, and `FavoriteAfterInstall`.
-
-With the default layout settings, the widget shows 4 columns at its default 400px width and 3 at the 300px minimum. Two columns of the largest allowed cells also fit 300px, so tiles are never cut off horizontally.
-
----
-
 ## Game Bar Activation Flow
 
 Defined in `App.xaml.cs`.
@@ -477,24 +455,26 @@ The widget is not a standalone app. If launched directly (e.g., from Start menu)
 1. Checks `args.Kind == ActivationKind.Protocol`.
 2. Verifies the URI scheme is `ms-gamebarwidget`.
 3. Casts to `XboxGameBarWidgetActivatedEventArgs` and checks `widgetArgs != null`.
-4. Creates a `Frame`, sets it as `Window.Current.Content`.
-5. Instantiates `XboxGameBarWidget` with the activation args, `CoreWindow`, and the frame.
-6. Navigates the frame to `LaunchDeckWidget` page.
-7. Calls `Window.Current.Activate()`.
+4. If this is not a launch activation (`IsLaunchActivation`), reloads the widget that is already open and stops here.
+5. Creates a `Frame`, sets it as `Window.Current.Content`.
+6. Instantiates `XboxGameBarWidget` with the activation args, `CoreWindow`, and the frame.
+7. Navigates the frame to `LaunchDeckWidget` page.
+8. Calls `Window.Current.Activate()`.
 
 ### OnBackgroundActivated (App Service)
 
 When the companion process connects via the `com.launchdeck.service` App Service:
 
-1. Captures the `AppServiceConnection` from `AppServiceTriggerDetails` and stores it in both a private field and the static `App.CompanionConnection` property.
-2. Calls `CompanionClient.RaiseCompanionConnected()` to notify subscribers that the connection is ready.
-3. Registers `CompanionClient.OnCompanionMessage` on `RequestReceived` for incoming IPC messages.
-4. Registers a `ServiceClosed` handler that nulls out `CompanionConnection` and calls `TryRelaunchCompanion()` (retries with exponential backoff: 1s, 2s, 4s).
-5. Registers a `Canceled` handler that disposes the connection (so the companion side sees the close), nulls references, and completes the deferral.
+1. Ignores a connection from another package.
+2. Captures the `AppServiceConnection` from `AppServiceTriggerDetails` and stores it in both a private field and the static `App.CompanionConnection` property.
+3. Calls `CompanionClient.RaiseCompanionConnected()` to notify subscribers that the connection is ready.
+4. Registers `CompanionClient.OnCompanionMessage` on `RequestReceived` for incoming IPC messages.
+5. Registers a `ServiceClosed` handler that nulls out `CompanionConnection` and calls `TryRelaunchCompanion()` (retries with exponential backoff: 1s, 2s, 4s).
+6. Registers a `Canceled` handler that disposes the connection (so the companion side sees the close), nulls references, and completes the deferral.
 
 ### Config Reload Triggers
 
-After initial load, the widget re-invokes `LoadConfigAsync()` on three events:
+After initial load, the widget re-invokes `LoadConfigAsync()` on three events, and when the app [resumes](#suspending-and-resuming):
 
 - **`CompanionClient.ConfigUpdated`** — fired when the companion notifies that config was saved (e.g., after the editor closes).
 - **`CompanionClient.CompanionConnected`** — fired when a new App Service connection is established (see `OnBackgroundActivated`), ensuring config is loaded even if the companion restarted.
@@ -505,40 +485,6 @@ These subscriptions are registered in `Start()` (guarded by `_eventsSubscribed`)
 ### Suspending and Resuming
 
 `OnSuspending` cancels the page's work, unsubscribes from its events and drops the companion connection. It keeps the widget, because Game Bar goes on with the same one after the app resumes. `OnResuming` then calls the page's `Start()`, which reconnects, reloads the config and subscribes again.
-
----
-
-## LaunchItem Model
-
-**File**: `LaunchDeck.Widget\Models\LaunchItem.cs`
-
-Implements `INotifyPropertyChanged` for data binding.
-
-| Property       | Type           | Binding     | Description                                     |
-|----------------|----------------|-------------|-------------------------------------------------|
-| `Id`           | `string`       | --          | Item ID from the config, used to track focus     |
-| `Name`         | `string`       | `x:Bind`    | Display label shown under the icon               |
-| `Type`         | `string`       | --          | Item type: `"exe"`, `"url"`, or `"store"`        |
-| `Path`         | `string`       | --          | Launch target (file path, URL, or store URI)     |
-| `Args`         | `string?`      | --          | Optional command-line arguments (EXE only)       |
-| `CustomIconPath` | `string?`    | --          | Optional user-specified icon file path           |
-| `Metrics`      | `TileMetrics`  | `OneWay`    | Icon and label arrangement; updated on resize    |
-| `IconSource`   | `BitmapImage?` | `OneWay`    | Resolved icon for display; raises PropertyChanged |
-
-`IconSource` and `Metrics` raise change notifications, because icons load after the tile is shown and the arrangement changes on resize. The other properties are fixed when the tile is created.
-
-### Icon Resolution Order
-
-In `LoadIconsAsync()`, icons are resolved per item in priority order:
-
-1. **Custom icon** -- If `CustomIconPath` is set, call `CompanionClient.LoadCustomIconAsync(iconPath)` to load the image file as base64 PNG data via the companion process.
-2. **Type-based** -- If no custom icon:
-   - `Type == "exe"`: call `CompanionClient.ExtractIconAsync(path)` to extract the EXE's embedded icon.
-   - `Type == "url"`: call `CompanionClient.FetchFaviconAsync(path)` to download the site's favicon.
-   - `Type == "store"`: extract the AUMID from the `shell:AppsFolder\` path, then call `CompanionClient.ExtractStoreIconAsync(aumid)` to load the app's icon from its package manifest.
-3. **Default fallback** -- On failure or null, fall back to a default asset:
-   - `"url"` type: `ms-appx:///Assets/DefaultGlobe.png`
-   - All others: `ms-appx:///Assets/DefaultApp.png`
 
 ---
 

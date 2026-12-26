@@ -189,7 +189,7 @@ uninstall scripts.
 
 ### Prerequisites
 
-- Visual Studio 2022 with the **Universal Windows Platform development** workload
+- Visual Studio 2026 with the **Universal Windows Platform development** workload. The GitHub workflows build with it, and [.NET 10 SDK 10.0.200 and later need it](https://learn.microsoft.com/en-us/dotnet/core/porting/versioning-sdk-msbuild-vs)
 - Windows SDK 10.0.26100.0 (required as `TargetPlatformVersion`; minimum platform version is 10.0.19041.0)
 - .NET 10 SDK (builds Companion, which runs on .NET Framework 4.8)
 - NuGet packages:
@@ -210,7 +210,7 @@ The `deploy.ps1` script is the primary deployment method. It performs these step
 2. Builds the full solution with MSBuild (`AppxBundle=Never`, Debug plus the selected platform).
 3. Locates the `.msix` (or `.msixbundle`) in `LaunchDeck.Package\AppPackages`.
 4. Extracts the MSIX to a platform-specific layout directory such as `LaunchDeck.Package\bin\x64\Debug\AppX` or `LaunchDeck.Package\bin\ARM64\Debug\AppX` using `ZipFile`. For `.msixbundle` files, extracts the bundle first, then the matching platform `.msix`.
-5. Removes any existing `LaunchDeck` package registration via `Remove-AppxPackage`.
+5. Removes any existing `LaunchDeck` package registration via `Remove-AppxPackage`. Windows then deletes the app's [private folder](CONFIG.md#private-copy-for-the-installed-app), usually with your config in it, so copy the config first if you want to keep it.
 6. Registers the extracted layout via `Add-AppxPackage -Register` (loose-file registration, no signing needed).
 
 ```powershell
@@ -224,14 +224,9 @@ The deploy script defaults to `x64`; use `-Platform ARM64` when deploying locall
 
 You can also deploy via Visual Studio's F5 (Start Debugging) or Deploy command. Set `LaunchDeck.Package` as the startup project and deploy.
 
-### Steps (deploy.ps1)
-
-1. Run `.\deploy.ps1` from the solution root.
-2. Open Game Bar with `Win+G`. The LaunchDeck widget should appear in the widget menu.
-
 ### Uninstall
 
-Run `.\Uninstall.ps1` to remove the registered package and clean up cached data.
+Run `.\Uninstall.ps1` as Administrator to remove the package, the development certificates, the cached icons, the log and your config. Copy the config first if you want to keep it.
 
 ---
 
@@ -257,7 +252,7 @@ LaunchDeck.Package/
     (System.Text.Json and its dependencies, translations)
 ```
 
-Package signing is disabled (`AppxPackageSigningEnabled=false`), which is appropriate for local development deployment via Visual Studio.
+Package signing is disabled in the project (`AppxPackageSigningEnabled=false`), which is appropriate for local development deployment. The **Build MSIX** workflow turns it on.
 
 ---
 
@@ -309,7 +304,7 @@ Window sizing:
 | Height | 350 | 250 | 500 |
 | Width | 400 | 300 | 600 |
 
-Both horizontal and vertical resizing are enabled.
+Both horizontal and vertical resizing are enabled. With the default layout settings, the widget shows 4 columns at its default width and 3 at the minimum. Two columns of the largest allowed cells also fit the minimum, so tiles are never cut off horizontally.
 
 #### 2. App Service (`windows.appService`)
 
@@ -341,7 +336,7 @@ Declares the companion as a full-trust desktop process that runs outside the UWP
 </Extension>
 ```
 
-This registers 22 COM proxy/stub interfaces required for the Game Bar SDK to communicate with the widget across process boundaries. The interfaces include `IXboxGameBarWidgetHost` (versions 1-6), `IXboxGameBarWidgetPrivate` (versions 1-4), `IXboxGameBarWidgetControlHost`, `IXboxGameBarWidgetForegroundWorkerHost`, `IXboxGameBarWidgetForegroundWorkerPrivate`, `IXboxGameBarWidgetActivatedEventArgsPrivate`, `IXboxGameBarNavigationKeyCombo`, `IXboxGameBarAppTargetHost`, `IXboxGameBarAppTargetInfo`, `IXboxGameBarActivityHost`, `IXboxGameBarHotkeyManagerHost`, `IXboxGameBarWidgetAuthHost`, `IXboxGameBarWidgetNotificationHost`, and `IXboxGameBarWidgetNotificationPrivate`. These are standard boilerplate required by `Microsoft.Gaming.XboxGameBar` and should not be modified.
+This registers 22 COM proxy/stub interfaces required for the Game Bar SDK to communicate with the widget across process boundaries. These are standard boilerplate required by `Microsoft.Gaming.XboxGameBar` and should not be modified.
 
 ### Capabilities
 
@@ -394,7 +389,7 @@ Or in Visual Studio: **Build > Clean Solution**, then **Build > Rebuild Solution
 
 **Symptom:** Build fails with missing package errors.
 
-**Fix:** Ensure NuGet restore runs before build. Use the `/restore` flag with MSBuild, or run `nuget restore LaunchDeck.sln` separately. The Widget project uses `packages.config`-style references through the UWP SDK toolchain, not SDK-style `PackageReference` (though they are declared inline in the csproj).
+**Fix:** Ensure NuGet restore runs before build. Use the `/restore` flag with MSBuild, or run `nuget restore LaunchDeck.sln` separately. The Widget project is not SDK-style, but it also declares its packages as `PackageReference` items in the csproj.
 
 ## See Also
 

@@ -34,13 +34,9 @@ Or build from source — see [Build](#build) and [Deploy](#deploy) below.
 - Brings launched apps to the front by default, with a setting to turn foreground forcing off
 - Localized app, widget, and editor strings for English, Spanish, French, German, Japanese, Brazilian Portuguese, Russian, Ukrainian, Simplified Chinese, and Traditional Chinese
 
-## Work Tracking
-
-Use [GitHub Issues](https://github.com/Tien-Lam/LaunchDeck/issues) for bugs, features and delivery evidence, and [GitHub Projects](https://github.com/users/Tien-Lam/projects/3) for status, workstreams and phases. Read the [development workflow](docs/WORKFLOW.md) before contributing. Interactive MSIX, Game Bar, touch/controller and subjective UX checks remain in each workstream’s final manual milestone. [The migration index](docs/linear-migration/README.md) retains historical specifications and Linear aliases.
-
 ## Configuration
 
-Items are stored in `%LOCALAPPDATA%\LaunchDeck\config.json`. Use the built-in editor (gear button in the widget) to manage items, or edit the JSON directly:
+Use the built-in editor (gear button in the widget) to manage items, or edit `config.json` directly. It is in `%LOCALAPPDATA%\LaunchDeck`, or, once the installed app has saved it, usually in the app's [private folder](docs/CONFIG.md#private-copy-for-the-installed-app):
 
 ```json
 {
@@ -68,11 +64,11 @@ Items are stored in `%LOCALAPPDATA%\LaunchDeck\config.json`. Use the built-in ed
 }
 ```
 
-Each item needs `name`, `type`, and `path`. Optional fields include `args` (command-line arguments for EXE items) and `icon` (custom icon image path, overrides auto-extraction). The top-level `focusLaunchedApps` setting defaults to `true`; set it to `false` to leave foreground ownership entirely to Windows, Game Bar, and the launched app. See [`config.sample.json`](config.sample.json) for a full example and the [config reference](docs/CONFIG.md) for every field.
+Each item needs `name`, `type`, and `path`. Optional fields include `args` (command-line arguments for EXE items), `icon` (custom icon image path, overrides auto-extraction), and `columnSpan` and `rowSpan` (tile size). The top-level `focusLaunchedApps` setting defaults to `true`; set it to `false` to leave foreground ownership entirely to Windows, Game Bar, and the launched app. See [`config.sample.json`](config.sample.json) for a full example and the [config reference](docs/CONFIG.md) for every field.
 
 ### Upgrading an existing config
 
-Configs from version 1.1.6 and earlier keep working. LaunchDeck reads them without changing the file, and writes the new version 2 format only when you save from the editor. Each save keeps the previous config as `config.json.bak`. The installed app may keep both in a [private folder](docs/CONFIG.md#private-copy-for-the-installed-app). Version 1.1.6 and earlier cannot read the new format, so [keep a copy of your old config](docs/CONFIG.md#going-back-to-version-116-or-earlier) if you may want to go back.
+Configs from version 1.1.6 and earlier keep working. LaunchDeck reads them without changing the file, and writes the new version 2 format only when you save from the editor. Each save keeps the previous config as `config.json.bak`. Version 1.1.6 and earlier cannot read the new format, so [keep a copy of your old config](docs/CONFIG.md#going-back-to-version-116-or-earlier) if you may want to go back.
 
 ## Building from Source
 
@@ -157,9 +153,15 @@ archives for each architecture; see
 .\deploy.ps1 -Platform ARM64
 ```
 
-Builds the full solution with MSBuild and registers the package via loose-file deployment (no signing needed). The deploy script defaults to `x64`; use `-Platform ARM64` on Windows on Arm devices. Requires Visual Studio with the UWP workload installed. After deploying, open Game Bar (Win+G) and enable the LaunchDeck widget from the widget menu.
+Builds the full solution with MSBuild and registers the package via loose-file deployment (no signing needed). The deploy script defaults to `x64`; use `-Platform ARM64` on Windows on Arm devices. Requires Visual Studio with the UWP workload installed.
+
+The script removes an installed LaunchDeck first, and Windows then deletes the app's private folder. [Copy your config](docs/CONFIG.md#private-copy-for-the-installed-app) before you deploy if you want to keep it.
+
+After deploying, open Game Bar (Win+G) and enable the LaunchDeck widget from the widget menu.
 
 ### Uninstall
+
+This deletes your config, so copy it first if you want to keep it. Run the script as Administrator, because it also removes the development certificate:
 
 ```powershell
 .\Uninstall.ps1
@@ -181,7 +183,9 @@ Remove-Item "$env:LOCALAPPDATA\LaunchDeck" -Recurse -Force
 - [Deployment](docs/DEPLOYMENT.md) — build pipeline, VS deploy, manifest, troubleshooting
 - [Testing](docs/TESTING.md) — test coverage, boundaries, manual test checklist
 - [Workflow](docs/WORKFLOW.md) — GitHub planning, implementation, review, testing, and release process
+- [Release notes](RELEASE_NOTES.md) — what is new in the latest release
+- [Privacy policy](PRIVACY.md) — what is stored and what is looked up online
 
-## Documentation and workflow
+## Contributing
 
-Documentation stays in README.md and repository Markdown files, reviewed through GitHub Pull Requests. The [GitHub workflow](docs/GITHUB_WORKFLOW.md) names the products used for tracking, review, checks and releases; the existing [GitHub Wiki](https://github.com/Tien-Lam/LaunchDeck/wiki) links to canonical docs.
+Report bugs and ideas in [GitHub Issues](https://github.com/Tien-Lam/LaunchDeck/issues). Read the [development workflow](docs/WORKFLOW.md) before you send a change. Status and priorities are on the [project board](https://github.com/users/Tien-Lam/projects/3).

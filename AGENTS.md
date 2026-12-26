@@ -2,7 +2,7 @@
 
 ## GitHub Work Management
 
-- GitHub Issues and [Projects](https://github.com/users/Tien-Lam/projects/3) own planning, implementation, review, testing, documentation and release status. Follow docs/WORKFLOW.md and docs/GITHUB_WORKFLOW.md.
+- GitHub Issues and [Projects](https://github.com/users/Tien-Lam/projects/3) own planning, implementation, review, testing, documentation and release status. Follow docs/WORKFLOW.md.
 - Before changes, read the owning issue and confirm workstream, milestone, parent gate, labels, priority, acceptance criteria and blockers. Do not start blocked work. Assign it, set In Progress and use a codex/ branch containing the GitHub issue number.
 - Keep independently deliverable outcomes in native sub-issues. Add native blocked-by relations for prerequisites.
 - Before In Review, commit every intended file, confirm a clean working tree and record exact verification commands/results plus immutable commit and tree SHAs on the GitHub issue.
@@ -11,7 +11,7 @@
 - Ready PRs must fill the Independent review fields with the fresh /root/... session, exact lowercase commit/tree SHAs and result no findings. The pr-policy check rejects stale or hidden evidence. New titles use #<GitHub issue number>; historical TIE aliases remain accepted for migrated work.
 - Close as completed/Done only after matching acceptance, blockers completed, merge, required checks and final review evidence. Preserve canceled/unfinished dispositions and capability gaps.
 - Manual validation issues belong to the workstream’s final milestone. Do not perform installed-MSIX, Game Bar, touch/controller, hardware or subjective UX checks early.
-- GitHub Issues accept contributor reports directly; triage them into the same project, milestone and dependency model. No Linear mirroring is required.
+- GitHub Issues accept contributor reports directly; triage them into the same project, milestone and dependency model.
 
 ## Non-Interactive Shell Commands
 
@@ -55,7 +55,3 @@ rm -rf directory         # NOT: rm -r directory
 - The resulting Actions artifact contains the signed development MSIX,
   certificate, `Install.ps1`, and `Uninstall.ps1`. Installation and Game Bar
   testing still require Windows.
-
-## GitHub products and documentation
-
-Use GitHub Issues for scope and acceptance, GitHub Projects for status and priority, GitHub Pull Requests for review, GitHub Actions for automated verification and authorized publishing, and GitHub Releases for versioned releases. Keep README.md, AGENTS.md and repository Markdown docs canonical; an existing GitHub Wiki is a navigation index. Follow [the product map and documentation policy](docs/GITHUB_WORKFLOW.md).
