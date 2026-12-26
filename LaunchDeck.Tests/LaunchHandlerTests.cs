@@ -15,6 +15,25 @@ public class LaunchHandlerTests
         Assert.True(info.UseShellExecute);
     }
 
+    // Prevents: a program that finds its files relative to its folder failing, although it starts from File Explorer.
+    [Fact]
+    public void BuildProcessStartInfo_Exe_StartsInTheProgramsFolder()
+    {
+        var info = LaunchHandler.BuildProcessStartInfo("exe", @"C:\Windows\notepad.exe", null);
+
+        Assert.Equal(@"C:\Windows", info.WorkingDirectory);
+    }
+
+    // Prevents: an exception for commands that Windows looks up, and for paths that .NET Framework rejects.
+    [Theory]
+    [InlineData("calc.exe")]
+    [InlineData("\"C:\\Windows\\notepad.exe\"")]
+    [InlineData("")]
+    public void BuildProcessStartInfo_ExeThatIsNotAFile_KeepsTheDefaultFolder(string path)
+    {
+        Assert.Equal("", LaunchHandler.BuildProcessStartInfo("exe", path, null).WorkingDirectory);
+    }
+
     [Fact]
     public void BuildProcessStartInfo_ExeWithArgs_SetsArguments()
     {

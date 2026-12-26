@@ -53,6 +53,12 @@ public class EditorModel
     public string? LoadError { get; private set; }
 
     /// <summary>
+    /// The config exists but could not be opened, for example because another program is using it. Unlike a damaged one,
+    /// it can be fine, so it must not be replaced with an empty one. The editor closes instead.
+    /// </summary>
+    public bool IsUnavailable { get; private set; }
+
+    /// <summary>
     /// True when there are changes to save. Undoing back to the saved state makes this false again.
     /// Selecting items and switching pages don't count.
     /// </summary>
@@ -77,6 +83,7 @@ public class EditorModel
         var result = ConfigLoader.Load(configPath);
         _config = result.Config ?? new LaunchDeckConfig();
         LoadError = result.ErrorMessage;
+        IsUnavailable = result.Status == ConfigLoadStatus.LoadError;
         _currentPageId = _config.DefaultPageId;
         SelectedItemId = null;
         _history.Clear();
@@ -449,6 +456,9 @@ public class EditorModel
 
     public void Save(string configPath, Action? onSaved = null)
     {
+        if (IsUnavailable)
+            throw new InvalidOperationException("The config was never loaded.");
+
         Log.Write($"EditorModel.Save: pages={_config.Pages.Count}");
         try
         {

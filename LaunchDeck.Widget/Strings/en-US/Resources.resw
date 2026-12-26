@@ -7,14 +7,16 @@
   <data name="AppDescription" xml:space="preserve"><value>LaunchDeck Widget</value></data>
   <data name="AppDisplayName" xml:space="preserve"><value>LaunchDeck</value></data>
   <data name="EditConfigurationToolTip" xml:space="preserve"><value>Edit configuration</value></data>
-  <data name="EmptyInvalidConfigMessage" xml:space="preserve"><value>JSON parse error:
+  <data name="EmptyInvalidConfigMessage" xml:space="preserve"><value>The config file has a problem:
 {0}</value></data>
   <data name="EmptyInvalidConfigTitle" xml:space="preserve"><value>Invalid config file</value></data>
   <data name="EmptyLoadErrorTitle" xml:space="preserve"><value>Load error</value></data>
   <data name="EmptyNoAppsMessage" xml:space="preserve"><value>Click the gear button to add apps</value></data>
   <data name="EmptyNoAppsTitle" xml:space="preserve"><value>No apps configured</value></data>
   <data name="EmptyPageTitle" xml:space="preserve"><value>No apps on this page</value></data>
-  <data name="ErrorCompanionNoResponse" xml:space="preserve"><value>The companion app didn't respond</value></data>
-  <data name="ErrorCompanionNotConnected" xml:space="preserve"><value>The companion app isn't connected</value></data>
+  <data name="ErrorCompanionNoResponse" xml:space="preserve"><value>LaunchDeck's helper didn't respond. Press the gear button to try again.</value></data>
+  <data name="ErrorCompanionNotConnected" xml:space="preserve"><value>LaunchDeck's helper isn't running. Press the gear button to try again.</value></data>
+  <data name="ErrorEditorNotOpened" xml:space="preserve"><value>The editor couldn't be opened.</value></data>
+  <data name="LaunchFailed" xml:space="preserve"><value>Couldn't open {0}. {1}</value></data>
   <data name="LoadingText" xml:space="preserve"><value>Loading...</value></data>
 </root>

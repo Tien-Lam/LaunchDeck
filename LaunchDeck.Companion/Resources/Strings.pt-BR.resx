@@ -31,6 +31,9 @@
   <data name="Save" xml:space="preserve"><value>Salvar</value></data>
   <data name="SaveAndRefresh" xml:space="preserve"><value>Salvar e atualizar</value></data>
   <data name="SaveAnyway" xml:space="preserve"><value>Salvar mesmo assim?</value></data>
+  <data name="ConfigUnavailableMessage" xml:space="preserve"><value>Não é possível abrir o arquivo de configuração no momento. Outro programa pode estar usando-o. Tente novamente em instantes.
+
+{0}</value></data>
   <data name="LoadFailedMessage" xml:space="preserve"><value>O editor será aberto com uma lista vazia. Se você salvar, a configuração será substituída e o arquivo atual será mantido como config.json.invalid.
 
 {0}</value></data>

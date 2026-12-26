@@ -68,6 +68,39 @@ public class IconExtractorCustomIconTests
         }
     }
 
+    // Prevents: a photo set as an icon being sent to the widget at full size for every reload.
+    // Also covers the conversion of formats other than PNG.
+    [Theory]
+    [InlineData(".png", 1024, 512, 256, 128)]
+    [InlineData(".jpg", 300, 600, 128, 256)]
+    [InlineData(".bmp", 40, 20, 40, 20)]
+    [InlineData(".png", 2000, 1, 256, 1)]
+    public void LoadCustomIcon_ReturnsAPngOfAtMost256Pixels(string extension, int width, int height, int expectedWidth, int expectedHeight)
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + extension);
+        try
+        {
+            using (var image = new Bitmap(width, height))
+            {
+                using (var graphics = Graphics.FromImage(image)) graphics.Clear(Color.Red);
+                image.Save(path, extension == ".png" ? ImageFormat.Png : extension == ".bmp" ? ImageFormat.Bmp : ImageFormat.Jpeg);
+            }
+
+            var (success, data) = IconExtractor.LoadCustomIcon(path);
+
+            Assert.True(success);
+            using var icon = new Bitmap(new MemoryStream(data!));
+            Assert.Equal(ImageFormat.Png, icon.RawFormat);
+            Assert.Equal((expectedWidth, expectedHeight), (icon.Width, icon.Height));
+            var corner = icon.GetPixel(0, 0);
+            Assert.True(corner.A == 255 && corner.R > 240 && corner.G < 15, $"The corner is {corner}.");
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     [Fact]
     public void LoadCustomIcon_NonexistentFile_ReturnsFailure()
     {

@@ -8,6 +8,7 @@ using Windows.Foundation;
 using Windows.System;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Automation;
+using Windows.UI.Xaml.Automation.Peers;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Controls.Primitives;
 using Windows.UI.Xaml.Input;
@@ -31,7 +32,16 @@ public sealed partial class LaunchDeckWidget : Page
     private readonly object _ensureCompanionLock = new();
     private Task? _ensureCompanionTask;
     private int _launchGeneration;
+    private bool _initialFocusRequested;
+    private bool _waitingToLaunch;
+    private string? _failedItemId;
+    private bool _openingEditor;
     private const int FocusAfterCompanionLaunchDelayMs = 350;
+    private const int WebIconsAtOnce = 4;
+    // Longer than the companion normally takes to start. After this, the user is told that it isn't running.
+    private static readonly TimeSpan CompanionTimeout = TimeSpan.FromSeconds(8);
+    // Shown at once when the tiles are replaced, so that they don't go blank until the icons have loaded again.
+    private readonly Dictionary<(string Type, string Path, string? CustomIconPath), BitmapImage> _icons = new();
     private readonly WidgetState _state = new();
     private readonly Dictionary<string, Button> _tiles = new();
     private readonly Dictionary<string, ToggleButton> _pageTabs = new();
@@ -47,8 +57,6 @@ public sealed partial class LaunchDeckWidget : Page
     private void ApplyLocalizedText()
     {
         LoadingState.Text = Localization.Get("LoadingText");
-        EmptyStateTitle.Text = Localization.Get("EmptyNoAppsTitle");
-        EmptyStateMessage.Text = Localization.Get("EmptyNoAppsMessage");
         SetToolTip(EditButton, Localization.Get("EditConfigurationToolTip"));
         AutomationProperties.SetName(EditButton, Localization.Get("EditConfigurationToolTip"));
         AutomationProperties.SetName(IconProgress, Localization.Get("LoadingText"));
@@ -124,12 +132,13 @@ public sealed partial class LaunchDeckWidget : Page
                 await RestoreAfterLaunchAsync(_subscribedWidget);
 
             await EnsureCompanionAsync();
-            await LoadConfigAsync(requestInitialFocus: true);
-            // Suspended or closed during the load.
+            // Suspended or closed while the companion started.
             if (_released)
                 return;
 
+            // Before the load, whose icons can take a while. A save or a new connection during it must not be missed.
             SubscribeLifecycleEvents();
+            await LoadConfigAsync(requestInitialFocus: true);
         }
         catch (Exception ex)
         {
@@ -149,6 +158,8 @@ public sealed partial class LaunchDeckWidget : Page
         _released = true;
         // Showing the widget again is not reported after this.
         _hidden = false;
+        // A launch that waits for the companion must not go ahead when the widget is back, maybe hours later.
+        _launchGeneration++;
         _state.CancelWork();
         UnsubscribeLifecycleEvents();
     }
@@ -223,7 +234,12 @@ public sealed partial class LaunchDeckWidget : Page
 
     private async void OnConfigUpdated()
     {
-        await RunOnWidgetDispatcherAsync("ConfigUpdated", () => LoadConfigAsync());
+        await RunOnWidgetDispatcherAsync("ConfigUpdated", () =>
+        {
+            // The user may just have corrected what the message is about.
+            ShowMessage(null);
+            return LoadConfigAsync();
+        });
     }
 
     private async void OnCompanionConnected()
@@ -251,9 +267,12 @@ public sealed partial class LaunchDeckWidget : Page
         {
             _hidden = !visible;
             if (_hidden)
+            {
                 CloseToolTip();
+                ShowMessage(null);
+            }
 
-            // Until the other events are subscribed, the first load is still running or has failed.
+            // Until the other events are subscribed, the companion is still starting. The first load follows.
             return visible && _eventsSubscribed ? LoadConfigAsync() : Task.CompletedTask;
         });
     }
@@ -377,6 +396,8 @@ public sealed partial class LaunchDeckWidget : Page
 
     private async Task LoadConfigAsync(bool requestInitialFocus = false)
     {
+        // Kept until a load completes, because another one can replace this one.
+        _initialFocusRequested |= requestInitialFocus;
         var loadGeneration = _state.BeginLoad();
         ConfigLoadStatus status;
         LaunchDeckConfig? config = null;
@@ -393,16 +414,21 @@ public sealed partial class LaunchDeckWidget : Page
 
         // Redrawing drops focus from tiles and tabs, so note where it was. On activation the platform
         // may have focused the edit button by itself, so start from the tiles instead.
-        var previousFocus = requestInitialFocus ? null : GetFocusedTarget();
+        var previousFocus = _initialFocusRequested ? null : GetFocusedTarget();
         if (!_state.CompleteLoad(loadGeneration, status, config, error))
             return;
 
+        requestInitialFocus = _initialFocusRequested;
+        _initialFocusRequested = false;
+        ForgetUnusedIcons();
         Render();
+        // Not cleared, because connecting also reloads, just when a launch that waited for it can fail.
+        ShowFailedTile();
         LogLayout("load");
         var view = _state.View;
         if (requestInitialFocus || previousFocus != null)
             await RequestFocusAsync(FocusNavigator.Restore(_state, previousFocus), view);
-        await LoadIconsAsync(view);
+        await LoadIconsAsync(view, refresh: true);
     }
 
     /// <summary>Shows the current state, with new tabs and tiles. Does no file or IPC work; icons are loaded afterwards.</summary>
@@ -423,7 +449,7 @@ public sealed partial class LaunchDeckWidget : Page
         var ready = _state.Status == WidgetStatus.Ready;
         TileScroller.Visibility = ready ? Visibility.Visible : Visibility.Collapsed;
         LoadingState.Visibility = _state.Status == WidgetStatus.Loading ? Visibility.Visible : Visibility.Collapsed;
-        EmptyState.Visibility = ready || _state.Status == WidgetStatus.Loading ? Visibility.Collapsed : Visibility.Visible;
+        EmptyStateScroller.Visibility = ready || _state.Status == WidgetStatus.Loading ? Visibility.Collapsed : Visibility.Visible;
 
         switch (_state.Status)
         {
@@ -518,12 +544,13 @@ public sealed partial class LaunchDeckWidget : Page
         }
 
         // Focus stays on the tab; Up goes to the page's remembered tile.
+        ShowMessage(null);
         RenderPage();
         LogLayout("page");
         TileScroller.ChangeView(null, 0, null, true);
         try
         {
-            await LoadIconsAsync(_state.View);
+            await LoadIconsAsync(_state.View, refresh: false);
         }
         catch (Exception ex)
         {
@@ -533,8 +560,46 @@ public sealed partial class LaunchDeckWidget : Page
 
     private void SetEmptyText(string title, string message)
     {
+        var changed = EmptyStateTitle.Text != title || EmptyStateMessage.Text != message;
         EmptyStateTitle.Text = title;
         EmptyStateMessage.Text = message;
+        // Showing the widget reloads it, which must not repeat the same message.
+        if (changed)
+            Announce(EmptyStateMessage, $"{title}. {message}");
+    }
+
+    /// <summary>Shows a problem below the tiles, which stay usable, until the next action. Null hides it.</summary>
+    private void ShowMessage(string? message)
+    {
+        MessageBar.Visibility = message == null ? Visibility.Collapsed : Visibility.Visible;
+        MessageText.Text = message ?? "";
+        if (message != null)
+        {
+            Announce(MessageText, message);
+            return;
+        }
+
+        if (_failedItemId != null && _tiles.TryGetValue(_failedItemId, out var tile))
+            VisualStateManager.GoToState(tile, "NoLaunchFeedback", false);
+        _failedItemId = null;
+    }
+
+    private void ShowFailedTile()
+    {
+        if (_failedItemId == null || !_tiles.TryGetValue(_failedItemId, out var tile))
+            return;
+
+        // A new tile has no states before its template is applied.
+        tile.ApplyTemplate();
+        VisualStateManager.GoToState(tile, "LaunchFailed", false);
+    }
+
+    /// <summary>Has a screen reader read a text that appeared without getting the focus.</summary>
+    private static void Announce(TextBlock text, string announcement)
+    {
+        AutomationProperties.SetName(text, announcement);
+        var peer = FrameworkElementAutomationPeer.FromElement(text) ?? FrameworkElementAutomationPeer.CreatePeerForElement(text);
+        peer?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
     }
 
     private void CreateTiles()
@@ -551,6 +616,10 @@ public sealed partial class LaunchDeckWidget : Page
                 Content = item
             };
             AutomationProperties.SetName(tile, item.Name);
+            if (!item.Metrics.ShowLabel)
+                SetToolTip(tile, item.Name);
+            if (_icons.TryGetValue(item.IconKey, out var icon))
+                item.IconSource = icon;
             tile.Click += OnTileClick;
             tile.GotFocus += OnTileGotFocus;
             tile.LostFocus += OnTileLostFocus;
@@ -678,6 +747,16 @@ public sealed partial class LaunchDeckWidget : Page
         var to = FocusNavigator.Move(_state, from.Value, direction);
         if (to != null)
             GetControl(to.Value)?.Focus(FocusState.Keyboard);
+        else if (EmptyStateScroller.Visibility == Visibility.Visible && direction is FocusDirection.Up or FocusDirection.Down)
+            ScrollEmptyState(direction);
+    }
+
+    // A long list of errors has nothing to focus, so the arrow keys and the controller scroll it directly.
+    private void ScrollEmptyState(FocusDirection direction)
+    {
+        const double step = 48;
+        var offset = EmptyStateScroller.VerticalOffset + (direction == FocusDirection.Up ? -step : step);
+        EmptyStateScroller.ChangeView(null, offset, null);
     }
 
     private void OnTilesGettingFocus(UIElement sender, GettingFocusEventArgs args)
@@ -717,15 +796,26 @@ public sealed partial class LaunchDeckWidget : Page
     }
 
     /// <summary>Loads icons for the tiles on screen, stopping when they are replaced.</summary>
-    private async Task LoadIconsAsync(int view)
+    /// <param name="refresh">Whether to also load icons again that are already shown, because they can have changed.</param>
+    private async Task LoadIconsAsync(int view, bool refresh)
     {
-        if (view != _state.View || _tiles.Count == 0)
+        if (view != _state.View)
             return;
 
+        var items = _tiles.Values.Select(GetItem).Where(i => refresh || i.IconSource == null).ToList();
+        if (items.Count == 0)
+            return;
+
+        // Websites can take seconds to answer, so they must not hold up each other or the icons on this PC.
+        var fromWeb = items.ToLookup(i => i.Type == "url" && string.IsNullOrEmpty(i.CustomIconPath));
+        var web = new Queue<LaunchItem>(fromWeb[true]);
+        var local = new Queue<LaunchItem>(fromWeb[false]);
         IconProgress.IsActive = true;
         try
         {
-            await LoadIconsAsync(_tiles.Values.Select(GetItem).ToArray(), view);
+            var loads = Enumerable.Range(0, WebIconsAtOnce).Select(_ => LoadIconsAsync(web, view)).ToList();
+            loads.Add(LoadIconsAsync(local, view));
+            await Task.WhenAll(loads);
         }
         finally
         {
@@ -734,66 +824,70 @@ public sealed partial class LaunchDeckWidget : Page
         }
     }
 
-    private async Task LoadIconsAsync(LaunchItem[] items, int view)
+    private async Task LoadIconsAsync(Queue<LaunchItem> items, int view)
     {
-        foreach (var item in items)
+        while (items.Count > 0 && view == _state.View)
         {
-            if (view != _state.View) return;
-
-            byte[]? iconData = null;
-
-            // Custom icon takes priority over type-based extraction
-            if (!string.IsNullOrEmpty(item.CustomIconPath))
+            var item = items.Dequeue();
+            BitmapImage? icon = null;
+            try
             {
-                iconData = await CompanionClient.LoadCustomIconAsync(item.CustomIconPath!);
-                if (view != _state.View) return;
+                icon = await LoadIconAsync(item);
+            }
+            catch (Exception ex)
+            {
+                // A damaged image. The other tiles still need their icons.
+                LogWidgetException("LoadIcon", ex);
             }
 
-            // Fall back to type-based extraction
-            if (iconData == null)
-            {
-                if (item.Type == "exe")
-                {
-                    iconData = await CompanionClient.ExtractIconAsync(item.Path);
-                }
-                else if (item.Type == "url")
-                {
-                    iconData = await CompanionClient.FetchFaviconAsync(item.Path);
-                }
-                else if (item.Type == "store")
-                {
-                    var aumid = ExtractAumidFromPath(item.Path);
-                    if (aumid != null)
-                        iconData = await CompanionClient.ExtractStoreIconAsync(aumid);
-                }
-            }
+            if (view != _state.View)
+                return;
 
-            if (iconData != null)
-            {
-                try
-                {
-                    var bitmap = new BitmapImage();
-                    using (var stream = new Windows.Storage.Streams.InMemoryRandomAccessStream())
-                    {
-                        await stream.WriteAsync(iconData.AsBuffer());
-                        stream.Seek(0);
-                        await bitmap.SetSourceAsync(stream);
-                    }
-                    if (view != _state.View) return;
-                    item.IconSource = bitmap;
-                }
-                catch
-                {
-                    if (view != _state.View) return;
-                    SetDefaultIcon(item);
-                }
-            }
-            else
-            {
-                if (view != _state.View) return;
-                SetDefaultIcon(item);
-            }
+            if (icon != null)
+                _icons[item.IconKey] = icon;
+            // One that was loaded before is better than none, for example while the network is down.
+            item.IconSource = icon ?? item.IconSource ?? GetDefaultIcon(item);
         }
+    }
+
+    private static async Task<BitmapImage?> LoadIconAsync(LaunchItem item)
+    {
+        byte[]? iconData = null;
+
+        // Custom icon takes priority over type-based extraction
+        if (!string.IsNullOrEmpty(item.CustomIconPath))
+            iconData = await CompanionClient.LoadCustomIconAsync(item.CustomIconPath!);
+
+        if (iconData == null)
+        {
+            if (item.Type == "exe")
+                iconData = await CompanionClient.ExtractIconAsync(item.Path);
+            else if (item.Type == "url")
+                iconData = await CompanionClient.FetchFaviconAsync(item.Path);
+            else if (item.Type == "store" && ExtractAumidFromPath(item.Path) is { } aumid)
+                iconData = await CompanionClient.ExtractStoreIconAsync(aumid);
+        }
+
+        if (iconData == null)
+            return null;
+
+        var bitmap = new BitmapImage();
+        using var stream = new Windows.Storage.Streams.InMemoryRandomAccessStream();
+        await stream.WriteAsync(iconData.AsBuffer());
+        stream.Seek(0);
+        await bitmap.SetSourceAsync(stream);
+        return bitmap;
+    }
+
+    private void ForgetUnusedIcons()
+    {
+        // A failed load has no config, but the next one probably shows the same items again.
+        if (_state.Config == null)
+            return;
+
+        var used = new HashSet<(string, string, string?)>(_state.Config.Pages.SelectMany(p => p.Items).Select(LaunchItem.GetIconKey));
+        foreach (var key in _icons.Keys.Where(k => !used.Contains(k)).ToList())
+            _icons.Remove(key);
     }
 
     private void ApplyRequestedOpacity(double requestedOpacity)
@@ -811,40 +905,110 @@ public sealed partial class LaunchDeckWidget : Page
         return null;
     }
 
-    private void SetDefaultIcon(LaunchItem item)
+    private static BitmapImage GetDefaultIcon(LaunchItem item)
     {
         var assetName = item.Type == "url" ? "DefaultGlobe.png" : "DefaultApp.png";
-        item.IconSource = new BitmapImage(new Uri($"ms-appx:///Assets/{assetName}"));
+        return new BitmapImage(new Uri($"ms-appx:///Assets/{assetName}"));
     }
 
     private async void OnTileClick(object sender, RoutedEventArgs e)
     {
-        var tile = (Button)sender;
+        // Pressed again while the companion is still starting.
+        if (_waitingToLaunch)
+            return;
+
+        try
+        {
+            await LaunchAsync((Button)sender);
+        }
+        catch (Exception ex)
+        {
+            LogWidgetException("OnTileClick", ex);
+        }
+    }
+
+    private async Task LaunchAsync(Button tile)
+    {
         var item = GetItem(tile);
         // A failed reload clears the config; keep the default then.
         var focusLaunchedApps = _state.Config?.FocusLaunchedApps ?? true;
 
-        _launchGeneration++;
+        var launchGeneration = ++_launchGeneration;
+        ShowMessage(null);
+        VisualStateManager.GoToState(tile, "NoLaunchFeedback", false);
         var launchId = Guid.NewGuid().ToString("N");
-        CompanionClient.RemoteLog($"widget-launch[{launchId}]: click type={item.Type} path={item.Path} argsPresent={!string.IsNullOrWhiteSpace(item.Args)} focusSetting={focusLaunchedApps}");
+        CompanionClient.RemoteLog($"widget-launch[{launchId}]: click type={item.Type} target={LogText.DescribeTarget(item.Type, item.Path)} argsPresent={!string.IsNullOrWhiteSpace(item.Args)} focusSetting={focusLaunchedApps}");
 
         // Game Bar closes itself after its own launches, but not after the companion's.
         var launchedByGameBar = LaunchRoute.PrefersGameBar(item.Type, item.Args, focusLaunchedApps)
             && await TryLaunchWithGameBarAsync(item.Path, launchId);
-        var success = launchedByGameBar || await CompanionClient.LaunchAsync(
-            item.Type,
-            item.Path,
-            item.Args,
-            focusLaunchedApps,
-            launchId,
-            focusDelayMs: focusLaunchedApps ? FocusAfterCompanionLaunchDelayMs : 0);
+        string? error = null;
+        var success = launchedByGameBar;
+        if (!launchedByGameBar)
+        {
+            _waitingToLaunch = true;
+            try
+            {
+                if (!await WaitForCompanionAsync(launchGeneration))
+                    return;
+            }
+            finally
+            {
+                _waitingToLaunch = false;
+            }
 
-        // Go through the resting state so that repeating the same result plays again.
-        VisualStateManager.GoToState(tile, "NoLaunchFeedback", false);
-        VisualStateManager.GoToState(tile, success ? "LaunchSucceeded" : "LaunchFailed", false);
+            (success, error) = await CompanionClient.LaunchAsync(
+                item.Type,
+                item.Path,
+                item.Args,
+                focusLaunchedApps,
+                launchId,
+                focusDelayMs: focusLaunchedApps ? FocusAfterCompanionLaunchDelayMs : 0);
+        }
+
+        // A reload can have replaced the tile.
+        if (_tiles.TryGetValue(item.Id, out var current))
+            tile = current;
+        if (success)
+        {
+            VisualStateManager.GoToState(tile, "LaunchSucceeded", false);
+        }
+        else
+        {
+            _failedItemId = item.Id;
+            ShowFailedTile();
+            ShowMessage(Localization.Format("LaunchFailed", item.Name, error ?? "").TrimEnd());
+            // The message takes some of the tiles' space.
+            tile.StartBringIntoView();
+        }
 
         if (success && !launchedByGameBar)
             await TryMinimizeAfterCompanionLaunchAsync(launchId);
+    }
+
+    /// <summary>
+    /// After the widget was suspended, its tiles are back before the companion is. A press then waits instead of failing.
+    /// </summary>
+    /// <param name="launchGeneration">From when the user pressed the tile or button.</param>
+    /// <returns>
+    /// False if the user has closed Game Bar in the meantime, and no longer expects anything to open. True does not
+    /// mean that the companion is connected.
+    /// </returns>
+    private async Task<bool> WaitForCompanionAsync(int launchGeneration)
+    {
+        if (App.CompanionConnection == null)
+        {
+            IconProgress.IsActive = true;
+            try
+            {
+                await Task.WhenAny(EnsureCompanionAsync(), Task.Delay(CompanionTimeout));
+            }
+            finally
+            {
+                IconProgress.IsActive = false;
+            }
+        }
+        return !_released && !_hidden && launchGeneration == _launchGeneration;
     }
 
     private static async Task<bool> TryLaunchWithGameBarAsync(string path, string launchId)
@@ -916,19 +1080,27 @@ public sealed partial class LaunchDeckWidget : Page
 
     private async void OnEditClick(object sender, RoutedEventArgs e)
     {
-        EditButton.IsEnabled = false;
+        // Not by disabling the button, which would take the focus away from it.
+        if (_openingEditor)
+            return;
+
+        _openingEditor = true;
         try
         {
-            await EnsureCompanionAsync();
+            ShowMessage(null);
+            if (!await WaitForCompanionAsync(_launchGeneration))
+                return;
+
             if (!await CompanionClient.OpenEditorAsync())
-            {
-                _state.Fail(Localization.Get("ErrorCompanionNotConnected"));
-                Render();
-            }
+                ShowMessage(Localization.Get(App.CompanionConnection == null ? "ErrorCompanionNotConnected" : "ErrorEditorNotOpened"));
+        }
+        catch (Exception ex)
+        {
+            LogWidgetException("OnEditClick", ex);
         }
         finally
         {
-            EditButton.IsEnabled = true;
+            _openingEditor = false;
         }
     }
 }

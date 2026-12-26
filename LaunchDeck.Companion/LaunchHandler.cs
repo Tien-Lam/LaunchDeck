@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.IO;
 
 namespace LaunchDeck.Companion;
 
@@ -15,6 +16,7 @@ public static class LaunchHandler
             {
                 FileName = path,
                 Arguments = args ?? "",
+                WorkingDirectory = GetFolder(path),
                 UseShellExecute = true
             },
             "url" or "store" => new ProcessStartInfo
@@ -24,6 +26,17 @@ public static class LaunchHandler
             },
             _ => throw new ArgumentException($"Unknown launch type: {type}", nameof(type))
         };
+    }
+
+    /// <summary>
+    /// The program's own folder, as when it is started from File Explorer. Some programs only find their files there.
+    /// Empty, which keeps this process's folder, for a command that Windows looks up, such as "calc.exe".
+    /// </summary>
+    private static string GetFolder(string path)
+    {
+        // Checked first, because .NET Framework's Path methods throw for some characters.
+        if (!File.Exists(path) || !Path.IsPathRooted(path)) return "";
+        return Path.GetDirectoryName(path) ?? "";
     }
 
     public static (bool Success, string? Error, Process? Process) Launch(string type, string path, string? args)

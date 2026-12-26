@@ -42,18 +42,21 @@ internal static class StoreAppActivator
     [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface IApplicationActivationManager
     {
+        [PreserveSig]
         int ActivateApplication(
             [MarshalAs(UnmanagedType.LPWStr)] string appUserModelId,
             [MarshalAs(UnmanagedType.LPWStr)] string? arguments,
             ActivateOptions options,
             out uint processId);
 
+        [PreserveSig]
         int ActivateForFile(
             [MarshalAs(UnmanagedType.LPWStr)] string appUserModelId,
             nint itemArray,
             [MarshalAs(UnmanagedType.LPWStr)] string verb,
             out uint processId);
 
+        [PreserveSig]
         int ActivateForProtocol(
             [MarshalAs(UnmanagedType.LPWStr)] string appUserModelId,
             nint itemArray,

@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
@@ -9,6 +10,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml.Linq;
+using LaunchDeck.Shared;
 using Windows.Management.Deployment;
 
 namespace LaunchDeck.Companion;
@@ -16,7 +18,16 @@ namespace LaunchDeck.Companion;
 public static class IconExtractor
 {
     private static readonly HttpClient HttpClient = new(new HttpClientHandler { MaxConnectionsPerServer = 8 });
+    /// <summary>Larger custom images are scaled down, so that the widget doesn't receive and keep a whole photo per tile.</summary>
+    internal const int MaxCustomIconSize = 256;
+
+    private const int MaxUnknownImageBytes = 1024 * 1024;
+
     private static readonly string[] SupportedImageExtensions = { ".png", ".jpg", ".jpeg", ".bmp", ".ico" };
+
+    /// <summary>Domains reserved for private networks.</summary>
+    private static readonly string[] PrivateDomains =
+        { ".local", ".localhost", ".internal", ".intranet", ".corp", ".home", ".lan", ".home.arpa" };
 
     public static string GetCacheFileName(string inputPath)
     {
@@ -53,7 +64,7 @@ public static class IconExtractor
             if (bitmap == null)
                 return (false, null);
 
-            bitmap.Save(cacheFile, ImageFormat.Png);
+            WriteToCache(cacheFile, ToPng(bitmap));
             return (true, cacheFile);
         }
         catch (Exception)
@@ -68,11 +79,30 @@ public static class IconExtractor
         return $"https://www.google.com/s2/favicons?domain={uri.Host}&sz=64";
     }
 
+    /// <summary>
+    /// Whether a site can have a public favicon. The names of private servers and other apps' links must not be
+    /// sent to the favicon service, which couldn't find an icon for them anyway.
+    /// </summary>
+    internal static bool HasPublicHost(string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+            uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps ||
+            uri.HostNameType != UriHostNameType.Dns)
+            return false;
+
+        var host = uri.Host.TrimEnd('.');
+        return host.Contains('.') &&
+            !PrivateDomains.Any(domain => host.EndsWith(domain, StringComparison.OrdinalIgnoreCase));
+    }
+
     public static async Task<(bool Success, string? IconPath)> FetchFaviconAsync(
         string url, string cacheDir, CancellationToken cancellation = default)
     {
         try
         {
+            if (!HasPublicHost(url))
+                return (false, null);
+
             var cacheFile = Path.Combine(cacheDir, GetCacheFileName(url));
             if (File.Exists(cacheFile))
             {
@@ -83,13 +113,54 @@ public static class IconExtractor
 
             var faviconUrl = GetFaviconUrl(url);
             var bytes = await HttpClient.GetByteArrayAsync(faviconUrl, cancellation);
-            File.WriteAllBytes(cacheFile, bytes);
+            WriteToCache(cacheFile, bytes);
             return (true, cacheFile);
         }
         catch (Exception)
         {
             return (false, null);
         }
+    }
+
+    /// <summary>
+    /// Writes a complete file or none, so that an interrupted write isn't used as an icon later. Two lookups of the
+    /// same icon can also finish at once.
+    /// </summary>
+    private static void WriteToCache(string cacheFile, byte[] data)
+    {
+        var tempFile = $"{cacheFile}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            File.WriteAllBytes(tempFile, data);
+            ConfigLoader.ReplaceFile(tempFile, cacheFile);
+        }
+        catch (IOException) when (File.Exists(cacheFile) && DateTime.UtcNow - File.GetLastWriteTimeUtc(cacheFile) < TimeSpan.FromMinutes(1))
+        {
+            // Another lookup of the same icon has just written it, and is reading it.
+        }
+        finally
+        {
+            File.Delete(tempFile);
+        }
+    }
+
+    private static Image? OpenImage(Stream stream)
+    {
+        try
+        {
+            return Image.FromStream(stream, useEmbeddedColorManagement: false, validateImageData: false);
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
+    }
+
+    private static byte[] ToPng(Image image)
+    {
+        using var stream = new MemoryStream();
+        image.Save(stream, ImageFormat.Png);
+        return stream.ToArray();
     }
 
     public static (bool Success, byte[]? Data) LoadCustomIcon(string path)
@@ -107,23 +178,32 @@ public static class IconExtractor
             {
                 using var icon = new Icon(path);
                 using var bitmap = icon.ToBitmap();
-                using var ms = new MemoryStream();
-                bitmap.Save(ms, ImageFormat.Png);
-                return (true, ms.ToArray());
+                return (true, ToPng(bitmap));
             }
 
-            if (ext == ".png")
-            {
-                return (true, File.ReadAllBytes(path));
-            }
+            // Reads only the size at first, not the pixels.
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            using var image = OpenImage(stream);
+            if (image == null)
+                // Another format under this name. The widget may still have a decoder for it.
+                return ext == ".png" && stream.Length <= MaxUnknownImageBytes ? (true, File.ReadAllBytes(path)) : (false, null);
 
-            // jpg, jpeg, bmp -- convert to PNG
-            using (var bitmap = new Bitmap(path))
-            using (var ms = new MemoryStream())
+            var scale = (double)MaxCustomIconSize / Math.Max(image.Width, image.Height);
+            if (scale >= 1)
+                return (true, ext == ".png" ? File.ReadAllBytes(path) : ToPng(image));
+
+            using var smaller = new Bitmap(Math.Max(1, (int)(image.Width * scale)), Math.Max(1, (int)(image.Height * scale)));
+            using (var graphics = Graphics.FromImage(smaller))
+            using (var attributes = new ImageAttributes())
             {
-                bitmap.Save(ms, ImageFormat.Png);
-                return (true, ms.ToArray());
+                graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                // Otherwise the edges are blended with transparent pixels.
+                attributes.SetWrapMode(WrapMode.TileFlipXY);
+                graphics.DrawImage(image, new Rectangle(0, 0, smaller.Width, smaller.Height),
+                    0, 0, image.Width, image.Height, GraphicsUnit.Pixel, attributes);
             }
+            return (true, ToPng(smaller));
         }
         catch
         {

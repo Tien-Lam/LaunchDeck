@@ -14,12 +14,20 @@ public class LaunchItem : INotifyPropertyChanged
     {
         Id = config.Id;
         Name = config.Name;
-        Type = config.Type.ToString().ToLowerInvariant();
+        Type = GetTypeName(config);
         Path = config.Path;
         Args = config.Args;
         CustomIconPath = config.Icon;
         _metrics = metrics;
     }
+
+    /// <summary>Items with the same key have the same icon.</summary>
+    public (string Type, string Path, string? CustomIconPath) IconKey => (Type, Path, CustomIconPath);
+
+    public static (string Type, string Path, string? CustomIconPath) GetIconKey(LaunchItemConfig config) =>
+        (GetTypeName(config), config.Path, config.Icon);
+
+    private static string GetTypeName(LaunchItemConfig config) => config.Type.ToString().ToLowerInvariant();
 
     public string Id { get; }
     public string Name { get; }

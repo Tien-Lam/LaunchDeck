@@ -106,6 +106,13 @@ sealed partial class App : Application
 
         if (args.TaskInstance.TriggerDetails is AppServiceTriggerDetails details)
         {
+            // Any app can open this service. Another one must not take the companion's place, because it would
+            // get what the user launches and could show other tiles.
+            var caller = details.CallerPackageFamilyName;
+            if (!string.IsNullOrEmpty(caller) &&
+                !string.Equals(caller, Package.Current.Id.FamilyName, StringComparison.OrdinalIgnoreCase))
+                return;
+
             // Late events of an older connection must not affect a newer one.
             var deferral = args.TaskInstance.GetDeferral();
             var connection = details.AppServiceConnection;

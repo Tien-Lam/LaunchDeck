@@ -31,6 +31,9 @@
   <data name="Save" xml:space="preserve"><value>Зберегти</value></data>
   <data name="SaveAndRefresh" xml:space="preserve"><value>Зберегти й оновити</value></data>
   <data name="SaveAnyway" xml:space="preserve"><value>Усе одно зберегти?</value></data>
+  <data name="ConfigUnavailableMessage" xml:space="preserve"><value>Зараз не вдається відкрити файл конфігурації. Можливо, його використовує інша програма. Спробуйте ще раз трохи згодом.
+
+{0}</value></data>
   <data name="LoadFailedMessage" xml:space="preserve"><value>Редактор відкриється з порожнім списком. Під час збереження конфігурацію буде замінено, а поточний файл збережеться як config.json.invalid.
 
 {0}</value></data>

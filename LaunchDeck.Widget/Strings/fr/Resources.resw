@@ -7,14 +7,16 @@
   <data name="AppDescription" xml:space="preserve"><value>Widget LaunchDeck</value></data>
   <data name="AppDisplayName" xml:space="preserve"><value>LaunchDeck</value></data>
   <data name="EditConfigurationToolTip" xml:space="preserve"><value>Modifier la configuration</value></data>
-  <data name="EmptyInvalidConfigMessage" xml:space="preserve"><value>Erreur d'analyse JSON :
+  <data name="EmptyInvalidConfigMessage" xml:space="preserve"><value>Le fichier de configuration contient une erreur :
 {0}</value></data>
   <data name="EmptyInvalidConfigTitle" xml:space="preserve"><value>Fichier de configuration non valide</value></data>
   <data name="EmptyLoadErrorTitle" xml:space="preserve"><value>Erreur de chargement</value></data>
   <data name="EmptyNoAppsMessage" xml:space="preserve"><value>Cliquez sur le bouton d'engrenage pour ajouter des apps</value></data>
   <data name="EmptyNoAppsTitle" xml:space="preserve"><value>Aucune app configurée</value></data>
   <data name="EmptyPageTitle" xml:space="preserve"><value>Aucune app sur cette page</value></data>
-  <data name="ErrorCompanionNoResponse" xml:space="preserve"><value>L'app compagnon n'a pas répondu</value></data>
-  <data name="ErrorCompanionNotConnected" xml:space="preserve"><value>L'app compagnon n'est pas connectée</value></data>
+  <data name="ErrorCompanionNoResponse" xml:space="preserve"><value>Le programme auxiliaire de LaunchDeck n'a pas répondu. Appuyez sur le bouton d'engrenage pour réessayer.</value></data>
+  <data name="ErrorCompanionNotConnected" xml:space="preserve"><value>Le programme auxiliaire de LaunchDeck n'est pas en cours d'exécution. Appuyez sur le bouton d'engrenage pour réessayer.</value></data>
+  <data name="ErrorEditorNotOpened" xml:space="preserve"><value>Impossible d'ouvrir l'éditeur.</value></data>
+  <data name="LaunchFailed" xml:space="preserve"><value>Impossible d'ouvrir {0}. {1}</value></data>
   <data name="LoadingText" xml:space="preserve"><value>Chargement...</value></data>
 </root>

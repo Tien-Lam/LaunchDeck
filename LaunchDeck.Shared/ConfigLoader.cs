@@ -36,6 +36,11 @@ public static class ConfigLoader
         {
             return new ConfigLoadResult { Status = ConfigLoadStatus.ParseError, ErrorMessage = ex.Message };
         }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+        {
+            // In use by another program, or not allowed. The file itself may be fine.
+            return new ConfigLoadResult { Status = ConfigLoadStatus.LoadError, ErrorMessage = ex.Message };
+        }
     }
 
     /// <summary>The previous valid config, kept by each save.</summary>
@@ -104,8 +109,12 @@ public static class ConfigLoader
         if (!File.Exists(path) || new FileInfo(path).Length == 0)
             return;
 
+        var previous = Load(path);
+        if (previous.Status == ConfigLoadStatus.LoadError)
+            throw new IOException(previous.ErrorMessage);
+
         // An unreadable file must not push out the last good backup.
-        var keepPath = Load(path).Status == ConfigLoadStatus.Success ? GetBackupPath(path) : GetInvalidPath(path);
+        var keepPath = previous.Status == ConfigLoadStatus.Success ? GetBackupPath(path) : GetInvalidPath(path);
         File.Copy(path, backupTempPath, overwrite: true);
         // A copied read-only flag would make every later save fail to replace the backup.
         File.SetAttributes(backupTempPath, FileAttributes.Normal);
@@ -117,7 +126,7 @@ public static class ConfigLoader
     /// File.Replace can delete the destination and then fail, and .NET Standard 2.0 has no
     /// overwriting File.Move, so this calls the same Windows API that File.Move uses.
     /// </summary>
-    private static void ReplaceFile(string source, string destination)
+    public static void ReplaceFile(string source, string destination)
     {
         const int replaceExisting = 0x1;
         const int writeThrough = 0x8;

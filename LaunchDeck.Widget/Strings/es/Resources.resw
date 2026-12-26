@@ -7,14 +7,16 @@
   <data name="AppDescription" xml:space="preserve"><value>Widget de LaunchDeck</value></data>
   <data name="AppDisplayName" xml:space="preserve"><value>LaunchDeck</value></data>
   <data name="EditConfigurationToolTip" xml:space="preserve"><value>Editar configuración</value></data>
-  <data name="EmptyInvalidConfigMessage" xml:space="preserve"><value>Error al analizar JSON:
+  <data name="EmptyInvalidConfigMessage" xml:space="preserve"><value>El archivo de configuración tiene un problema:
 {0}</value></data>
   <data name="EmptyInvalidConfigTitle" xml:space="preserve"><value>Archivo de configuración no válido</value></data>
   <data name="EmptyLoadErrorTitle" xml:space="preserve"><value>Error de carga</value></data>
   <data name="EmptyNoAppsMessage" xml:space="preserve"><value>Haz clic en el botón de engranaje para agregar apps</value></data>
   <data name="EmptyNoAppsTitle" xml:space="preserve"><value>No hay apps configuradas</value></data>
   <data name="EmptyPageTitle" xml:space="preserve"><value>No hay apps en esta página</value></data>
-  <data name="ErrorCompanionNoResponse" xml:space="preserve"><value>La app complementaria no respondió</value></data>
-  <data name="ErrorCompanionNotConnected" xml:space="preserve"><value>La app complementaria no está conectada</value></data>
+  <data name="ErrorCompanionNoResponse" xml:space="preserve"><value>El proceso auxiliar de LaunchDeck no respondió. Pulsa el botón de engranaje para reintentarlo.</value></data>
+  <data name="ErrorCompanionNotConnected" xml:space="preserve"><value>El proceso auxiliar de LaunchDeck no se está ejecutando. Pulsa el botón de engranaje para reintentarlo.</value></data>
+  <data name="ErrorEditorNotOpened" xml:space="preserve"><value>No se pudo abrir el editor.</value></data>
+  <data name="LaunchFailed" xml:space="preserve"><value>No se pudo abrir {0}. {1}</value></data>
   <data name="LoadingText" xml:space="preserve"><value>Cargando...</value></data>
 </root>
