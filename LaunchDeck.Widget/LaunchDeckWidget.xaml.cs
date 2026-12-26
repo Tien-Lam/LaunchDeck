@@ -39,7 +39,7 @@ public sealed partial class LaunchDeckWidget : Page
     private const int FocusAfterCompanionLaunchDelayMs = 350;
     private const int WebIconsAtOnce = 4;
     // Longer than the companion normally takes to start. After this, the user is told that it isn't running.
-    private static readonly TimeSpan LaunchConnectionTimeout = TimeSpan.FromSeconds(8);
+    private static readonly TimeSpan CompanionTimeout = TimeSpan.FromSeconds(8);
     // Shown at once when the tiles are replaced, so that they don't go blank until the icons have loaded again.
     private readonly Dictionary<(string Type, string Path, string? CustomIconPath), BitmapImage> _icons = new();
     private readonly WidgetState _state = new();
@@ -807,8 +807,9 @@ public sealed partial class LaunchDeckWidget : Page
             return;
 
         // Websites can take seconds to answer, so they must not hold up each other or the icons on this PC.
-        var web = new Queue<LaunchItem>(items.Where(i => i.Type == "url"));
-        var local = new Queue<LaunchItem>(items.Where(i => i.Type != "url"));
+        var fromWeb = items.ToLookup(i => i.Type == "url" && string.IsNullOrEmpty(i.CustomIconPath));
+        var web = new Queue<LaunchItem>(fromWeb[true]);
+        var local = new Queue<LaunchItem>(fromWeb[false]);
         IconProgress.IsActive = true;
         try
         {
@@ -945,10 +946,16 @@ public sealed partial class LaunchDeckWidget : Page
         var success = launchedByGameBar;
         if (!launchedByGameBar)
         {
-            await WaitForCompanionToLaunchAsync();
-            // The user has closed Game Bar in the meantime, and no longer expects anything to start.
-            if (_released || _hidden || launchGeneration != _launchGeneration)
-                return;
+            _waitingToLaunch = true;
+            try
+            {
+                if (!await WaitForCompanionAsync(launchGeneration))
+                    return;
+            }
+            finally
+            {
+                _waitingToLaunch = false;
+            }
 
             (success, error) = await CompanionClient.LaunchAsync(
                 item.Type,
@@ -982,22 +989,26 @@ public sealed partial class LaunchDeckWidget : Page
     /// <summary>
     /// After the widget was suspended, its tiles are back before the companion is. A press then waits instead of failing.
     /// </summary>
-    private async Task WaitForCompanionToLaunchAsync()
+    /// <param name="launchGeneration">From when the user pressed the tile or button.</param>
+    /// <returns>
+    /// False if the user has closed Game Bar in the meantime, and no longer expects anything to open. True does not
+    /// mean that the companion is connected.
+    /// </returns>
+    private async Task<bool> WaitForCompanionAsync(int launchGeneration)
     {
-        if (App.CompanionConnection != null)
-            return;
-
-        _waitingToLaunch = true;
-        IconProgress.IsActive = true;
-        try
+        if (App.CompanionConnection == null)
         {
-            await Task.WhenAny(EnsureCompanionAsync(), Task.Delay(LaunchConnectionTimeout));
+            IconProgress.IsActive = true;
+            try
+            {
+                await Task.WhenAny(EnsureCompanionAsync(), Task.Delay(CompanionTimeout));
+            }
+            finally
+            {
+                IconProgress.IsActive = false;
+            }
         }
-        finally
-        {
-            _waitingToLaunch = false;
-            IconProgress.IsActive = false;
-        }
+        return !_released && !_hidden && launchGeneration == _launchGeneration;
     }
 
     private static async Task<bool> TryLaunchWithGameBarAsync(string path, string launchId)
@@ -1077,7 +1088,9 @@ public sealed partial class LaunchDeckWidget : Page
         try
         {
             ShowMessage(null);
-            await EnsureCompanionAsync();
+            if (!await WaitForCompanionAsync(_launchGeneration))
+                return;
+
             if (!await CompanionClient.OpenEditorAsync())
                 ShowMessage(Localization.Get(App.CompanionConnection == null ? "ErrorCompanionNotConnected" : "ErrorEditorNotOpened"));
         }

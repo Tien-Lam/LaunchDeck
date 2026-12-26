@@ -18,7 +18,7 @@ LaunchDeck stores your configuration (application shortcuts and layout preferenc
 
 For each URL item, LaunchDeck requests the website's icon from Google's favicon service (`www.google.com/s2/favicons`). The request contains the host name of the website, such as `example.com`, but not the rest of the address. As with any request, Google also sees your IP address. While you type an address in the editor, the host name typed so far can be looked up too.
 
-The icon is kept on your device and requested again after 7 days. Nothing is requested for IP addresses, for names on a private network such as `nas.local`, or for items that are not websites. LaunchDeck makes no other network requests. Websites and apps that you launch can make their own.
+The icon is kept on your device and requested again after 7 days. Nothing is requested for IP addresses, for names without a dot, for names that end in a private domain such as `.local`, `.lan` or `.internal`, or for items that are not websites. LaunchDeck can't recognize other names that only exist on your network, and looks them up like any website. If you choose a custom icon for an item, its website is only looked up when that file can't be read. LaunchDeck makes no other network requests. Websites and apps that you launch can make their own.
 
 ## Third-Party Services
 

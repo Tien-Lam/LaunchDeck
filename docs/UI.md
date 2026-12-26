@@ -102,7 +102,7 @@ With two or more pages, a tab for each one sits in the bottom row, in config ord
 ### Performance
 
 - Switching page or reloading creates one button for each item on that page. Resizing only moves them. [Placement has a time budget](ARCHITECTURE.md#tile-layout), and drawing a page does no file or IPC work.
-- Icons load for the current page only: one at a time for apps, and beside them up to four at a time for URLs, so a slow website doesn't hold up the others. When the tiles are replaced, the requests already sent finish, and their results are dropped.
+- Icons load for the current page only: one at a time for apps, and beside them up to four at a time for URLs without a custom icon, so a slow website doesn't hold up the others. When the tiles are replaced, the requests already sent finish, and their results are dropped.
 - Icons that have loaded are kept while the widget is open and shown at once when the tiles are replaced. A reload requests those of the current page again, because they can have changed. Switching page only requests missing ones. The companion answers EXE icons and favicons from its [icon cache](CONFIG.md#icon-resolution).
 
 ### Layout log
@@ -184,7 +184,7 @@ After the launch completes, the tile goes to the `LaunchSucceeded` or `LaunchFai
 
 A failed launch also keeps `FailureBorder` on the tile, and `MessageBar` below the tiles says what failed and why. Both stay until the next launch, page switch or save, or until the gear button is pressed or the widget is hidden. Screen readers announce the message. The same bar says when the editor could not be opened.
 
-If the companion is still starting, for example just after the widget was suspended, the launch waits for it for up to 8 seconds. Other presses are ignored during that time.
+If the companion is still starting, for example just after the widget was suspended, the launch or the editor waits for it for up to 8 seconds, and the progress ring shows. Repeated presses are ignored during that time. Nothing opens if the widget was hidden or suspended before the companion was ready.
 
 Note: In overlay mode, the feedback animation may not be visible since `LaunchUriAsync` dismisses Game Bar immediately.
 

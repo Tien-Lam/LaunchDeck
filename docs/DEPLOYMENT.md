@@ -347,7 +347,7 @@ This registers 22 COM proxy/stub interfaces required for the Game Bar SDK to com
 
 | Capability | Type | Purpose |
 |------------|------|---------|
-| `internetClient` | Standard | Network access for URL launches |
+| `internetClient` | Standard | Website icons from Google's favicon service |
 | `runFullTrust` | Restricted | Required to launch the companion process via `FullTrustProcessLauncher` |
 
 ---

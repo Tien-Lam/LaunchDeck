@@ -125,7 +125,8 @@
                                     BorderBrush="{StaticResource TileFocusBorder}" BorderThickness="2"/>
                             <Border x:Name="SuccessOverlay" CornerRadius="8" Opacity="0" Background="{StaticResource LaunchSuccessBrush}"/>
                             <Border x:Name="FailureOverlay" CornerRadius="8" Opacity="0" Background="{StaticResource LaunchFailureBrush}"/>
-                            <Border x:Name="FailureBorder" CornerRadius="8" Opacity="0"
+                            <!-- Inside the focus border, so that both can be seen. -->
+                            <Border x:Name="FailureBorder" CornerRadius="6" Margin="2" Opacity="0"
                                     BorderBrush="{StaticResource FailureBorderBrush}" BorderThickness="2"/>
                             <ContentPresenter Margin="{TemplateBinding Padding}"
                                               Content="{TemplateBinding Content}"
