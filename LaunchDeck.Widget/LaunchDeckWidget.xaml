@@ -19,6 +19,7 @@
         <SolidColorBrush x:Key="TileFocusBorder" Color="#60FFFFFF"/>
         <SolidColorBrush x:Key="LaunchSuccessBrush" Color="#4D107C10"/>
         <SolidColorBrush x:Key="LaunchFailureBrush" Color="#4DC42B1C"/>
+        <SolidColorBrush x:Key="FailureBorderBrush" Color="#FF99A4"/>
 
         <!-- Icon and label. TileMetrics decides their arrangement for each tile's size. -->
         <DataTemplate x:Key="TileContentTemplate" x:DataType="models:LaunchItem">
@@ -102,8 +103,10 @@
                                             </DoubleAnimation>
                                         </Storyboard>
                                     </VisualState>
+                                    <!-- The border stays until the next launch, as long as the message below the tiles. -->
                                     <VisualState x:Name="LaunchFailed">
                                         <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="FailureBorder" Storyboard.TargetProperty="Opacity" To="1" Duration="0"/>
                                             <DoubleAnimation Storyboard.TargetName="FailureOverlay" Storyboard.TargetProperty="Opacity" From="1" To="0" Duration="0:0:0.4">
                                                 <DoubleAnimation.EasingFunction>
                                                     <QuadraticEase EasingMode="EaseIn"/>
@@ -122,6 +125,8 @@
                                     BorderBrush="{StaticResource TileFocusBorder}" BorderThickness="2"/>
                             <Border x:Name="SuccessOverlay" CornerRadius="8" Opacity="0" Background="{StaticResource LaunchSuccessBrush}"/>
                             <Border x:Name="FailureOverlay" CornerRadius="8" Opacity="0" Background="{StaticResource LaunchFailureBrush}"/>
+                            <Border x:Name="FailureBorder" CornerRadius="8" Opacity="0"
+                                    BorderBrush="{StaticResource FailureBorderBrush}" BorderThickness="2"/>
                             <ContentPresenter Margin="{TemplateBinding Padding}"
                                               Content="{TemplateBinding Content}"
                                               ContentTemplate="{TemplateBinding ContentTemplate}"
@@ -137,7 +142,8 @@
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="#C5FFFFFF"/>
             <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Height" Value="32"/>
+            <!-- Higher if the user has set a larger text size in Windows. -->
+            <Setter Property="MinHeight" Value="32"/>
             <Setter Property="MinWidth" Value="40"/>
             <Setter Property="Padding" Value="10,0"/>
             <Setter Property="UseSystemFocusVisuals" Value="True"/>
@@ -212,6 +218,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <!-- Tiles are created in code and positioned from the shared layout, which includes the outer padding. -->
@@ -225,8 +232,22 @@
                     GettingFocus="OnTilesGettingFocus"/>
         </ScrollViewer>
 
+        <!-- Why something the user just did failed. It has its own row, so it never covers a tile. -->
+        <Border x:Name="MessageBar"
+                Grid.Row="1"
+                Visibility="Collapsed"
+                Padding="16,6">
+            <TextBlock x:Name="MessageText"
+                       FontSize="12"
+                       TextWrapping="Wrap"
+                       MaxLines="4"
+                       TextTrimming="CharacterEllipsis"
+                       AutomationProperties.LiveSetting="Assertive"
+                       Foreground="{StaticResource FailureBorderBrush}" />
+        </Border>
+
         <!-- Has its own row, so it never covers a tile. The tabs are hidden when there is only one page. -->
-        <Grid Grid.Row="1" Padding="8,4" ColumnSpacing="8">
+        <Grid Grid.Row="2" Padding="8,4" ColumnSpacing="8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
@@ -271,15 +292,17 @@
                    FontSize="14"
                    Foreground="#C5FFFFFF" />
 
-        <!-- Empty/error state -->
-        <StackPanel x:Name="EmptyState"
-                    Visibility="Collapsed"
-                    VerticalAlignment="Center"
+        <!-- Empty/error state. A config with many errors has a long message. -->
+        <ScrollViewer x:Name="EmptyStateScroller"
+                      Visibility="Collapsed"
+                      IsTabStop="False"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+        <StackPanel VerticalAlignment="Center"
                     HorizontalAlignment="Center"
                     Spacing="8"
                     Padding="16">
             <TextBlock x:Name="EmptyStateTitle"
-                       Text="No apps configured"
                        FontSize="14" FontWeight="SemiBold"
                        TextAlignment="Center"
                        TextWrapping="Wrap" />
@@ -287,7 +310,9 @@
                        FontSize="12"
                        TextAlignment="Center"
                        TextWrapping="Wrap"
+                       AutomationProperties.LiveSetting="Polite"
                        Foreground="#C5FFFFFF" />
         </StackPanel>
+        </ScrollViewer>
     </Grid>
 </Page>

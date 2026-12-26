@@ -25,6 +25,11 @@ class Program
     private static EventWaitHandle? _reconnectAcknowledgedEvent;
     private static EventWaitHandle? _takeoverAcknowledgedEvent;
     private static int _reconnectRequested;
+    private static readonly object ExitLock = new();
+    private static bool _exiting;
+
+    /// <summary>Without it, a firewall that drops packets would hold up an icon for over a minute.</summary>
+    private static readonly TimeSpan FaviconTimeout = TimeSpan.FromSeconds(10);
 
     static async Task<int> Main(string[] args)
     {
@@ -50,12 +55,18 @@ class Program
         // request; they get a takeover request so updates replace stale binaries
         // instead of reconnecting to them.
         using var mutex = new Mutex(false, MutexName);
-        var ownsMutex = TryAcquireMutex(mutex, TimeSpan.FromSeconds(2));
+        var ownsMutex = TryAcquireMutex(mutex, TimeSpan.Zero);
         if (!ownsMutex)
         {
-            if (RequestExistingCompanionReconnect(reconnectRequestEvent, reconnectAcknowledgedEvent))
+            // One that is exiting doesn't answer, but releases the mutex.
+            var answer = RequestExistingCompanionReconnect(reconnectRequestEvent, reconnectAcknowledgedEvent, mutex);
+            if (answer == ReconnectAnswer.Acknowledged)
                 return 0;
+            ownsMutex = answer == ReconnectAnswer.Exited;
+        }
 
+        if (!ownsMutex)
+        {
             Log.Write("Existing companion did not acknowledge same-version reconnect; requesting takeover");
             if (RequestExistingCompanionTakeover(takeoverRequestEvent, takeoverAcknowledgedEvent))
                 ownsMutex = TryAcquireMutex(mutex, TimeSpan.FromSeconds(5));
@@ -144,7 +155,16 @@ class Program
         }
     }
 
-    private static bool RequestExistingCompanionReconnect(EventWaitHandle requestEvent, EventWaitHandle acknowledgedEvent)
+    private enum ReconnectAnswer
+    {
+        None,
+        Acknowledged,
+        /// <summary>The other companion ended, and this one now owns the mutex.</summary>
+        Exited
+    }
+
+    private static ReconnectAnswer RequestExistingCompanionReconnect(
+        EventWaitHandle requestEvent, EventWaitHandle acknowledgedEvent, Mutex mutex)
     {
         try { acknowledgedEvent.Reset(); }
         catch { }
@@ -153,18 +173,32 @@ class Program
         try
         {
             requestEvent.Set();
-            if (acknowledgedEvent.WaitOne(TimeSpan.FromSeconds(3)))
+            switch (WaitHandle.WaitAny(new WaitHandle[] { acknowledgedEvent, mutex }, TimeSpan.FromSeconds(3)))
             {
-                Log.Write("Existing companion acknowledged reconnect; exiting duplicate launch");
-                return true;
+                case 0:
+                    Log.Write("Existing companion acknowledged reconnect; exiting duplicate launch");
+                    return ReconnectAnswer.Acknowledged;
+                case 1:
+                    // Not left for the next companion, which would reconnect for no reason.
+                    requestEvent.Reset();
+                    Log.Write("Existing companion exited; replacing it");
+                    return ReconnectAnswer.Exited;
             }
+        }
+        catch (AbandonedMutexException)
+        {
+            requestEvent.Reset();
+            Log.Write("Existing companion ended; replacing it");
+            return ReconnectAnswer.Exited;
         }
         catch (Exception ex)
         {
             Log.Write($"Reconnect request failed {ex.GetType().Name}: {ex.Message}");
         }
 
-        return false;
+        // Otherwise this companion would answer its own request later.
+        requestEvent.Reset();
+        return ReconnectAnswer.None;
     }
 
     private static bool RequestExistingCompanionTakeover(EventWaitHandle requestEvent, EventWaitHandle acknowledgedEvent)
@@ -224,10 +258,15 @@ class Program
             if (signaled == 2)
                 signaled = WaitHandle.WaitAny(new WaitHandle[] { ExitEvent, ReconnectEvent, EditorProcess.Closed });
 
-            if (signaled == 1)
+            lock (ExitLock)
             {
-                Log.Write("Reopening AppService connection after reconnect request");
-                continue;
+                // A request that was just acknowledged must be kept, because the one who asked has exited.
+                if (signaled == 1 || signaled == 2 && ReconnectEvent.WaitOne(0))
+                {
+                    Log.Write("Reopening AppService connection after reconnect request");
+                    continue;
+                }
+                _exiting = true;
             }
 
             return connected ? 0 : 1;
@@ -292,13 +331,19 @@ class Program
         if (timedOut)
             return;
 
-        Log.Write("AppService reconnect requested by duplicate companion launch");
-        Interlocked.Exchange(ref _reconnectRequested, 1);
+        lock (ExitLock)
+        {
+            // No answer. The other companion takes over as soon as this one has released the mutex.
+            if (_exiting)
+                return;
 
-        try { _reconnectAcknowledgedEvent?.Set(); }
-        catch { }
+            Log.Write("AppService reconnect requested by duplicate companion launch");
+            Interlocked.Exchange(ref _reconnectRequested, 1);
+            ReconnectEvent.Set();
 
-        ReconnectEvent.Set();
+            try { _reconnectAcknowledgedEvent?.Set(); }
+            catch { }
+        }
     }
 
     private static void OnTakeoverRequested(object? state, bool timedOut)
@@ -396,12 +441,21 @@ class Program
         }
         catch (Exception ex)
         {
-            var errorResponse = new ValueSet { ["status"] = "error", ["error"] = ex.Message };
-            await args.Request.SendResponseAsync(errorResponse);
+            Log.Write($"Request failed: {Log.Describe(ex)}");
+            try
+            {
+                await args.Request.SendResponseAsync(new ValueSet { ["status"] = "error", ["error"] = ex.Message });
+            }
+            catch (Exception sendError)
+            {
+                // The connection closed in the meantime. Nothing may escape, because that would end the process.
+                Log.Write($"No answer sent: {Log.Describe(sendError)}");
+            }
         }
         finally
         {
-            deferral.Complete();
+            try { deferral.Complete(); }
+            catch (Exception ex) { Log.Write($"Request not completed: {Log.Describe(ex)}"); }
         }
     }
 
@@ -414,7 +468,7 @@ class Program
         var launchId = GetString(message, "launchId") ?? Guid.NewGuid().ToString("N");
         var focusDelayMs = GetInt(message, "focusDelayMs", focusLaunchedApp ? 300 : 0);
 
-        Log.Write($"launch[{launchId}]: request type={type} path={path} argsPresent={!string.IsNullOrWhiteSpace(args)} focus={focusLaunchedApp} focusDelayMs={focusDelayMs}");
+        Log.Write($"launch[{launchId}]: request type={type} target={LogText.DescribeTarget(type, path)} argsPresent={!string.IsNullOrWhiteSpace(args)} focus={focusLaunchedApp} focusDelayMs={focusDelayMs}");
 
         var (success, error, process) = LaunchHandler.Launch(type, path, args);
 
@@ -513,7 +567,8 @@ class Program
     {
         var url = message["url"] as string ?? "";
         var cacheDir = IconExtractor.GetIconCacheDir();
-        var (success, iconPath) = await IconExtractor.FetchFaviconAsync(url, cacheDir);
+        using var timeout = new CancellationTokenSource(FaviconTimeout);
+        var (success, iconPath) = await IconExtractor.FetchFaviconAsync(url, cacheDir, timeout.Token);
 
         var response = new ValueSet { ["status"] = success ? "ok" : "error" };
         if (success && iconPath != null && System.IO.File.Exists(iconPath))

@@ -33,6 +33,20 @@ public sealed class ConfigSaveTests : IDisposable
         Assert.Equal(new[] { "config.json" }, FileNames());
     }
 
+    // Prevents: the editor ending without a message, and the widget calling a valid file invalid.
+    [Fact]
+    public void Load_WhileAnotherProgramHoldsTheFile_IsALoadErrorWithTheReason()
+    {
+        File.WriteAllText(_path, V1);
+        using var held = new FileStream(_path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+
+        var result = ConfigLoader.Load(_path);
+
+        Assert.Equal(ConfigLoadStatus.LoadError, result.Status);
+        Assert.False(string.IsNullOrEmpty(result.ErrorMessage));
+        Assert.Null(result.Config);
+    }
+
     [Fact]
     public void Save_CreatesMissingDirectory()
     {

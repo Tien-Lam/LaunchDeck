@@ -92,6 +92,7 @@ public class IconExtractorTests
     {
         var url = IconExtractor.GetFaviconUrl("https://www.youtube.com/watch?v=123");
 
-        Assert.Contains("youtube.com", url);
+        // Nothing else of the address may be sent.
+        Assert.Equal("https://www.google.com/s2/favicons?domain=www.youtube.com&sz=64", url);
     }
 }

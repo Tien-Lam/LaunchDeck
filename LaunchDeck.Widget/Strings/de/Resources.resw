@@ -7,14 +7,16 @@
   <data name="AppDescription" xml:space="preserve"><value>LaunchDeck-Widget</value></data>
   <data name="AppDisplayName" xml:space="preserve"><value>LaunchDeck</value></data>
   <data name="EditConfigurationToolTip" xml:space="preserve"><value>Konfiguration bearbeiten</value></data>
-  <data name="EmptyInvalidConfigMessage" xml:space="preserve"><value>JSON-Analysefehler:
+  <data name="EmptyInvalidConfigMessage" xml:space="preserve"><value>Die Konfigurationsdatei enthält einen Fehler:
 {0}</value></data>
   <data name="EmptyInvalidConfigTitle" xml:space="preserve"><value>Ungültige Konfigurationsdatei</value></data>
   <data name="EmptyLoadErrorTitle" xml:space="preserve"><value>Ladefehler</value></data>
   <data name="EmptyNoAppsMessage" xml:space="preserve"><value>Klicke auf das Zahnrad, um Apps hinzuzufügen</value></data>
   <data name="EmptyNoAppsTitle" xml:space="preserve"><value>Keine Apps konfiguriert</value></data>
   <data name="EmptyPageTitle" xml:space="preserve"><value>Keine Apps auf dieser Seite</value></data>
-  <data name="ErrorCompanionNoResponse" xml:space="preserve"><value>Die Begleit-App hat nicht geantwortet</value></data>
-  <data name="ErrorCompanionNotConnected" xml:space="preserve"><value>Die Begleit-App ist nicht verbunden</value></data>
+  <data name="ErrorCompanionNoResponse" xml:space="preserve"><value>Das Hilfsprogramm von LaunchDeck hat nicht geantwortet. Drücke das Zahnrad, um es erneut zu versuchen.</value></data>
+  <data name="ErrorCompanionNotConnected" xml:space="preserve"><value>Das Hilfsprogramm von LaunchDeck wird nicht ausgeführt. Drücke das Zahnrad, um es erneut zu versuchen.</value></data>
+  <data name="ErrorEditorNotOpened" xml:space="preserve"><value>Der Editor konnte nicht geöffnet werden.</value></data>
+  <data name="LaunchFailed" xml:space="preserve"><value>{0} konnte nicht geöffnet werden. {1}</value></data>
   <data name="LoadingText" xml:space="preserve"><value>Wird geladen...</value></data>
 </root>

@@ -96,6 +96,21 @@ public class IconExtractorCacheTests
         }
     }
 
+    // Prevents: the names of servers on a private network being sent to the public favicon service.
+    [Theory]
+    [InlineData("https://example.com/path?token=1", true)]
+    [InlineData("http://sub.example.co.uk", true)]
+    [InlineData("https://payroll.corp.internal/x", false)]
+    [InlineData("http://nas.local", false)]
+    [InlineData("http://router", false)]
+    [InlineData("http://localhost:3000", false)]
+    [InlineData("http://192.168.1.1", false)]
+    [InlineData("http://[::1]/", false)]
+    [InlineData("steam://run/1", false)]
+    [InlineData("https://", false)]
+    public void HasPublicHost_OnlyForPublicWebsites(string url, bool expected) =>
+        Assert.Equal(expected, IconExtractor.HasPublicHost(url));
+
     [Fact]
     public void ExtractFromExe_StaleCache_ReExtracts()
     {

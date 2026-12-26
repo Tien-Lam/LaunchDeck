@@ -367,6 +367,7 @@ Tests the icon cache hit/stale/miss behavior for both EXE icons and favicons (`L
 | `GetIconCacheDir_CreatesDirectory` | Returns a path ending in `icons` and ensures the directory exists |
 | `ExtractFromExe_CacheHit_ReturnsCachedFile` | Second extraction returns the same cached file without rewriting it |
 | `ExtractFromExe_StaleCache_ReExtracts` | Cache file older than the source EXE is regenerated |
+| `HasPublicHost_OnlyForPublicWebsites` | Private host names are not sent to the favicon service |
 | `FetchFaviconAsync_FreshCache_ReturnsCachedFile` | Favicon within the 7-day TTL is returned from cache without re-fetching |
 | `FetchFaviconAsync_StaleCache_DoesNotReturnStaleFile` | Favicon older than 7 days is not served stale; re-fetch failure returns failure |
 

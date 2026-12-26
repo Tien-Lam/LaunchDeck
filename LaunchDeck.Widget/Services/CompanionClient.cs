@@ -24,48 +24,75 @@ public static class CompanionClient
         catch { }
     }
 
-    public static async Task<(ConfigLoadStatus Status, LaunchDeckConfig? Config, string? ConfigPath, string? Error)> LoadConfigAsync()
+    /// <summary>
+    /// Sends a request and returns the answer, or null when there was none. Never throws, because the connection
+    /// can close at any moment and most callers are event handlers, where an exception would end the widget.
+    /// </summary>
+    private static async Task<ValueSet?> SendAsync(ValueSet request)
     {
-        var connection = App.CompanionConnection;
-        if (connection == null)
-            return (ConfigLoadStatus.LoadError, null, null, Localization.Get("ErrorCompanionNotConnected"));
-
-        var configPath = ConfigLoader.GetDefaultConfigPath();
-        var request = new ValueSet { ["action"] = "load-config", ["configPath"] = configPath };
-        var response = await connection.SendMessageAsync(request);
-        if (response.Status != AppServiceResponseStatus.Success)
+        try
         {
-            RemoteLog($"widget: load-config AppService error: {response.Status}");
-            return (ConfigLoadStatus.LoadError, null, null, Localization.Get("ErrorCompanionNoResponse"));
+            var connection = App.CompanionConnection;
+            if (connection == null) return null;
+
+            var response = await connection.SendMessageAsync(request);
+            if (response.Status == AppServiceResponseStatus.Success && response.Message != null)
+                return response.Message;
+
+            RemoteLog($"widget: {request["action"]} AppService error {response.Status}");
         }
-
-        var msg = response.Message;
-        var status = msg["status"] as string;
-        var responsePath = msg.ContainsKey("configPath") ? msg["configPath"] as string : null;
-
-        if (status == "success" && msg.ContainsKey("json"))
+        catch (Exception ex)
         {
-            var json = msg["json"] as string ?? "";
-            try
-            {
-                var config = ConfigLoader.ParseJson(json);
-                return (ConfigLoadStatus.Success, config, responsePath, null);
-            }
-            catch (Exception ex)
-            {
-                RemoteLog($"widget: PARSE FAILED — {ex.GetType().Name}");
-                return (ConfigLoadStatus.ParseError, null, responsePath, ex.Message);
-            }
+            RemoteLog($"widget: {request["action"]} failed {ex.GetType().Name}");
         }
-
-        if (status == "filenotfound")
-            return (ConfigLoadStatus.FileNotFound, null, responsePath, null);
-
-        var error = msg.ContainsKey("error") ? msg["error"] as string : null;
-        return (ConfigLoadStatus.ParseError, null, responsePath, error);
+        return null;
     }
 
-    public static async Task<bool> LaunchAsync(
+    private static string? GetString(ValueSet message, string key) =>
+        message.TryGetValue(key, out var value) ? value as string : null;
+
+    private static bool IsOk(ValueSet? response) => response != null && GetString(response, "status") == "ok";
+
+    public static async Task<(ConfigLoadStatus Status, LaunchDeckConfig? Config, string? ConfigPath, string? Error)> LoadConfigAsync()
+    {
+        if (App.CompanionConnection == null)
+            return (ConfigLoadStatus.LoadError, null, null, Localization.Get("ErrorCompanionNotConnected"));
+
+        var response = await SendAsync(new ValueSet
+        {
+            ["action"] = "load-config",
+            ["configPath"] = ConfigLoader.GetDefaultConfigPath()
+        });
+        if (response == null)
+            return (ConfigLoadStatus.LoadError, null, null, Localization.Get("ErrorCompanionNoResponse"));
+
+        var responsePath = GetString(response, "configPath");
+        var error = GetString(response, "error");
+        switch (GetString(response, "status"))
+        {
+            case "success":
+                try
+                {
+                    var config = ConfigLoader.ParseJson(GetString(response, "json") ?? "");
+                    return (ConfigLoadStatus.Success, config, responsePath, null);
+                }
+                catch (Exception ex)
+                {
+                    RemoteLog($"widget: PARSE FAILED — {ex.GetType().Name}");
+                    return (ConfigLoadStatus.ParseError, null, responsePath, ex.Message);
+                }
+            case "filenotfound":
+                return (ConfigLoadStatus.FileNotFound, null, responsePath, null);
+            case "parseerror":
+                return (ConfigLoadStatus.ParseError, null, responsePath, error);
+            default:
+                // The file could not be opened. That says nothing about what is in it.
+                return (ConfigLoadStatus.LoadError, null, responsePath, error ?? Localization.Get("ErrorCompanionNoResponse"));
+        }
+    }
+
+    /// <returns>Whether the item was launched, and otherwise the reason, if the companion gave one.</returns>
+    public static async Task<(bool Success, string? Error)> LaunchAsync(
         string type,
         string path,
         string? args = null,
@@ -73,8 +100,8 @@ public static class CompanionClient
         string? launchId = null,
         int focusDelayMs = 0)
     {
-        var connection = App.CompanionConnection;
-        if (connection == null) return false;
+        if (App.CompanionConnection == null)
+            return (false, Localization.Get("ErrorCompanionNotConnected"));
 
         launchId ??= Guid.NewGuid().ToString("N");
         var request = new ValueSet
@@ -88,136 +115,53 @@ public static class CompanionClient
         };
         if (args != null) request["args"] = args;
 
-        var response = await connection.SendMessageAsync(request);
-        if (response.Status != AppServiceResponseStatus.Success)
-        {
-            RemoteLog($"widget-launch[{launchId}]: AppService error {response.Status}");
-            return false;
-        }
+        var response = await SendAsync(request);
+        if (response == null)
+            return (false, Localization.Get("ErrorCompanionNoResponse"));
 
-        var success = response.Message["status"] as string == "ok";
-        if (!success)
-        {
-            var error = response.Message.ContainsKey("error") ? response.Message["error"] as string : "";
-            RemoteLog($"widget-launch[{launchId}]: launch error {error}");
-        }
-
-        return success;
+        return IsOk(response) ? (true, null) : (false, GetString(response, "error"));
     }
 
-    public static async Task<byte[]?> ExtractIconAsync(string exePath)
+    public static Task<byte[]?> ExtractIconAsync(string exePath) => RequestIconAsync("extract-icon", "path", exePath);
+
+    public static Task<byte[]?> FetchFaviconAsync(string url) => RequestIconAsync("fetch-favicon", "url", url);
+
+    public static Task<byte[]?> LoadCustomIconAsync(string iconPath) => RequestIconAsync("load-custom-icon", "path", iconPath);
+
+    public static Task<byte[]?> ExtractStoreIconAsync(string aumid) => RequestIconAsync("extract-store-icon", "aumid", aumid);
+
+    private static async Task<byte[]?> RequestIconAsync(string action, string key, string value)
     {
-        var connection = App.CompanionConnection;
-        if (connection == null) return null;
-
-        var request = new ValueSet
-        {
-            ["action"] = "extract-icon",
-            ["path"] = exePath
-        };
-
-        var response = await connection.SendMessageAsync(request);
-        if (response.Status != AppServiceResponseStatus.Success) return null;
-
-        if (response.Message["status"] as string == "ok" && response.Message.ContainsKey("iconData"))
-            return Convert.FromBase64String(response.Message["iconData"] as string);
-
-        return null;
+        var response = await SendAsync(new ValueSet { ["action"] = action, [key] = value });
+        return IsOk(response) && GetString(response!, "iconData") is { } data ? Convert.FromBase64String(data) : null;
     }
 
-    public static async Task<byte[]?> FetchFaviconAsync(string url)
+    public static async Task<bool> OpenEditorAsync() => IsOk(await SendAsync(new ValueSet
     {
-        var connection = App.CompanionConnection;
-        if (connection == null) return null;
-
-        var request = new ValueSet
-        {
-            ["action"] = "fetch-favicon",
-            ["url"] = url
-        };
-
-        var response = await connection.SendMessageAsync(request);
-        if (response.Status != AppServiceResponseStatus.Success) return null;
-
-        if (response.Message["status"] as string == "ok" && response.Message.ContainsKey("iconData"))
-            return Convert.FromBase64String(response.Message["iconData"] as string);
-
-        return null;
-    }
-
-    public static async Task<byte[]?> LoadCustomIconAsync(string iconPath)
-    {
-        var connection = App.CompanionConnection;
-        if (connection == null) return null;
-
-        var request = new ValueSet
-        {
-            ["action"] = "load-custom-icon",
-            ["path"] = iconPath
-        };
-
-        var response = await connection.SendMessageAsync(request);
-        if (response.Status != AppServiceResponseStatus.Success) return null;
-
-        if (response.Message["status"] as string == "ok" && response.Message.ContainsKey("iconData"))
-            return Convert.FromBase64String(response.Message["iconData"] as string);
-
-        return null;
-    }
-
-    public static async Task<byte[]?> ExtractStoreIconAsync(string aumid)
-    {
-        var connection = App.CompanionConnection;
-        if (connection == null) return null;
-
-        var request = new ValueSet
-        {
-            ["action"] = "extract-store-icon",
-            ["aumid"] = aumid
-        };
-
-        var response = await connection.SendMessageAsync(request);
-        if (response.Status != AppServiceResponseStatus.Success) return null;
-
-        if (response.Message["status"] as string == "ok" && response.Message.ContainsKey("iconData"))
-            return Convert.FromBase64String(response.Message["iconData"] as string);
-
-        return null;
-    }
-
-    public static async Task<bool> OpenEditorAsync()
-    {
-        var connection = App.CompanionConnection;
-        if (connection == null) return false;
-
-        var configPath = ConfigLoader.GetDefaultConfigPath();
-        var request = new ValueSet
-        {
-            ["action"] = "open-editor",
-            ["configPath"] = configPath
-        };
-
-        var response = await connection.SendMessageAsync(request);
-        if (response.Status != AppServiceResponseStatus.Success) return false;
-
-        return response.Message["status"] as string == "ok";
-    }
+        ["action"] = "open-editor",
+        ["configPath"] = ConfigLoader.GetDefaultConfigPath()
+    }));
 
     public static async void OnCompanionMessage(AppServiceConnection sender, AppServiceRequestReceivedEventArgs args)
     {
-        var deferral = args.GetDeferral();
         try
         {
-            var message = args.Request.Message;
-            if (message.ContainsKey("action") && message["action"] as string == "config-updated")
+            var deferral = args.GetDeferral();
+            try
             {
-                ConfigUpdated?.Invoke();
+                if (GetString(args.Request.Message, "action") == "config-updated")
+                    ConfigUpdated?.Invoke();
+                await args.Request.SendResponseAsync(new ValueSet());
             }
-            await args.Request.SendResponseAsync(new ValueSet());
+            finally
+            {
+                deferral.Complete();
+            }
         }
-        finally
+        catch (Exception ex)
         {
-            deferral.Complete();
+            // The connection closed before the answer was sent. The widget has already been told to reload.
+            RemoteLog($"widget: message not answered {ex.GetType().Name}");
         }
     }
 }

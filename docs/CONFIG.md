@@ -251,11 +251,11 @@ Icons are resolved per-item when the widget loads. The resolution follows a chai
 
 ### Resolution Chain
 
-1. **Custom icon** (all types) -- If the item's `icon` field is non-null, the widget sends a `load-custom-icon` IPC request to the companion, which reads the file, converts it to PNG if needed (via `IconExtractor.LoadCustomIcon`), and returns the image data as base64 bytes.
+1. **Custom icon** (all types) -- If the item's `icon` field is non-null, the widget sends a `load-custom-icon` IPC request to the companion, which reads the file, converts it to PNG and scales it down to 256 pixels if needed (via `IconExtractor.LoadCustomIcon`), and returns the image data as base64 bytes.
 
 2. **Extracted from EXE** (type `exe` only) -- The widget sends an `extract-icon` IPC request. The companion calls `Icon.ExtractAssociatedIcon(exePath)` to pull the embedded icon from the executable, converts it to PNG, saves it to the icon cache, reads the cached file, and returns the data as base64 bytes.
 
-3. **Fetched favicon** (type `url` only) -- The widget sends a `fetch-favicon` IPC request. The companion fetches a favicon via the Google favicon service: `https://www.google.com/s2/favicons?domain={host}&sz=64`. The result is saved to the icon cache as a PNG, read back, and returned as base64 bytes.
+3. **Fetched favicon** (type `url` only) -- The widget sends a `fetch-favicon` IPC request. The companion fetches a favicon via the Google favicon service: `https://www.google.com/s2/favicons?domain={host}&sz=64`. The result is saved to the icon cache as a PNG, read back, and returned as base64 bytes. Sites without a public host name, such as `http://nas.local` or an IP address, are not looked up.
 
 4. **Extracted from Store app** (type `store` only) -- The widget sends an `extract-store-icon` IPC request with the AUMID. The companion calls `IconExtractor.ExtractStoreAppIcon`, which locates the app's installed package, reads its `AppxManifest.xml` to find the logo path, and returns the icon data as base64 bytes.
 
@@ -284,7 +284,7 @@ For example, `C:\Windows\notepad.exe` produces a cache file like `a1b2c3d4e5f678
 **Cache invalidation:**
 
 - **EXE icons**: The cache is invalidated when the EXE's last-write timestamp is newer than the cached PNG's last-write timestamp. This means updating or reinstalling an application causes re-extraction on next load.
-- **Favicons**: Cached favicons expire after 7 days. On the next load after expiry, the favicon is re-fetched from Google's favicon service. If the re-fetch fails, the stale cache is not used — the item falls back to the default globe icon.
+- **Favicons**: Cached favicons expire after 7 days. On the next load after expiry, the favicon is re-fetched from Google's favicon service. If the re-fetch fails, the stale cache is not used — the item falls back to the default globe icon, unless the open widget still has the icon from before.
 
 The cache directory is created automatically on first use by `IconExtractor.GetIconCacheDir()`.
 
@@ -306,11 +306,12 @@ The widget (UWP) cannot read arbitrary filesystem paths due to the UWP sandbox. 
 
 3. **Companion reads file** -- `HandleLoadConfig` in the companion resolves the config path (using `GetDefaultConfigPath()` if not overridden), calls `ConfigLoader.Load(path)`, and returns a `ValueSet` response:
    ```
-   { "status": "success|filenotfound|parseerror", "configPath": "...", "json": "...", "error": "..." }
+   { "status": "success|filenotfound|parseerror|loaderror", "configPath": "...", "json": "...", "error": "..." }
    ```
    - On success: `status` = `"success"`, `json` = serialized config JSON.
    - On file not found: `status` = `"filenotfound"`, no `json` key.
    - On malformed JSON or a broken rule: `status` = `"parseerror"`, `error` = the message.
+   - On a file that can't be opened, for example because another program is using it: `status` = `"loaderror"`, `error` = the reason.
    - The returned JSON is always a normalized version 2 config, even when the file is version 1.
 
 4. **Widget processes response** -- `CompanionClient` parses the JSON with `ConfigLoader.ParseJson` into a `LaunchDeckConfig` and returns a tuple of `(ConfigLoadStatus, LaunchDeckConfig?, string?, string?)`.
@@ -335,8 +336,9 @@ The widget reloads the config automatically in response to:
 | Malformed JSON or broken config rule | Shows empty state: "Invalid config file" with the error message |
 | The only page has no items | Shows empty state: "No apps configured — Click the gear button to add apps" |
 | The current page has no items, but there are other pages | Shows empty state: "No apps on this page — Click the gear button to add apps", and keeps the page tabs |
-| Companion not connected | Shows empty state: "Load error — The companion app isn't connected" |
-| App Service communication failure | Shows empty state: "Load error — The companion app didn't respond" |
+| Config file can't be opened | Shows empty state: "Load error" with the reason |
+| Companion not connected | Shows empty state: "Load error — LaunchDeck's helper isn't running. Press the gear button to try again." |
+| App Service communication failure | Shows empty state: "Load error — LaunchDeck's helper didn't respond. Press the gear button to try again." |
 
 ---
 
@@ -346,7 +348,7 @@ Users add or edit items by opening the WPF config editor from the widget. Clicki
 
 ### Flow
 
-1. **User clicks gear button** -- `OnEditClick` in the widget disables the button and calls `CompanionClient.OpenEditorAsync()`.
+1. **User clicks gear button** -- `OnEditClick` in the widget calls `CompanionClient.OpenEditorAsync()`.
 
 2. **Widget sends IPC request**:
    ```
@@ -378,7 +380,7 @@ Users add or edit items by opening the WPF config editor from the widget. Clicki
 |----------------|--------------------|-------------|
 | `Config`       | `LaunchDeckConfig?` | The deserialized config object. Null on failure. |
 | `Status`       | `ConfigLoadStatus` | Enum indicating the outcome. |
-| `ErrorMessage` | `string?`          | Populated only on `ParseError`. Names the malformed field or broken rule. |
+| `ErrorMessage` | `string?`          | Populated on `ParseError`, where it names the malformed field or broken rule, and on `LoadError`. |
 
 ### ConfigLoadStatus Enum Values
 
@@ -387,7 +389,7 @@ Users add or edit items by opening the WPF config editor from the widget. Clicki
 | `Success`      | File was found, parsed, normalized and validated. `Config` is populated. |
 | `FileNotFound` | `File.Exists(path)` returned false. `Config` is null. `ErrorMessage` is null. |
 | `ParseError`   | File exists but is not valid JSON, has a field of the wrong type, or breaks a validation rule. `Config` is null. |
-| `LoadError`    | Set by the widget, not by `ConfigLoader`, when it could not get the config from the companion. |
+| `LoadError`    | The file exists but could not be opened, for example because another program is using it. Also set by the widget when it could not get the config from the companion. `Config` is null. |
 
 ---
 

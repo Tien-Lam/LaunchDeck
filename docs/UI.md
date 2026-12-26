@@ -40,6 +40,7 @@ All colors are defined as `SolidColorBrush` resources in `LaunchDeckWidget.xaml`
 | `TileBackgroundPressed`        | `#252525`   | Tile background when pressed               |
 | `LaunchSuccessBrush`           | `#4D107C10` | Launch success overlay (Xbox green at 30%) |
 | `LaunchFailureBrush`           | `#4DC42B1C` | Launch failure overlay (red at 30%)        |
+| `FailureBorderBrush`           | `#FF99A4`   | Border of a tile that failed to launch, and the message about it |
 | `ButtonBackground`             | `#2D2D2D`   | Edit button resting background             |
 | `ButtonBackgroundPointerOver`  | `#383838`   | Edit button hover background               |
 | `ButtonBackgroundPressed`      | `#252525`   | Edit button pressed background             |
@@ -64,8 +65,10 @@ Page (Background=#202020, RequestedTheme=Dark)
       ScrollViewer "TileScroller"    -- vertical scrolling only
         Canvas "TileCanvas"          -- one Button per item, positioned from the shared layout
       TextBlock "LoadingState"       -- "Loading...", only before the first load finishes
-      StackPanel "EmptyState"        -- centered message, Visibility=Collapsed
+      ScrollViewer "EmptyStateScroller" -- centered message, Visibility=Collapsed
     Row 1 (Auto)
+      Border "MessageBar"            -- why a launch or opening the editor failed, otherwise Collapsed
+    Row 2 (Auto)
       ScrollViewer "PageTabsScroller" -- horizontal, Collapsed when there is one page
         StackPanel "PageTabs"        -- one ToggleButton per page
       ProgressRing "IconProgress"    -- active while icons load
@@ -99,8 +102,8 @@ With two or more pages, a tab for each one sits in the bottom row, in config ord
 ### Performance
 
 - Switching page or reloading creates one button for each item on that page. Resizing only moves them. [Placement has a time budget](ARCHITECTURE.md#tile-layout), and drawing a page does no file or IPC work.
-- Icons load one at a time, in item order, for the current page only. When the tiles are replaced, at most the one request already sent finishes, and its result is dropped.
-- The widget doesn't keep icons of other pages, so returning to a page requests them again. The companion answers EXE icons and favicons from its [icon cache](CONFIG.md#icon-resolution).
+- Icons load for the current page only: one at a time for apps, and beside them up to four at a time for URLs, so a slow website doesn't hold up the others. When the tiles are replaced, the requests already sent finish, and their results are dropped.
+- Icons that have loaded are kept while the widget is open and shown at once when the tiles are replaced. A reload requests those of the current page again, because they can have changed. Switching page only requests missing ones. The companion answers EXE icons and favicons from its [icon cache](CONFIG.md#icon-resolution).
 
 ### Layout log
 
@@ -132,6 +135,7 @@ Grid "TileRoot" (CompositeTransform for the press scale)
   Border "FocusBorder"      -- 2px TileFocusBorder
   Border "SuccessOverlay"   -- launch feedback
   Border "FailureOverlay"   -- launch feedback
+  Border "FailureBorder"    -- 2px FailureBorderBrush after a failed launch
   ContentPresenter
     StackPanel (Image, TextBlock)
 ```
@@ -178,6 +182,10 @@ On `Click`, the widget launches the target app and dismisses the Game Bar overla
 
 After the launch completes, the tile goes to the `LaunchSucceeded` or `LaunchFailed` visual state, which shows `SuccessOverlay` or `FailureOverlay` and fades it out over 400ms.
 
+A failed launch also keeps `FailureBorder` on the tile, and `MessageBar` below the tiles says what failed and why. Both stay until the next launch, page switch or reload, or until the gear button is pressed. Screen readers announce the message. The same bar says when the editor could not be opened.
+
+If the companion is still starting, for example just after the widget was suspended, the launch waits for it for up to 8 seconds. Other presses are ignored during that time.
+
 Note: In overlay mode, the feedback animation may not be visible since `LaunchUriAsync` dismisses Game Bar immediately.
 
 ### Controller / Keyboard Focus
@@ -214,9 +222,9 @@ A circular floating action button for opening the config editor:
 | ToolTip             | "Edit configuration"                         |
 
 **Behavior** (`OnEditClick`):
-1. The button is disabled (`EditButton.IsEnabled = false`) to prevent double-clicks during the IPC call.
+1. Further presses are ignored until step 2 is done. The button is not disabled, because that would take the focus away from it.
 2. Sends the `open-editor` IPC action to the companion, which opens the WPF config editor window.
-3. The button is re-enabled in a `finally` block after the IPC call completes.
+3. If that fails, `MessageBar` says so and the tiles stay.
 
 ---
 
@@ -400,12 +408,11 @@ The editor includes a "Select Store App" picker dialog (`StoreAppPickerWindow`) 
 
 ## Empty and Error States
 
-The `EmptyState` StackPanel is shown when there are no tiles to display. It is centered both vertically and horizontally with `Spacing="8"` and `Padding="16"`.
+`EmptyStateScroller` is shown when there are no tiles to display. It is centered both vertically and horizontally with `Spacing="8"` and `Padding="16"`. A long message scrolls, also with Up and Down while the gear button has focus. Screen readers announce it when it changes.
 
 ### EmptyStateTitle
 
 - `FontSize="14"`, `FontWeight="SemiBold"`, centered, `TextWrapping="Wrap"`.
-- Default text: "No apps configured".
 
 ### EmptyStateMessage
 
@@ -414,13 +421,13 @@ The `EmptyState` StackPanel is shown when there are no tiles to display. It is c
 
 ### Trigger Conditions
 
-`Render` shows `EmptyState` instead of the tiles for these `WidgetState.Status` values:
+`Render` shows it instead of the tiles for these `WidgetState.Status` values:
 
 | Status | Cause | Title | Message |
 |--------|-------|-------|---------|
 | `NoItems` | No config file, or the only page has 0 items | "No apps configured" | "Click the gear button to add apps" |
 | `EmptyPage` | The current page has 0 items and there are other pages | "No apps on this page" | "Click the gear button to add apps" |
-| `InvalidConfig` | Parse or validation error | "Invalid config file" | "JSON parse error:\n{error}" |
+| `InvalidConfig` | Parse or validation error | "Invalid config file" | "The config file has a problem:\n{error}" |
 | `LoadError` | Companion not connected, or another load failure | "Load error" | The error |
 
 ---

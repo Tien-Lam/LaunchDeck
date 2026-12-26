@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using System.Threading.Tasks;
+using LaunchDeck.Shared;
 
 namespace LaunchDeck.Companion;
 
@@ -228,7 +229,7 @@ internal static class LaunchDiagnostics
         };
 
         var elapsed = Stopwatch.StartNew();
-        Log.Write($"diagnostic[{options.LaunchId}]: launch type={options.Type} path={options.Path} focus={options.Focus} delayMs={options.FocusDelayMs} timeoutMs={options.TimeoutMs}");
+        Log.Write($"diagnostic[{options.LaunchId}]: launch type={options.Type} target={LogText.DescribeTarget(options.Type, options.Path)} focus={options.Focus} delayMs={options.FocusDelayMs} timeoutMs={options.TimeoutMs}");
 
         FocusStealSimulator? focusStealSimulator = null;
         var (success, launchError, process) = LaunchHandler.Launch(options.Type, options.Path, options.Args);
