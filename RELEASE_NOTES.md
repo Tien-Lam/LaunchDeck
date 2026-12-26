@@ -24,7 +24,7 @@ Fixes for launching, icons, saving and the Store app picker. The much smaller do
 
 - The [privacy policy](https://github.com/Tien-Lam/LaunchDeck/blob/main/PRIVACY.md) said that LaunchDeck makes no network requests. That was wrong: it gets website icons from Google's favicon service, which receives the website's host name, such as `example.com`. The policy now describes this.
 - Icons are no longer looked up for IP addresses and private names, such as names without a dot or ending in `.local`.
-- The log no longer contains the folders of launched programs or most of each web address.
+- New log entries leave out the folders of launched programs and most of each web address. Entries from earlier versions can still be in `companion.log`, so check it before you share it.
 
 ## Updating from version 1.1.6 or earlier
 
@@ -38,10 +38,10 @@ Version 1.1.6 and earlier cannot read the new format. If you may want to go back
 - Programs that only start another app, such as `calc.exe`, open behind Game Bar. Add the app as a Store item instead.
 - With "Bring launched apps to the front" off, Store apps open behind Game Bar.
 - Updating from version 1.1.6 or earlier while LaunchDeck is running takes about 30 seconds longer, because the old version closes slowly ([#103](https://github.com/Tien-Lam/LaunchDeck/issues/103)).
-- The editor doesn't follow Windows' high contrast and text size settings ([#143](https://github.com/Tien-Lam/LaunchDeck/issues/143)).
+- The widget and the editor don't follow Windows' high contrast setting, and don't fully support its text size setting ([#143](https://github.com/Tien-Lam/LaunchDeck/issues/143)).
 - In our tests with remote-controlled input, the widget twice ignored clicks until its title bar was clicked. The test tool is the likely cause. If you see this with a real mouse, please [report it](https://github.com/Tien-Lam/LaunchDeck/issues).
 
-This version was checked in a test build on one x64 PC with a preview build of Windows 11, with remote-controlled mouse and keyboard input. Not tested by hand: controllers, a real finger or pen, whether the on-screen keyboard opens when you tap a text field in the editor, ARM64 PCs, and what screen readers say.
+This version was checked in a test build on one x64 PC with a preview build of Windows 11, with remote-controlled mouse and keyboard input. Not tested by hand: controllers, a real finger or pen, whether the on-screen keyboard opens when you tap a text field in the editor, ARM64 PCs, and what screen readers say. These fixes were not tried in the installed app either: launching right after the widget wakes from suspension, a config file that another program has open or has changed, and several apps of one package in the Store app picker.
 
 ## Install or update
 
