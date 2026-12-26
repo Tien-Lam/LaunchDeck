@@ -503,6 +503,9 @@ public class EditorViewModel : ObservableObject
     public bool TrySave()
     {
         CommitRename();
+        // The name that was being typed can be the same as before.
+        if (!CanSave) return true;
+
         var warnings = _model.Validate();
         if (warnings.Count > 0)
         {

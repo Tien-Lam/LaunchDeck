@@ -104,7 +104,7 @@
   <data name="MoreOptions" xml:space="preserve"><value>Plus d’options</value></data>
   <data name="PageOptions" xml:space="preserve"><value>Options de la page</value></data>
   <data name="ConfigChangedTitle" xml:space="preserve"><value>Votre configuration a été modifiée ailleurs</value></data>
-  <data name="ConfigChangedMessage" xml:space="preserve"><value>Le fichier de configuration a changé depuis que vous l'avez ouvert ou enregistré ici. L'enregistrement le remplace par ce que vous voyez dans l'éditeur.</value></data>
+  <data name="ConfigChangedMessage" xml:space="preserve"><value>Le fichier de configuration a changé depuis que vous l'avez ouvert ou enregistré ici pour la dernière fois. L'enregistrement le remplace par ce que vous voyez dans l'éditeur.</value></data>
   <data name="NoAppsFound" xml:space="preserve"><value>Aucune application trouvée.</value></data>
   <data name="KeyEscape" xml:space="preserve"><value>Échap</value></data>
 </root>

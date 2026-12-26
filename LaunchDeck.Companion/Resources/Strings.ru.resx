@@ -15,7 +15,7 @@
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - редактор конфигурации</value></data>
   <data name="ExeApplication" xml:space="preserve"><value>EXE-приложение</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>Исполняемые файлы (*.exe)|*.exe</value></data>
-  <data name="FocusLaunchedApps" xml:space="preserve"><value>Показывать запущенные приложения поверх других</value></data>
+  <data name="FocusLaunchedApps" xml:space="preserve"><value>Выводить запущенные приложения на передний план</value></data>
   <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>Показывает окно запущенного приложения или сайта поверх других окон, если это разрешает Windows.</value></data>
   <data name="ImageFilter" xml:space="preserve"><value>Изображения (*.png;*.ico;*.jpg;*.jpeg;*.bmp)|*.png;*.ico;*.jpg;*.jpeg;*.bmp</value></data>
   <data name="ItemCountMany" xml:space="preserve"><value>элементов: {0}</value></data>

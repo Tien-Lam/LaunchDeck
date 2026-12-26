@@ -15,7 +15,7 @@
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - редактор конфігурації</value></data>
   <data name="ExeApplication" xml:space="preserve"><value>EXE-програма</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>Виконувані файли (*.exe)|*.exe</value></data>
-  <data name="FocusLaunchedApps" xml:space="preserve"><value>Показувати запущені програми поверх інших</value></data>
+  <data name="FocusLaunchedApps" xml:space="preserve"><value>Виводити запущені програми на передній план</value></data>
   <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>Показує вікно запущеної програми або сайту поверх інших вікон, якщо це дозволяє Windows.</value></data>
   <data name="ImageFilter" xml:space="preserve"><value>Зображення (*.png;*.ico;*.jpg;*.jpeg;*.bmp)|*.png;*.ico;*.jpg;*.jpeg;*.bmp</value></data>
   <data name="ItemCountMany" xml:space="preserve"><value>елементів: {0}</value></data>

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 
 namespace LaunchDeck.Companion;
 
@@ -11,7 +12,7 @@ internal static class PathText
 {
     /// <summary>Removes the quotes that "Copy as path" in File Explorer puts around a path.</summary>
     public static string TrimQuotes(string path) =>
-        path.Trim() is ['"', .., '"'] trimmed ? trimmed[1..^1] : path;
+        path.Trim() is ['"', .., '"'] trimmed && trimmed.Count(c => c == '"') == 2 ? trimmed[1..^1] : path;
 
     public static string GetFileNameWithoutExtension(string path)
     {

@@ -131,6 +131,10 @@ public sealed class EditorWindowTests : IDisposable
         var press = UseGamepad(window, []);
         Assert.False(vm.SaveCommand.CanExecute(null));
         press(GamepadButtons.Menu);
+        // A name that stays the same isn't a change either.
+        vm.Tiles[1].BeginRename();
+        press(GamepadButtons.Menu);
+        Assert.False(vm.Tiles[1].IsRenaming);
         Assert.False(File.Exists(path + ".bak"));
 
         vm.Tiles[1].BeginRename();

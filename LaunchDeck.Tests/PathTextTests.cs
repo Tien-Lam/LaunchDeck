@@ -29,6 +29,7 @@ public class PathTextTests
     [InlineData(" \"a.exe\" ", "a.exe")]
     [InlineData("\"a.exe", "\"a.exe")]
     [InlineData("\"", "\"")]
+    [InlineData("\"a.exe\" -x \"b\"", "\"a.exe\" -x \"b\"")]
     [InlineData("C:\\a b.exe ", "C:\\a b.exe ")]
     public void QuotesAroundAPath_AreRemoved(string path, string expected) =>
         Assert.Equal(expected, PathText.TrimQuotes(path));
