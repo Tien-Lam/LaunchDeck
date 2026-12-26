@@ -102,6 +102,7 @@ public class LocalizationTests
     [InlineData("en-US", "Ctrl+Left", "Ctrl+←")]
     [InlineData("de-DE", "Ctrl+Z", "Strg+Z")]
     [InlineData("fr-FR", "Delete", "Suppr")]
+    [InlineData("fr-FR", "Escape", "Échap")]
     [InlineData("ja-JP", "F2", "F2")]
     public void Shortcuts_AreNamedAsOnTheKeyboard(string cultureName, string keys, string expected)
     {

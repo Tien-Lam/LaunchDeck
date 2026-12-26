@@ -166,6 +166,7 @@ public sealed class EditorModelTests : IDisposable
     [InlineData(LaunchItemType.Exe, "App", "", "EmptyPath")]
     [InlineData(LaunchItemType.Url, "Site", "example.com", "UrlScheme")]
     [InlineData(LaunchItemType.Url, "Site", "HTTPS://example.com", "")]
+    [InlineData(LaunchItemType.Url, "Site", "https://", "EmptyPath")]
     [InlineData(LaunchItemType.Store, "Spotify", "spotify:", "StorePrefix")]
     [InlineData(LaunchItemType.Store, "Spotify", @"shell:AppsFolder\Spotify!App", "")]
     [InlineData(LaunchItemType.Url, "", "", "EmptyName,EmptyPath")]

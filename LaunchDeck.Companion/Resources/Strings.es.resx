@@ -15,9 +15,9 @@
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - Editor de configuración</value></data>
   <data name="ExeApplication" xml:space="preserve"><value>Aplicación EXE</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>Ejecutables (*.exe)|*.exe</value></data>
-  <data name="FocusLaunchedApps" xml:space="preserve"><value>Enfocar apps iniciadas</value></data>
-  <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>Pone en primer plano apps, URL y apps de Store iniciadas cuando Windows expone una ventana.</value></data>
-  <data name="ImageFilter" xml:space="preserve"><value>Imágenes (*.png;*.ico;*.jpg;*.bmp)|*.png;*.ico;*.jpg;*.bmp</value></data>
+  <data name="FocusLaunchedApps" xml:space="preserve"><value>Traer al frente las aplicaciones iniciadas</value></data>
+  <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>Muestra la ventana de la aplicación o el sitio web que inicie delante de las demás, cuando Windows lo permite.</value></data>
+  <data name="ImageFilter" xml:space="preserve"><value>Imágenes (*.png;*.ico;*.jpg;*.jpeg;*.bmp)|*.png;*.ico;*.jpg;*.jpeg;*.bmp</value></data>
   <data name="ItemCountMany" xml:space="preserve"><value>{0} elementos</value></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} elemento</value></data>
   <data name="LoadingInstalledApps" xml:space="preserve"><value>Cargando apps instaladas...</value></data>
@@ -88,7 +88,7 @@
   <data name="MoveToPageToolTip" xml:space="preserve"><value>Coloca el elemento al final de esa página</value></data>
   <data name="MaxColumnsToolTip" xml:space="preserve"><value>Las ventanas estrechas muestran menos. Los mosaicos más anchos se reducen a este número de columnas.</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>Mostrar nombres en los mosaicos</value></data>
-  <data name="WindowWidth" xml:space="preserve"><value>Ancho del widget</value></data>
+  <data name="WindowWidth" xml:space="preserve"><value>Ancho de la vista previa</value></data>
   <data name="ColumnsShown" xml:space="preserve"><value>Columnas: {0}</value></data>
   <data name="MaxColumnsLabel" xml:space="preserve"><value>Máximo de columnas</value></data>
   <data name="CellSizeLabel" xml:space="preserve"><value>Tamaño de los mosaicos</value></data>
@@ -103,4 +103,8 @@
   <data name="Close" xml:space="preserve"><value>Cerrar</value></data>
   <data name="MoreOptions" xml:space="preserve"><value>Más opciones</value></data>
   <data name="PageOptions" xml:space="preserve"><value>Opciones de página</value></data>
+  <data name="ConfigChangedTitle" xml:space="preserve"><value>La configuración se modificó en otro lugar</value></data>
+  <data name="ConfigChangedMessage" xml:space="preserve"><value>El archivo de configuración ha cambiado desde que lo abrió o lo guardó aquí por última vez. Al guardar, se reemplaza por lo que ve en el editor.</value></data>
+  <data name="NoAppsFound" xml:space="preserve"><value>No se encontraron aplicaciones.</value></data>
+  <data name="KeyEscape" xml:space="preserve"><value>Esc</value></data>
 </root>

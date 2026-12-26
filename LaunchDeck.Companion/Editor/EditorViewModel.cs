@@ -73,7 +73,7 @@ public class EditorViewModel : ObservableObject
         _layout = _model.Arrange(_windowWidth);
         Refresh();
 
-        SaveCommand = new RelayCommand(() => TrySave());
+        SaveCommand = new RelayCommand(() => TrySave(), () => CanSave);
         UndoCommand = new RelayCommand(() => ShowOtherState(_model.Undo()), () => _model.CanUndo);
         RedoCommand = new RelayCommand(() => ShowOtherState(_model.Redo()), () => _model.CanRedo);
         AddExeCommand = new RelayCommand(() => Add(LaunchItemType.Exe, "NewApp", ""));
@@ -146,6 +146,12 @@ public class EditorViewModel : ObservableObject
     public ObservableCollection<TileViewModel> Tiles { get; } = new();
 
     public bool IsDirty => _model.IsDirty;
+
+    /// <summary>
+    /// Whether there is something to save: a change, a name still being typed, or a damaged config to replace.
+    /// Saving without a change would replace the backup with a copy of the same config.
+    /// </summary>
+    private bool CanSave => IsDirty || Renaming != null || _model.LoadError != null;
 
     public PageViewModel? SelectedPage
     {
@@ -321,8 +327,11 @@ public class EditorViewModel : ObservableObject
         _model.EndTyping();
     }
 
-    private void TypePath(TileViewModel tile, string path) =>
+    private void TypePath(TileViewModel tile, string path)
+    {
+        if (tile.Type == LaunchItemType.Exe) path = PathText.TrimQuotes(path);
         ChangePath(tile, path, NameSuggestion.ForTypedPath(tile.Type, path), nameof(TileViewModel.Path));
+    }
 
     /// <summary>
     /// Changes the path, and also the name if the editor chose it. A name the user chose is kept,
@@ -494,6 +503,9 @@ public class EditorViewModel : ObservableObject
     public bool TrySave()
     {
         CommitRename();
+        // The name that was being typed can be the same as before.
+        if (!CanSave) return true;
+
         var warnings = _model.Validate();
         if (warnings.Count > 0)
         {
@@ -501,6 +513,10 @@ public class EditorViewModel : ObservableObject
             if (ConfirmAction?.Invoke(message, Strings.Get("ValidationWarningsTitle")) != true)
                 return false;
         }
+
+        if (_model.IsChangedOnDisk(_configPath) &&
+            ConfirmAction?.Invoke(Strings.Get("ConfigChangedMessage") + "\n\n" + Strings.Get("SaveAnyway"), Strings.Get("ConfigChangedTitle")) != true)
+            return false;
 
         try
         {

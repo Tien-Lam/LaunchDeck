@@ -135,7 +135,7 @@ Tests that loading never rewrites the file, that a file in use is a `LoadError`,
 
 ### EditorSaveTests
 
-Tests that the editor keeps other pages, layout and IDs, that an unreadable config is explained, that a config in use is not replaced, and that a failed or declined save stays dirty and does not send `config-updated`.
+Tests that the editor keeps other pages, layout and IDs, that an unreadable config is explained, that a config in use is not replaced, that one changed by another program is only replaced after asking, that a damaged one can be replaced without another change, and that a failed or declined save stays dirty and does not send `config-updated`.
 
 ### ConfigUpgradeScenarioTests
 
@@ -423,6 +423,8 @@ Tests `StoreAppEnumerator.GetInstalledApps` and `GetPackageFamilyName` -- enumer
 | `GetInstalledApps_ReturnsNonEmptyList` | At least one app is returned on a standard Windows installation |
 | `GetInstalledApps_AllAppsHaveNameAndAumid` | Every returned app has a non-empty `Name`, non-empty `Aumid`, and `Aumid` contains `!` |
 | `GetInstalledApps_ExcludesFrameworkPackages` | Framework packages (`Microsoft.NET`, `Microsoft.VCLibs`) are filtered out |
+| `ReadApps_ListsEachVisibleAppWithItsLogo` | A package with several apps lists each one that has a Start menu entry |
+| `GetLogo_IsTheOneOfThatApp` | An item gets the icon of its own app, not of the package's first one |
 | `GetInstalledApps_IsSortedByName` | Results are sorted alphabetically by display name (case-insensitive) |
 | `GetInstalledApps_ContainsKnownApp` | At least one Microsoft app is present in the results |
 | `ParseAumid_ExtractsPackageFamilyName` | Extracts the package family name from a well-formed AUMID (`SpotifyAB.SpotifyMusic_zpdnekdrzrea0`) |
@@ -560,7 +562,7 @@ environment, checklist results, and linked defects on that GitHub issue.
 - **Pinned background:** In Game Bar settings > Personalisation, set "Pinned (click-through disabled)" to the lowest transparency. Pin the widget and close Game Bar. Verify the background is solid. Raise the transparency and verify the background follows it while the tiles stay solid.
 - **Tooltips:** Point at the edit button until its tooltip shows, then press Win+G. Verify the tooltip disappears with the widget and shows again after you reopen Game Bar. Repeat with a page tab that has a long name.
 - **EXE launch:** Click an EXE-type item. Verify the application starts.
-- **Focus behavior:** With the default `Focus launched apps` setting on, launch EXE, URL, and Store items from an active game. Verify EXE launches are foregrounded when Windows exposes a process/window, and verify Store apps still dismiss Game Bar consistently. Turn the setting off, save, then launch an EXE, a URL and a Store item again. Verify each one opens once, and that LaunchDeck does not pull focus back after the target starts.
+- **Focus behavior:** With the default "Bring launched apps to the front" setting on, launch EXE, URL, and Store items from an active game. Verify EXE launches are foregrounded when Windows exposes a process/window, and verify Store apps still dismiss Game Bar consistently. Turn the setting off, save, then launch an EXE, a URL and a Store item again. Verify each one opens once, and that LaunchDeck does not pull focus back after the target starts.
 - **Launch with the editor open:** With the editor open and in front, launch a Store item such as Calculator, then again with one Calculator already open. Verify the new window opens in front of the editor.
 - **Widget after a launch:** Launch an EXE item from the unpinned widget, then press Win+G. Verify the widget shows again. Minimize it yourself, close and reopen Game Bar, and verify it stays minimized.
 - **Update and removal:** Update or remove the package while the widget is in use. Verify it takes a few seconds and that Windows logs no hang for `LaunchDeck.Companion`. Repeat with unsaved changes in the editor, and verify you get time to save.

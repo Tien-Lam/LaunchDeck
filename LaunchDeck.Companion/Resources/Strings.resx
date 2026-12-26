@@ -15,9 +15,9 @@
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - Config Editor</value></data>
   <data name="ExeApplication" xml:space="preserve"><value>EXE Application</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>Executables (*.exe)|*.exe</value></data>
-  <data name="FocusLaunchedApps" xml:space="preserve"><value>Focus launched apps</value></data>
-  <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>Foreground launched apps, URLs, and Store apps when Windows exposes a window.</value></data>
-  <data name="ImageFilter" xml:space="preserve"><value>Images (*.png;*.ico;*.jpg;*.bmp)|*.png;*.ico;*.jpg;*.bmp</value></data>
+  <data name="FocusLaunchedApps" xml:space="preserve"><value>Bring launched apps to the front</value></data>
+  <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>Shows the window of an app or website you launch in front of other windows, when Windows allows it.</value></data>
+  <data name="ImageFilter" xml:space="preserve"><value>Images (*.png;*.ico;*.jpg;*.jpeg;*.bmp)|*.png;*.ico;*.jpg;*.jpeg;*.bmp</value></data>
   <data name="ItemCountMany" xml:space="preserve"><value>{0} items</value></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} item</value></data>
   <data name="LoadingInstalledApps" xml:space="preserve"><value>Loading installed apps...</value></data>
@@ -88,9 +88,9 @@
   <data name="MoveToPageToolTip" xml:space="preserve"><value>Adds the item at the end of that page</value></data>
   <data name="MaxColumnsToolTip" xml:space="preserve"><value>Narrow windows show fewer. Wider tiles are narrowed to this many columns.</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>Show names on tiles</value></data>
-  <data name="WindowWidth" xml:space="preserve"><value>Widget width</value></data>
+  <data name="WindowWidth" xml:space="preserve"><value>Preview width</value></data>
   <data name="ColumnsShown" xml:space="preserve"><value>Columns: {0}</value></data>
-  <data name="MaxColumnsLabel" xml:space="preserve"><value>Most columns</value></data>
+  <data name="MaxColumnsLabel" xml:space="preserve"><value>Maximum columns</value></data>
   <data name="CellSizeLabel" xml:space="preserve"><value>Tile size</value></data>
   <data name="GapLabel" xml:space="preserve"><value>Space between tiles</value></data>
   <data name="KeyCtrl" xml:space="preserve"><value>Ctrl</value></data>
@@ -103,4 +103,8 @@
   <data name="Close" xml:space="preserve"><value>Close</value></data>
   <data name="MoreOptions" xml:space="preserve"><value>More options</value></data>
   <data name="PageOptions" xml:space="preserve"><value>Page options</value></data>
+  <data name="ConfigChangedTitle" xml:space="preserve"><value>Your configuration was changed elsewhere</value></data>
+  <data name="ConfigChangedMessage" xml:space="preserve"><value>The configuration file has changed since you opened or last saved it here. Saving replaces it with what you see in the editor.</value></data>
+  <data name="NoAppsFound" xml:space="preserve"><value>No apps found.</value></data>
+  <data name="KeyEscape" xml:space="preserve"><value>Esc</value></data>
 </root>

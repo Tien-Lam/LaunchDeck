@@ -15,9 +15,9 @@
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - Éditeur de configuration</value></data>
   <data name="ExeApplication" xml:space="preserve"><value>Application EXE</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>Exécutables (*.exe)|*.exe</value></data>
-  <data name="FocusLaunchedApps" xml:space="preserve"><value>Activer les apps lancées</value></data>
-  <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>Place au premier plan les apps, URL et apps du Store lancées lorsque Windows expose une fenêtre.</value></data>
-  <data name="ImageFilter" xml:space="preserve"><value>Images (*.png;*.ico;*.jpg;*.bmp)|*.png;*.ico;*.jpg;*.bmp</value></data>
+  <data name="FocusLaunchedApps" xml:space="preserve"><value>Mettre au premier plan les applications lancées</value></data>
+  <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>Affiche la fenêtre de l'application ou du site web lancé devant les autres, lorsque Windows le permet.</value></data>
+  <data name="ImageFilter" xml:space="preserve"><value>Images (*.png;*.ico;*.jpg;*.jpeg;*.bmp)|*.png;*.ico;*.jpg;*.jpeg;*.bmp</value></data>
   <data name="ItemCountMany" xml:space="preserve"><value>{0} éléments</value></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} élément</value></data>
   <data name="LoadingInstalledApps" xml:space="preserve"><value>Chargement des apps installées...</value></data>
@@ -88,7 +88,7 @@
   <data name="MoveToPageToolTip" xml:space="preserve"><value>Place l'élément à la fin de cette page</value></data>
   <data name="MaxColumnsToolTip" xml:space="preserve"><value>Les fenêtres étroites en affichent moins. Les vignettes plus larges sont réduites à ce nombre de colonnes.</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>Afficher les noms sur les vignettes</value></data>
-  <data name="WindowWidth" xml:space="preserve"><value>Largeur du widget</value></data>
+  <data name="WindowWidth" xml:space="preserve"><value>Largeur de l'aperçu</value></data>
   <data name="ColumnsShown" xml:space="preserve"><value>Colonnes : {0}</value></data>
   <data name="MaxColumnsLabel" xml:space="preserve"><value>Colonnes maximum</value></data>
   <data name="CellSizeLabel" xml:space="preserve"><value>Taille des vignettes</value></data>
@@ -103,4 +103,8 @@
   <data name="Close" xml:space="preserve"><value>Fermer</value></data>
   <data name="MoreOptions" xml:space="preserve"><value>Plus d’options</value></data>
   <data name="PageOptions" xml:space="preserve"><value>Options de la page</value></data>
+  <data name="ConfigChangedTitle" xml:space="preserve"><value>Votre configuration a été modifiée ailleurs</value></data>
+  <data name="ConfigChangedMessage" xml:space="preserve"><value>Le fichier de configuration a changé depuis que vous l'avez ouvert ou enregistré ici pour la dernière fois. L'enregistrement le remplace par ce que vous voyez dans l'éditeur.</value></data>
+  <data name="NoAppsFound" xml:space="preserve"><value>Aucune application trouvée.</value></data>
+  <data name="KeyEscape" xml:space="preserve"><value>Échap</value></data>
 </root>

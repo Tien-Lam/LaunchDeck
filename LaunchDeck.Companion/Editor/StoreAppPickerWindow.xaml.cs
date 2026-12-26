@@ -12,6 +12,7 @@ namespace LaunchDeck.Companion.Editor;
 public partial class StoreAppPickerWindow : Window
 {
     private List<StoreAppInfo> _allApps = new();
+    private bool _loaded;
     public StoreAppInfo? SelectedApp { get; private set; }
 
     public StoreAppPickerWindow()
@@ -33,16 +34,17 @@ public partial class StoreAppPickerWindow : Window
             // Windows reports package problems with many exception types. None may end the editor,
             // which could have unsaved changes.
             Log.Write($"StoreAppPicker: could not list apps — {Log.Describe(ex)}");
-            LiveRegion.SetText(LoadingText, Strings.Get("AppsUnavailable"));
+            LiveRegion.SetText(StatusText, Strings.Get("AppsUnavailable"));
             return;
         }
 
-        LoadingText.Visibility = Visibility.Collapsed;
+        _loaded = true;
         ApplyFilter();
     }
 
     private void ApplyFilter()
     {
+        if (!_loaded) return;
         var filter = SearchBox.Text.Trim();
         var filtered = string.IsNullOrEmpty(filter)
             ? _allApps
@@ -53,6 +55,9 @@ public partial class StoreAppPickerWindow : Window
         {
             AppList.Items.Add(new PickerEntry(app.Name, app.Aumid, app.IconPath));
         }
+
+        StatusText.Visibility = filtered.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        LiveRegion.SetText(StatusText, filtered.Count == 0 ? Strings.Get("NoAppsFound") : "");
     }
 
     private void OnSearchTextChanged(object sender, TextChangedEventArgs e)

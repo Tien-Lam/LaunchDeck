@@ -34,33 +34,20 @@ public static class StoreAppEnumerator
                     continue;
 
                 var doc = XDocument.Load(manifestPath);
-                var ns = doc.Root?.GetDefaultNamespace() ?? XNamespace.None;
-                var uapNs = doc.Root?.GetNamespaceOfPrefix("uap")
-                    ?? XNamespace.Get("http://schemas.microsoft.com/appx/manifest/uap/windows10");
+                var packageName = package.DisplayName;
+                if (string.IsNullOrEmpty(packageName) || packageName.StartsWith("ms-resource:"))
+                    packageName = package.Id.Name;
 
-                var applicationElements = doc.Descendants(ns + "Application");
-
-                foreach (var appElement in applicationElements)
+                var entries = ReadApps(doc);
+                var names = entries.Count > 1 ? GetAppNames(package) : null;
+                foreach (var entry in entries)
                 {
-                    var appId = appElement.Attribute("Id")?.Value;
-                    if (string.IsNullOrEmpty(appId))
-                        continue;
-
-                    var aumid = $"{package.Id.FamilyName}!{appId}";
-
-                    var displayName = package.DisplayName;
-                    if (string.IsNullOrEmpty(displayName) || displayName.StartsWith("ms-resource:"))
-                        displayName = package.Id.Name;
-
-                    var visualElements = appElement.Element(uapNs + "VisualElements");
-                    var logoRelative = visualElements?.Attribute("Square44x44Logo")?.Value
-                        ?? doc.Descendants(ns + "Logo").FirstOrDefault()?.Value;
-
-                    string? iconPath = null;
-                    if (!string.IsNullOrEmpty(logoRelative))
-                        iconPath = ResolveLogoPath(installPath, logoRelative!);
-
-                    apps.Add(new StoreAppInfo(displayName, aumid, iconPath));
+                    var aumid = $"{package.Id.FamilyName}!{entry.Id}";
+                    var name = entries.Count == 1 ? packageName
+                        : names!.TryGetValue(aumid, out var appName) ? appName
+                        : $"{packageName} ({entry.Id})";
+                    var iconPath = entry.Logo == null ? null : ResolveLogoPath(installPath, entry.Logo);
+                    apps.Add(new StoreAppInfo(name, aumid, iconPath));
                 }
             }
             catch
@@ -70,10 +57,59 @@ public static class StoreAppEnumerator
         }
 
         return apps
-            .GroupBy(a => GetPackageFamilyName(a.Aumid))
+            .GroupBy(a => a.Aumid, StringComparer.OrdinalIgnoreCase)
             .Select(g => g.First())
             .OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
+    }
+
+    /// <summary>The apps in a package manifest that Windows shows in the Start menu. The others can't be opened by themselves.</summary>
+    internal static List<(string Id, string? Logo)> ReadApps(XDocument manifest) =>
+        GetApplications(manifest)
+            .Where(app => !string.IsNullOrEmpty(app.Attribute("Id")?.Value) &&
+                          !string.Equals(GetVisualElements(app)?.Attribute("AppListEntry")?.Value, "none", StringComparison.OrdinalIgnoreCase))
+            .Select(app => (app.Attribute("Id")!.Value, GetLogo(manifest, app)))
+            .ToList();
+
+    /// <summary>The logo of one app in a package manifest, or of the first one if it has no such app.</summary>
+    internal static string? GetLogo(XDocument manifest, string appId)
+    {
+        var apps = GetApplications(manifest).ToList();
+        var app = apps.FirstOrDefault(a => string.Equals(a.Attribute("Id")?.Value, appId, StringComparison.OrdinalIgnoreCase));
+        return GetLogo(manifest, app ?? apps.FirstOrDefault());
+    }
+
+    private static string? GetLogo(XDocument manifest, XElement? app)
+    {
+        var logo = GetVisualElements(app)?.Attribute("Square44x44Logo")?.Value
+            ?? manifest.Descendants().FirstOrDefault(e => e.Name.LocalName == "Logo")?.Value;
+        return string.IsNullOrEmpty(logo) ? null : logo;
+    }
+
+    private static IEnumerable<XElement> GetApplications(XDocument manifest) =>
+        manifest.Descendants().Where(e => e.Name.LocalName == "Application");
+
+    /// <summary>In a namespace that depends on the Windows version the package is for.</summary>
+    private static XElement? GetVisualElements(XElement? app) =>
+        app?.Elements().FirstOrDefault(e => e.Name.LocalName == "VisualElements");
+
+    /// <summary>Names by AUMID. The manifest usually has only references to them.</summary>
+    private static Dictionary<string, string> GetAppNames(Package package)
+    {
+        var names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            foreach (var entry in package.GetAppListEntries())
+            {
+                if (!string.IsNullOrWhiteSpace(entry.DisplayInfo.DisplayName))
+                    names[entry.AppUserModelId] = entry.DisplayInfo.DisplayName;
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Write($"StoreAppEnumerator: no app names — {Log.Describe(ex)}");
+        }
+        return names;
     }
 
     internal static string? ResolveLogoPath(string installPath, string logoRelative)

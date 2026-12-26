@@ -72,7 +72,11 @@ public sealed class TileViewModel : RenamableViewModel
     public string CustomIcon
     {
         get => _shown.CustomIcon ?? "";
-        set => Edit(CustomIcon, value, i => i.Icon = NullIfBlank(value));
+        set
+        {
+            var path = PathText.TrimQuotes(value);
+            Edit(CustomIcon, path, i => i.Icon = NullIfBlank(path));
+        }
     }
 
     public TileSize Size => _shown.Size;

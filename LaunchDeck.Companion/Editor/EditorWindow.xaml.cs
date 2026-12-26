@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using LaunchDeck.Companion.Localization;
@@ -136,7 +137,7 @@ public partial class EditorWindow : Window
             ViewModel.SetCustomIcon(tile, path);
     }
 
-    private static string? BrowseForFile(string titleKey, string filterKey)
+    private string? BrowseForFile(string titleKey, string filterKey)
     {
         using var dialog = new System.Windows.Forms.OpenFileDialog
         {
@@ -144,7 +145,15 @@ public partial class EditorWindow : Window
             Filter = Strings.Get(filterKey),
             CheckFileExists = true
         };
-        return dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK ? dialog.FileName : null;
+        // Without an owner, Windows picks one, and the dialog can open behind the editor.
+        var result = dialog.ShowDialog(new DialogOwner(new WindowInteropHelper(this).Handle));
+        Log.Write($"Editor: file dialog closed, result={result}");
+        return result == System.Windows.Forms.DialogResult.OK ? dialog.FileName : null;
+    }
+
+    private sealed class DialogOwner(nint handle) : System.Windows.Forms.IWin32Window
+    {
+        public nint Handle { get; } = handle;
     }
 
     private void OnWindowClosing(object? sender, CancelEventArgs e)

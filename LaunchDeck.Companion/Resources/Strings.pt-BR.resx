@@ -15,9 +15,9 @@
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - Editor de configuração</value></data>
   <data name="ExeApplication" xml:space="preserve"><value>Aplicativo EXE</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>Executáveis (*.exe)|*.exe</value></data>
-  <data name="FocusLaunchedApps" xml:space="preserve"><value>Focar aplicativos iniciados</value></data>
-  <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>Traz aplicativos, URLs e apps da Store iniciados para primeiro plano quando o Windows detecta uma janela.</value></data>
-  <data name="ImageFilter" xml:space="preserve"><value>Imagens (*.png;*.ico;*.jpg;*.bmp)|*.png;*.ico;*.jpg;*.bmp</value></data>
+  <data name="FocusLaunchedApps" xml:space="preserve"><value>Trazer aplicativos iniciados para o primeiro plano</value></data>
+  <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>Mostra a janela do aplicativo ou site iniciado na frente das outras, quando o Windows permite.</value></data>
+  <data name="ImageFilter" xml:space="preserve"><value>Imagens (*.png;*.ico;*.jpg;*.jpeg;*.bmp)|*.png;*.ico;*.jpg;*.jpeg;*.bmp</value></data>
   <data name="ItemCountMany" xml:space="preserve"><value>{0} itens</value></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} item</value></data>
   <data name="LoadingInstalledApps" xml:space="preserve"><value>Carregando aplicativos instalados...</value></data>
@@ -88,7 +88,7 @@
   <data name="MoveToPageToolTip" xml:space="preserve"><value>Coloca o item no fim dessa página</value></data>
   <data name="MaxColumnsToolTip" xml:space="preserve"><value>Janelas estreitas mostram menos. Blocos mais largos são reduzidos a este número de colunas.</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>Mostrar nomes nos blocos</value></data>
-  <data name="WindowWidth" xml:space="preserve"><value>Largura do widget</value></data>
+  <data name="WindowWidth" xml:space="preserve"><value>Largura da visualização</value></data>
   <data name="ColumnsShown" xml:space="preserve"><value>Colunas: {0}</value></data>
   <data name="MaxColumnsLabel" xml:space="preserve"><value>Máximo de colunas</value></data>
   <data name="CellSizeLabel" xml:space="preserve"><value>Tamanho dos blocos</value></data>
@@ -103,4 +103,8 @@
   <data name="Close" xml:space="preserve"><value>Fechar</value></data>
   <data name="MoreOptions" xml:space="preserve"><value>Mais opções</value></data>
   <data name="PageOptions" xml:space="preserve"><value>Opções da página</value></data>
+  <data name="ConfigChangedTitle" xml:space="preserve"><value>Sua configuração foi alterada em outro lugar</value></data>
+  <data name="ConfigChangedMessage" xml:space="preserve"><value>O arquivo de configuração mudou desde que você o abriu ou salvou aqui pela última vez. Salvar o substitui pelo que você vê no editor.</value></data>
+  <data name="NoAppsFound" xml:space="preserve"><value>Nenhum aplicativo encontrado.</value></data>
+  <data name="KeyEscape" xml:space="preserve"><value>Esc</value></data>
 </root>
