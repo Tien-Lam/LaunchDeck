@@ -29,9 +29,7 @@ docs/                   # Architecture, IPC, Config, UI, Deployment, Testing doc
 
 ## Work Tracking
 
-Use [GitHub Issues](https://github.com/Tien-Lam/LaunchDeck/issues) for scope, ownership and acceptance evidence, and [GitHub Projects — LaunchDeck](https://github.com/users/Tien-Lam/projects/3) for status, priority and workstream. Contributor reports stay in GitHub Issues and are triaged into the same board; do not mirror them into Linear or close them merely for intake.
-
-Use GitHub Pull Requests for reviewed changes, GitHub Actions for checks/builds and authorized publication, and GitHub Releases for versioned packages. Keep README.md and docs/ Markdown canonical; the GitHub Wiki links to those documents. Follow AGENTS.md, [the development workflow](docs/WORKFLOW.md) and [the GitHub product map](docs/GITHUB_WORKFLOW.md).
+Follow AGENTS.md and [the development workflow](docs/WORKFLOW.md), which name the GitHub product for each kind of work.
 
 ## Sub-Agents
 
@@ -60,14 +58,16 @@ Always pass `model: "opus"` on every Agent tool call. Never use sonnet or haiku 
 
 - C# / UWP XAML (widget) / .NET Framework 4.8 + WPF + WinForms (companion) / .NET Standard 2.0 (shared)
 - Microsoft.Gaming.XboxGameBar NuGet
-- Visual Studio 2022 + UWP workload + Windows SDK 19041+
+- Visual Studio 2026 + UWP workload + Windows SDK 10.0.26100.0 (minimum Windows version 10.0.19041)
 - Windows Application Packaging Project (WAPPROJ)
 
 ## Gotchas
 
 - **UWP sandbox**: Widget cannot access filesystem, spawn processes, or show Win32 dialogs. All of these go through the companion via IPC.
 - **Icon loading**: Icons must be sent as base64 bytes over IPC. The widget cannot read files from `%LOCALAPPDATA%` due to AppContainer restrictions.
-- **Path virtualization**: UWP sees `%LOCALAPPDATA%` as `Packages\<id>\LocalState`. `ConfigLoader.StripPackagePath()` corrects this so widget and companion resolve the same config path.
+- **Editor process**: The editor runs in a second companion process (`--editor <config path>`), because WPF does not return its memory. Do not open WPF windows in the companion itself.
+- **Shipped size**: The package has no .NET runtime. Check the size of new NuGet packages in Companion and Shared, and add missing newer .NET members to `LaunchDeck.Companion/Compatibility/`.
+- **Path virtualization**: UWP sees `%LOCALAPPDATA%` as `Packages\<id>\LocalState`. `ConfigLoader.StripPackagePath()` corrects this so widget and companion resolve the same config path. Separately, Windows redirects new files of the installed companion to a [private folder](docs/CONFIG.md#private-copy-for-the-installed-app).
 - **WPF + WinForms coexistence**: Both are enabled in the companion. Qualify `System.Windows.Forms.OpenFileDialog` to avoid ambiguity with `Microsoft.Win32.OpenFileDialog`.
 
 ## Working Documents

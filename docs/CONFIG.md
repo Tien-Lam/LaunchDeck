@@ -131,7 +131,7 @@ Sizes are device-independent pixels. The ranges are the constants in `ConfigLimi
 | `type`       | string  | `"Exe"`   | One of `"Exe"`, `"Url"`, `"Store"`, in any casing. Saved as PascalCase. |
 | `path`       | string  | `""`      | Target to launch. Meaning depends on `type` (see below). |
 | `args`       | string? | `null`    | Command-line arguments. Only meaningful for `type: "exe"`. |
-| `icon`       | string? | `null`    | Absolute path to a custom icon image file. When set, bypasses all automatic icon resolution. |
+| `icon`       | string? | `null`    | Absolute path to a custom icon image file. Used instead of the automatic icon, unless the file can't be read. |
 | `columnSpan` | integer | `1`       | Columns covered, from 1 to `layout.maxColumns`. When a narrow window shows fewer columns, the tile is narrowed to fit and the stored span is kept. |
 | `rowSpan`    | integer | `1`       | Rows covered, from 1 to 4. |
 
@@ -251,13 +251,13 @@ Icons are resolved per-item when the widget loads. The resolution follows a chai
 
 ### Resolution Chain
 
-1. **Custom icon** (all types) -- If the item's `icon` field is non-null, the widget sends a `load-custom-icon` IPC request to the companion, which reads the file, converts it to PNG and scales it down to 256 pixels if needed (via `IconExtractor.LoadCustomIcon`), and returns the image data as base64 bytes.
+1. **Custom icon** (all types) -- If the item's `icon` field is set, the widget sends a `load-custom-icon` IPC request to the companion, which reads the file, converts it to PNG and scales it down to 256 pixels if needed (via `IconExtractor.LoadCustomIcon`), and returns the image data as base64 bytes. PNG, JPG, BMP and ICO files are supported. If the file can't be read, the next step that fits the type is used.
 
-2. **Extracted from EXE** (type `exe` only) -- The widget sends an `extract-icon` IPC request. The companion calls `Icon.ExtractAssociatedIcon(exePath)` to pull the embedded icon from the executable, converts it to PNG, saves it to the icon cache, reads the cached file, and returns the data as base64 bytes.
+2. **Extracted from EXE** (type `exe` only) -- The widget sends an `extract-icon` IPC request. The companion gets the icon from the executable with the Windows function `ExtractAssociatedIcon`, which also works for network paths, converts it to PNG, saves it to the icon cache, reads the cached file, and returns the data as base64 bytes. Paths of 260 characters or more get no icon.
 
 3. **Fetched favicon** (type `url` only) -- The widget sends a `fetch-favicon` IPC request. The companion fetches a favicon via the Google favicon service: `https://www.google.com/s2/favicons?domain={host}&sz=64`. The result is saved to the icon cache as a PNG, read back, and returned as base64 bytes. Sites without a public host name, such as `http://nas.local` or an IP address, are not looked up.
 
-4. **Extracted from Store app** (type `store` only) -- The widget sends an `extract-store-icon` IPC request with the AUMID. The companion calls `IconExtractor.ExtractStoreAppIcon`, which locates the app's installed package, reads its `AppxManifest.xml` to find the logo path, and returns the icon data as base64 bytes.
+4. **Extracted from Store app** (type `store` only) -- The widget sends an `extract-store-icon` IPC request with the AUMID. The companion calls `IconExtractor.ExtractStoreAppIcon`, which locates the app's installed package, reads its `AppxManifest.xml` to find that app's logo, and returns the icon data as base64 bytes.
 
 5. **Default asset** -- If all of the above fail, the widget falls back to a bundled asset:
    - `ms-appx:///Assets/DefaultGlobe.png` for `url` items
@@ -271,7 +271,7 @@ Cached icons are stored at:
 %LOCALAPPDATA%\LaunchDeck\icons\
 ```
 
-Note: Unlike the config path, the icon cache directory is resolved by the companion process (a desktop .NET Framework app, not UWP), so `Environment.GetFolderPath` returns the real `%LOCALAPPDATA%` without virtualization issues.
+Only the companion uses this folder. For the installed app, Windows usually keeps it in the [private folder](#private-copy-for-the-installed-app), like the config.
 
 Each cached icon is named using a truncated SHA-256 hash of the input (the EXE path or URL):
 
@@ -290,106 +290,11 @@ The cache directory is created automatically on first use by `IconExtractor.GetI
 
 ---
 
-## How Config Is Loaded
+## Loading and Editing
 
-The widget (UWP) cannot read arbitrary filesystem paths due to the UWP sandbox. All config access goes through the companion process (Win32, .NET Framework 4.8) via Windows App Service IPC.
+The widget cannot read files outside its sandbox, so the companion reads the config and sends it to the widget as normalized JSON. See [`load-config`](IPC.md#load-config). The widget [loads it again](UI.md#config-reload-triggers) when it is shown, when the companion connects and after each save in the editor, and explains a missing or broken file in its [empty and error states](UI.md#empty-and-error-states).
 
-### Load Sequence
-
-1. **Widget starts** -- `LaunchDeckWidget.OnLoaded` fires and calls `Start()`, which calls `EnsureCompanionAsync()`. That launches the companion via `FullTrustProcessLauncher.LaunchFullTrustProcessForCurrentAppAsync()` and then polls for the App Service connection with 3 retry attempts (100ms polling x 100 iterations per attempt).
-
-2. **Widget requests config** -- `CompanionClient.LoadConfigAsync()` sends a `ValueSet` message:
-   ```
-   { "action": "load-config" }
-   ```
-   An optional `"configPath"` key can override the default path.
-
-3. **Companion reads file** -- `HandleLoadConfig` in the companion resolves the config path (using `GetDefaultConfigPath()` if not overridden), calls `ConfigLoader.Load(path)`, and returns a `ValueSet` response:
-   ```
-   { "status": "success|filenotfound|parseerror|loaderror", "configPath": "...", "json": "...", "error": "..." }
-   ```
-   - On success: `status` = `"success"`, `json` = serialized config JSON.
-   - On file not found: `status` = `"filenotfound"`, no `json` key.
-   - On malformed JSON or a broken rule: `status` = `"parseerror"`, `error` = the message.
-   - On a file that can't be opened, for example because another program is using it: `status` = `"loaderror"`, `error` = the reason.
-   - The returned JSON is always a normalized version 2 config, even when the file is version 1.
-
-4. **Widget processes response** -- `CompanionClient` parses the JSON with `ConfigLoader.ParseJson` into a `LaunchDeckConfig` and returns a tuple of `(ConfigLoadStatus, LaunchDeckConfig?, string?, string?)`.
-
-5. **Widget populates grid** -- `WidgetState` picks the page to show, the default one at first, and calculates the tile positions. `Render` creates a tile and a `LaunchItem` view model for each item, then `LoadIconsAsync` resolves the icons.
-
-6. **Icon resolution** -- For each item, the widget sends IPC requests (`load-custom-icon`, `extract-icon`, `fetch-favicon`, or `extract-store-icon` depending on item type and config) to the companion, which performs the actual I/O and returns base64-encoded icon data. The widget decodes the data into a `BitmapImage`. See the Resolution Chain above for the full fallback order.
-
-### Reload Triggers
-
-The widget reloads the config automatically in response to:
-
-- **`CompanionConnected` event** -- fires when the companion (re)connects via App Service, ensuring the grid is populated after startup or reconnection.
-- **`VisibleChanged` event** -- fires when the widget is shown/hidden in Game Bar, so the grid reflects any changes made while the widget was hidden.
-- **`config-updated` push** -- the companion sends this after the editor saves, triggering an immediate reload.
-
-### Error States in the Widget
-
-| Condition | Widget behavior |
-|-----------|----------------|
-| Config file not found | Shows empty state: "No apps configured — Click the gear button to add apps" |
-| Malformed JSON or broken config rule | Shows empty state: "Invalid config file" with the error message |
-| The only page has no items | Shows empty state: "No apps configured — Click the gear button to add apps" |
-| The current page has no items, but there are other pages | Shows empty state: "No apps on this page — Click the gear button to add apps", and keeps the page tabs |
-| Config file can't be opened | Shows empty state: "Load error" with the reason |
-| Companion not connected | Shows empty state: "Load error — LaunchDeck's helper isn't running. Press the gear button to try again." |
-| App Service communication failure | Shows empty state: "Load error — LaunchDeck's helper didn't respond. Press the gear button to try again." |
-
----
-
-## How Items Are Added (Config Editor)
-
-Users add or edit items by opening the WPF config editor from the widget. Clicking the gear button triggers an IPC request that opens the editor. It runs in a second companion process, which ends when it is closed.
-
-### Flow
-
-1. **User clicks gear button** -- `OnEditClick` in the widget calls `CompanionClient.OpenEditorAsync()`.
-
-2. **Widget sends IPC request**:
-   ```
-   { "action": "open-editor", "configPath": "<resolved path>" }
-   ```
-
-3. **Companion opens WPF editor** -- The companion starts its own executable again with `--editor`. That process shows `EditorWindow`, loading the current config. If the editor is already open, the existing window is focused instead.
-
-4. **User adds/edits items** -- The editor provides a UI for adding, removing, and editing launch items (EXE, URL, Store). A new item is added to the current page and selected, and the panel shows its name, path and optional fields. For Store items, the Browse button opens the Store App Picker, which lists installed UWP/Store apps and fills in the AUMID and name.
-
-5. **User clicks "Save"** -- The editor calls `ConfigLoader.Save(configPath, config)` to validate the config and replace the file atomically. See [Saving, Backup and Recovery](#saving-backup-and-recovery).
-
-6. **Companion notifies widget** -- After a successful save, the companion sends an unsolicited push message to the widget:
-   ```
-   { "action": "config-updated" }
-   ```
-
-7. **Widget reloads** -- The widget's `ConfigUpdated` event handler calls `LoadConfigAsync()`, which reloads the full config from disk (via the companion) and re-resolves all icons.
-
----
-
-## ConfigLoadResult and ConfigLoadStatus
-
-`ConfigLoadResult` is the return type of `ConfigLoader.Load(path)`, used internally by the companion.
-
-### ConfigLoadResult Fields
-
-| Field          | Type               | Description |
-|----------------|--------------------|-------------|
-| `Config`       | `LaunchDeckConfig?` | The deserialized config object. Null on failure. |
-| `Status`       | `ConfigLoadStatus` | Enum indicating the outcome. |
-| `ErrorMessage` | `string?`          | Populated on `ParseError`, where it names the malformed field or broken rule, and on `LoadError`. |
-
-### ConfigLoadStatus Enum Values
-
-| Value          | Meaning |
-|----------------|---------|
-| `Success`      | File was found, parsed, normalized and validated. `Config` is populated. |
-| `FileNotFound` | `File.Exists(path)` returned false. `Config` is null. `ErrorMessage` is null. |
-| `ParseError`   | File exists but is not valid JSON, has a field of the wrong type, or breaks a validation rule. `Config` is null. |
-| `LoadError`    | The file exists but could not be opened, for example because another program is using it. Also set by the widget when it could not get the config from the companion. `Config` is null. |
+The gear button opens the [config editor](UI.md#config-editor), which runs in its own process.
 
 ---
 

@@ -5,34 +5,16 @@
 LaunchDeck is an Xbox Game Bar widget (Win+G) that launches apps from a configurable grid. It runs as a single MSIX package containing two processes that communicate over App Service IPC.
 
 ```
-+---------------------------+          App Service IPC          +----------------------------------+
-|   LaunchDeck.Widget (UWP)  | <-------- ValueSet msgs -------> | LaunchDeck.Companion (.NET 4.8)   |
-|                           |        com.launchdeck.service      |                                  |
-|  - XAML grid UI           |                                   |  - EXE/URL/Store launch          |
-|  - Game Bar integration   |                                   |  - Config file I/O               |
-|  - Icon display           |                                   |  - Icon extraction               |
-|  - User interaction       |                                   |  - Favicon fetching              |
-|                           |                                   |  - File picker dialogs           |
-|  Services/                |                                   |  - Store app enumeration         |
-|    CompanionClient.cs     |                                   |  - WPF editor hosting            |
-|  Models/                  |                                   |                                  |
-|    LaunchItem.cs          |                                   |  Editor/ (WPF)                   |
-+---------------------------+                                   |    EditorWindow, EditorViewModel  |
-              |                                                 |    EditorModel, EditorManager     |
-              |  references                                     |    StoreAppPickerWindow           |
-              v                                                 |    MessageDialog, TileViewModel   |
-+---------------------------+                                   |    RelayCommand, EditorTheme.xaml |
-|  LaunchDeck.Shared         |                                   +----------------------------------+
-|  (.NET Standard 2.0)      |                                                    |  references
-|                           |                                                    v
-|  LaunchDeckConfig         |                              +---------------------------+
-|  LaunchItemConfig         |                              |  LaunchDeck.Shared         |
-|  LaunchItemType (enum)    |                              |  (.NET Standard 2.0)      |
-|  ConfigLoadResult         |                              |                           |
-|  ConfigLoadStatus (enum)  |                              |  (same classes as left)   |
-|  ConfigLoader (static)    |                              |                           |
-|    Load, Save, ParseJson  |                              |                           |
-+---------------------------+                              +---------------------------+
+LaunchDeck.Widget (UWP)                  LaunchDeck.Companion (.NET Framework 4.8)
+  tile grid, page tabs, focus   <-IPC->    config file, launches, icons
+  Game Bar integration                       |
+                                             | starts, signals through named events
+                                             v
+                                         Editor: the same executable with --editor
+                                           WPF editor, Store app picker, file dialogs
+
+LaunchDeck.Shared (.NET Standard 2.0), used by all of them
+  config models, loading, validation and saving, tile layout, focus navigation
 ```
 
 ## Why Two Processes?
@@ -57,28 +39,7 @@ The companion is a full-trust .NET Framework 4.8 Win32 process that does all of 
 
 ## IPC Protocol
 
-All communication uses `ValueSet` messages over `AppServiceConnection`. Every request has an `action` field, every response has a `status` field.
-
-### Actions
-
-| Action | Direction | Purpose | Key Fields |
-|--------|-----------|---------|------------|
-| `launch` | Widget -> Companion | Launch an app | `type`, `path`, `args` |
-| `load-config` | Widget -> Companion | Read config.json | `configPath` (optional) |
-| `extract-icon` | Widget -> Companion | Get icon from EXE | `path` |
-| `fetch-favicon` | Widget -> Companion | Get favicon for URL | `url` |
-| `load-custom-icon` | Widget -> Companion | Load a user-specified icon file | `path` |
-| `extract-store-icon` | Widget -> Companion | Get icon for a Store/UWP app | `aumid` |
-| `open-editor` | Widget -> Companion | Open WPF config editor | `configPath` |
-| `log` | Widget -> Companion | Write a log message to `companion.log` | `message` |
-| `config-updated` | Companion -> Widget | Notify widget that config was saved in editor | (none) |
-
-### Response Statuses
-
-- `ok` / `success` -- action completed
-- `error` -- failed, `error` field has message
-- `filenotfound` -- config file missing (load-config)
-- `parseerror` -- config JSON could not be deserialized (load-config)
+The widget and the companion exchange `ValueSet` messages over an `AppServiceConnection`. The widget sends requests, and the companion tells the widget when the editor has saved. See [IPC](IPC.md) for every action and its fields.
 
 ## Key Constraints
 
@@ -90,7 +51,7 @@ All communication uses `ValueSet` messages over `AppServiceConnection`. Every re
 ### Companion Lifecycle
 - Launched by widget via `FullTrustProcessLauncher` on load
 - Named mutex (`Local\LaunchDeckCompanion`) prevents duplicate instances. A second companion asks the first to reconnect and then exits, or replaces it if it does not answer; see [IPC](IPC.md#connection-lifecycle)
-- Logs diagnostics to `%LOCALAPPDATA%\LaunchDeck\companion.log` via `Log.cs`
+- Logs diagnostics to `%LOCALAPPDATA%\LaunchDeck\companion.log` via `Log.cs`. For the installed app, this file is usually in the [private folder](CONFIG.md#private-copy-for-the-installed-app)
 - Exits when the App Service connection closes or the widget process ends, but not before an open editor is closed
 - Runs the editor in a second process of the same executable (`--editor <config path>`), which ends when the editor is closed. WPF does not return its memory, so an editor inside the companion would keep it for as long as the widget runs. `EditorProcess` starts it and `EditorManager` is the code inside it. Named events, one set per config path, bring an open editor to the front and report a save. A named mutex allows one editor per config, also after the companion was restarted
 - `ShutdownListener` has a hidden window through which Windows asks the companion to close, for example to update or remove the package. The editor's process has its own, which refuses while there are unsaved changes. Windows then waits 30 seconds, in which the user can save, before it ends the process
@@ -106,7 +67,7 @@ All communication uses `ValueSet` messages over `AppServiceConnection`. Every re
 
 ## Config
 
-Location: `%LOCALAPPDATA%\LaunchDeck\config.json`
+Location: `%LOCALAPPDATA%\LaunchDeck\config.json`, or the [private folder](CONFIG.md#private-copy-for-the-installed-app) of the installed app
 
 Three item types: `exe` (local executables), `url` (web URLs), `store` (UWP/Store apps via `shell:AppsFolder\{AUMID}`). See `config.sample.json` for format.
 
