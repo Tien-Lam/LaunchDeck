@@ -398,9 +398,10 @@ class Program
 
     private static async void OnRequestReceived(AppServiceConnection sender, AppServiceRequestReceivedEventArgs args)
     {
-        var deferral = args.GetDeferral();
+        AppServiceDeferral? deferral = null;
         try
         {
+            deferral = args.GetDeferral();
             var message = args.Request.Message;
             var action = message["action"] as string;
 
@@ -454,7 +455,7 @@ class Program
         }
         finally
         {
-            try { deferral.Complete(); }
+            try { deferral?.Complete(); }
             catch (Exception ex) { Log.Write($"Request not completed: {Log.Describe(ex)}"); }
         }
     }

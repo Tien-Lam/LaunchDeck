@@ -131,11 +131,11 @@ Tests the version 2 format: lossless version 1 upgrade, default layout, both nam
 
 ### ConfigSaveTests
 
-Tests that loading never rewrites the file, that a save keeps the previous version, and that a failure while writing the backup or replacing the config leaves the original intact with no temporary files. Failures are injected through the internal `ConfigLoader.Save` overload.
+Tests that loading never rewrites the file, that a file in use is a `LoadError`, that a save keeps the previous version, and that a failure while writing the backup or replacing the config leaves the original intact with no temporary files. Failures are injected through the internal `ConfigLoader.Save` overload.
 
 ### EditorSaveTests
 
-Tests that the editor keeps other pages, layout and IDs, that an unreadable config is explained, and that a failed or declined save stays dirty and does not send `config-updated`.
+Tests that the editor keeps other pages, layout and IDs, that an unreadable config is explained, that a config in use is not replaced, and that a failed or declined save stays dirty and does not send `config-updated`.
 
 ### ConfigUpgradeScenarioTests
 
@@ -181,6 +181,12 @@ Tests the icon and label arrangement for each tile size, and that both fit every
 
 Source under test: `LaunchDeck.Shared/TileMetrics.cs`
 
+### LogTextTests
+
+Tests that the log describes a launched item without its folder, or the user name, path and query of a URL.
+
+Source under test: `LaunchDeck.Shared/LogText.cs`
+
 ### WidgetOpacityTests
 
 Tests the background alpha for the opacity that Game Bar asks for, as a fraction and as a percentage.
@@ -209,6 +215,8 @@ Tests the companion process launch logic (`LaunchDeck.Companion.LaunchHandler`) 
 | `BuildProcessStartInfo_UrlAndStore_IgnoresArgs` (Theory, 2 cases) | URL and Store types ignore the `args` parameter (empty `Arguments`) |
 | `TryExtractStoreAumid_FromAppsFolderPath_ReturnsAumid` | The app ID is read from a `shell:AppsFolder\...` path |
 | `TryExtractStoreAumid_FromBareAumid_ReturnsAumid` | An app ID without the prefix is accepted as it is |
+| `BuildProcessStartInfo_Exe_StartsInTheProgramsFolder` | An EXE starts in its own folder |
+| `BuildProcessStartInfo_ExeThatIsNotAFile_KeepsTheDefaultFolder` | Commands and quoted paths don't throw |
 
 Source under test: `LaunchDeck.Companion/LaunchHandler.cs`
 
@@ -367,6 +375,7 @@ Tests the icon cache hit/stale/miss behavior for both EXE icons and favicons (`L
 | `GetIconCacheDir_CreatesDirectory` | Returns a path ending in `icons` and ensures the directory exists |
 | `ExtractFromExe_CacheHit_ReturnsCachedFile` | Second extraction returns the same cached file without rewriting it |
 | `ExtractFromExe_StaleCache_ReExtracts` | Cache file older than the source EXE is regenerated |
+| `FetchFaviconAsync_PrivateHost_IsNotLookedUp` | A private host fails at once, without a request |
 | `HasPublicHost_OnlyForPublicWebsites` | Private host names are not sent to the favicon service |
 | `FetchFaviconAsync_FreshCache_ReturnsCachedFile` | Favicon within the 7-day TTL is returned from cache without re-fetching |
 | `FetchFaviconAsync_StaleCache_DoesNotReturnStaleFile` | Favicon older than 7 days is not served stale; re-fetch failure returns failure |
@@ -383,6 +392,7 @@ Tests `IconExtractor.LoadCustomIcon` -- loading user-selected icon files (PNG, I
 |------|-----------------|
 | `LoadCustomIcon_PngFile_ReturnsBytesAndSuccess` | A valid PNG file returns success with non-empty byte data |
 | `LoadCustomIcon_IcoFile_ConvertsToPngBytes` | An ICO file is converted to PNG bytes (verified by PNG magic bytes `89 50 4E 47`) |
+| `LoadCustomIcon_ReturnsAPngOfAtMost256Pixels` | PNG, JPG and BMP become a PNG of at most 256 pixels with the same proportions |
 | `LoadCustomIcon_NonexistentFile_ReturnsFailure` | A nonexistent path returns failure with null data |
 | `LoadCustomIcon_UnsupportedExtension_ReturnsFailure` | A `.txt` file returns failure (unsupported extension) |
 

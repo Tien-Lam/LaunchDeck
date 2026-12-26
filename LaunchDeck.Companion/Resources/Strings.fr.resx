@@ -31,6 +31,9 @@
   <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
   <data name="SaveAndRefresh" xml:space="preserve"><value>Enregistrer et actualiser</value></data>
   <data name="SaveAnyway" xml:space="preserve"><value>Enregistrer quand même ?</value></data>
+  <data name="ConfigUnavailableMessage" xml:space="preserve"><value>Le fichier de configuration ne peut pas être ouvert pour le moment. Un autre programme l'utilise peut-être. Réessayez dans un instant.
+
+{0}</value></data>
   <data name="LoadFailedMessage" xml:space="preserve"><value>L'éditeur démarre avec une liste vide. Si vous enregistrez, votre configuration sera remplacée et le fichier actuel sera conservé sous le nom config.json.invalid.
 
 {0}</value></data>

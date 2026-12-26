@@ -90,10 +90,32 @@ public sealed class EditorSaveTests : IDisposable
         string? shown = null;
         var vm = new EditorViewModel(path, null) { ShowErrorAction = (message, _) => shown = message };
 
-        vm.ShowLoadError();
+        Assert.True(vm.ShowLoadError());
 
         Assert.Empty(vm.Tiles);
         Assert.Contains("\"a\" is already used", shown);
+    }
+
+    // Prevents: a config that a sync or backup tool holds for a moment being replaced with an empty one.
+    [Fact]
+    public void ConfigInUse_CanNeitherBeEditedNorSavedOver()
+    {
+        const string json = """{"items":[{"name":"One","path":"1.exe"}]}""";
+        var path = Path.Combine(_dir, "config.json");
+        File.WriteAllText(path, json);
+        string? shown = null;
+        var model = new EditorModel();
+        EditorViewModel vm;
+        using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            model.Load(path);
+            vm = new EditorViewModel(path, null) { ShowErrorAction = (message, _) => shown = message };
+        }
+
+        Assert.False(vm.ShowLoadError());
+        Assert.DoesNotContain(".invalid", shown);
+        Assert.Throws<InvalidOperationException>(() => model.Save(path));
+        Assert.Equal(json, File.ReadAllText(path));
     }
 
     [Fact]

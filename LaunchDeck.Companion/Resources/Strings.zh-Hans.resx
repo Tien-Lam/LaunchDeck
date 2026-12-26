@@ -31,6 +31,9 @@
   <data name="Save" xml:space="preserve"><value>保存</value></data>
   <data name="SaveAndRefresh" xml:space="preserve"><value>保存并刷新</value></data>
   <data name="SaveAnyway" xml:space="preserve"><value>仍然保存?</value></data>
+  <data name="ConfigUnavailableMessage" xml:space="preserve"><value>目前无法打开配置文件。可能有其他程序正在使用它。请稍后重试。
+
+{0}</value></data>
   <data name="LoadFailedMessage" xml:space="preserve"><value>编辑器将以空列表打开。如果保存,将替换你的配置,当前文件会保留为 config.json.invalid。
 
 {0}</value></data>

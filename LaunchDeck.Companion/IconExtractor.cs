@@ -21,6 +21,8 @@ public static class IconExtractor
     /// <summary>Larger custom images are scaled down, so that the widget doesn't receive and keep a whole photo per tile.</summary>
     internal const int MaxCustomIconSize = 256;
 
+    private const int MaxUnknownImageBytes = 1024 * 1024;
+
     private static readonly string[] SupportedImageExtensions = { ".png", ".jpg", ".jpeg", ".bmp", ".ico" };
 
     /// <summary>Domains reserved for private networks.</summary>
@@ -132,9 +134,25 @@ public static class IconExtractor
             File.WriteAllBytes(tempFile, data);
             ConfigLoader.ReplaceFile(tempFile, cacheFile);
         }
+        catch (IOException) when (File.Exists(cacheFile) && DateTime.UtcNow - File.GetLastWriteTimeUtc(cacheFile) < TimeSpan.FromMinutes(1))
+        {
+            // Another lookup of the same icon has just written it, and is reading it.
+        }
         finally
         {
             File.Delete(tempFile);
+        }
+    }
+
+    private static Image? OpenImage(Stream stream)
+    {
+        try
+        {
+            return Image.FromStream(stream, useEmbeddedColorManagement: false, validateImageData: false);
+        }
+        catch (ArgumentException)
+        {
+            return null;
         }
     }
 
@@ -165,7 +183,11 @@ public static class IconExtractor
 
             // Reads only the size at first, not the pixels.
             using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-            using var image = Image.FromStream(stream, useEmbeddedColorManagement: false, validateImageData: false);
+            using var image = OpenImage(stream);
+            if (image == null)
+                // Another format under this name. The widget may still have a decoder for it.
+                return ext == ".png" && stream.Length <= MaxUnknownImageBytes ? (true, File.ReadAllBytes(path)) : (false, null);
+
             var scale = (double)MaxCustomIconSize / Math.Max(image.Width, image.Height);
             if (scale >= 1)
                 return (true, ext == ".png" ? File.ReadAllBytes(path) : ToPng(image));

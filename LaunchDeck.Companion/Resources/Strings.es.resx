@@ -31,6 +31,9 @@
   <data name="Save" xml:space="preserve"><value>Guardar</value></data>
   <data name="SaveAndRefresh" xml:space="preserve"><value>Guardar y actualizar</value></data>
   <data name="SaveAnyway" xml:space="preserve"><value>¿Guardar de todos modos?</value></data>
+  <data name="ConfigUnavailableMessage" xml:space="preserve"><value>El archivo de configuración no se puede abrir en este momento. Es posible que otro programa lo esté usando. Inténtelo de nuevo en un momento.
+
+{0}</value></data>
   <data name="LoadFailedMessage" xml:space="preserve"><value>El editor se abre con una lista vacía. Si guarda, se reemplazará la configuración y el archivo actual se conservará como config.json.invalid.
 
 {0}</value></data>

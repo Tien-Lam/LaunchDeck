@@ -41,7 +41,10 @@ public partial class EditorWindow : Window
         _autoScroll.Tick += OnAutoScroll;
         _holdTimer.Tick += OnHeld;
         // Posted so that showing this window returns to the companion before the dialog blocks.
-        ContentRendered += (_, _) => Dispatcher.BeginInvoke(vm.ShowLoadError);
+        ContentRendered += (_, _) => Dispatcher.BeginInvoke(() =>
+        {
+            if (!vm.ShowLoadError()) Close();
+        });
     }
 
     /// <summary>

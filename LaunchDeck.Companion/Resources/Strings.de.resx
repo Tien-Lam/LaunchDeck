@@ -31,6 +31,9 @@
   <data name="Save" xml:space="preserve"><value>Speichern</value></data>
   <data name="SaveAndRefresh" xml:space="preserve"><value>Speichern und aktualisieren</value></data>
   <data name="SaveAnyway" xml:space="preserve"><value>Trotzdem speichern?</value></data>
+  <data name="ConfigUnavailableMessage" xml:space="preserve"><value>Die Konfigurationsdatei kann gerade nicht geöffnet werden. Möglicherweise wird sie von einem anderen Programm verwendet. Versuchen Sie es gleich noch einmal.
+
+{0}</value></data>
   <data name="LoadFailedMessage" xml:space="preserve"><value>Der Editor startet mit einer leeren Liste. Beim Speichern wird Ihre Konfiguration ersetzt und die aktuelle Datei als config.json.invalid aufbewahrt.
 
 {0}</value></data>

@@ -182,7 +182,7 @@ On `Click`, the widget launches the target app and dismisses the Game Bar overla
 
 After the launch completes, the tile goes to the `LaunchSucceeded` or `LaunchFailed` visual state, which shows `SuccessOverlay` or `FailureOverlay` and fades it out over 400ms.
 
-A failed launch also keeps `FailureBorder` on the tile, and `MessageBar` below the tiles says what failed and why. Both stay until the next launch, page switch or reload, or until the gear button is pressed. Screen readers announce the message. The same bar says when the editor could not be opened.
+A failed launch also keeps `FailureBorder` on the tile, and `MessageBar` below the tiles says what failed and why. Both stay until the next launch, page switch or save, or until the gear button is pressed or the widget is hidden. Screen readers announce the message. The same bar says when the editor could not be opened.
 
 If the companion is still starting, for example just after the widget was suspended, the launch waits for it for up to 8 seconds. Other presses are ignored during that time.
 
@@ -371,7 +371,7 @@ Undo steps and icon loading never hold on to a tile that has left the screen.
 
 Closing the editor with unsaved changes shows a themed confirmation dialog (Save / Don't Save / Cancel). Every change to an item, page or setting counts. Selecting items, switching pages and changing the previewed width do not. Saving clears the dirty flag. If a save fails, or the user declines "Save anyway?", the editor stays open with the changes.
 
-If the existing config cannot be read, the editor starts empty and an error dialog shows why. Saving then keeps the unreadable file as `config.json.invalid`.
+If the existing config cannot be read, the editor starts empty and an error dialog shows why. Saving then keeps the unreadable file as `config.json.invalid`. If the file can't even be opened, for example because another program is using it, it can be fine. The editor then shows the reason and closes, so that the file can't be replaced with an empty config.
 
 ### Validation
 

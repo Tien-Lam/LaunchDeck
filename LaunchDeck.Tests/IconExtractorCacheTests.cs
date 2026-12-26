@@ -111,6 +111,16 @@ public class IconExtractorCacheTests
     public void HasPublicHost_OnlyForPublicWebsites(string url, bool expected) =>
         Assert.Equal(expected, IconExtractor.HasPublicHost(url));
 
+    // Prevents: the check above existing but not being used. Without it, this would wait for the network.
+    [Fact]
+    public async Task FetchFaviconAsync_PrivateHost_IsNotLookedUp()
+    {
+        var fetch = IconExtractor.FetchFaviconAsync("http://nas.local", Path.GetTempPath());
+
+        Assert.True(fetch.IsCompleted);
+        Assert.False((await fetch).Success);
+    }
+
     [Fact]
     public void ExtractFromExe_StaleCache_ReExtracts()
     {

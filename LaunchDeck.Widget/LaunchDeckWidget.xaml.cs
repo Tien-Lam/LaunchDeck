@@ -34,7 +34,7 @@ public sealed partial class LaunchDeckWidget : Page
     private int _launchGeneration;
     private bool _initialFocusRequested;
     private bool _waitingToLaunch;
-    private Button? _failedTile;
+    private string? _failedItemId;
     private bool _openingEditor;
     private const int FocusAfterCompanionLaunchDelayMs = 350;
     private const int WebIconsAtOnce = 4;
@@ -158,6 +158,8 @@ public sealed partial class LaunchDeckWidget : Page
         _released = true;
         // Showing the widget again is not reported after this.
         _hidden = false;
+        // A launch that waits for the companion must not go ahead when the widget is back, maybe hours later.
+        _launchGeneration++;
         _state.CancelWork();
         UnsubscribeLifecycleEvents();
     }
@@ -232,7 +234,12 @@ public sealed partial class LaunchDeckWidget : Page
 
     private async void OnConfigUpdated()
     {
-        await RunOnWidgetDispatcherAsync("ConfigUpdated", () => LoadConfigAsync());
+        await RunOnWidgetDispatcherAsync("ConfigUpdated", () =>
+        {
+            // The user may just have corrected what the message is about.
+            ShowMessage(null);
+            return LoadConfigAsync();
+        });
     }
 
     private async void OnCompanionConnected()
@@ -260,7 +267,10 @@ public sealed partial class LaunchDeckWidget : Page
         {
             _hidden = !visible;
             if (_hidden)
+            {
                 CloseToolTip();
+                ShowMessage(null);
+            }
 
             // Until the other events are subscribed, the companion is still starting. The first load follows.
             return visible && _eventsSubscribed ? LoadConfigAsync() : Task.CompletedTask;
@@ -412,6 +422,8 @@ public sealed partial class LaunchDeckWidget : Page
         _initialFocusRequested = false;
         ForgetUnusedIcons();
         Render();
+        // Not cleared, because connecting also reloads, just when a launch that waited for it can fail.
+        ShowFailedTile();
         LogLayout("load");
         var view = _state.View;
         if (requestInitialFocus || previousFocus != null)
@@ -431,7 +443,6 @@ public sealed partial class LaunchDeckWidget : Page
         TileCanvas.Children.Clear();
         _tiles.Clear();
         IconProgress.IsActive = false;
-        ShowMessage(null);
         foreach (var tab in _pageTabs)
             tab.Value.IsChecked = tab.Key == _state.CurrentPage?.Id;
 
@@ -533,6 +544,7 @@ public sealed partial class LaunchDeckWidget : Page
         }
 
         // Focus stays on the tab; Up goes to the page's remembered tile.
+        ShowMessage(null);
         RenderPage();
         LogLayout("page");
         TileScroller.ChangeView(null, 0, null, true);
@@ -561,13 +573,25 @@ public sealed partial class LaunchDeckWidget : Page
     {
         MessageBar.Visibility = message == null ? Visibility.Collapsed : Visibility.Visible;
         MessageText.Text = message ?? "";
-        if (message == null && _failedTile != null)
-        {
-            VisualStateManager.GoToState(_failedTile, "NoLaunchFeedback", false);
-            _failedTile = null;
-        }
         if (message != null)
+        {
             Announce(MessageText, message);
+            return;
+        }
+
+        if (_failedItemId != null && _tiles.TryGetValue(_failedItemId, out var tile))
+            VisualStateManager.GoToState(tile, "NoLaunchFeedback", false);
+        _failedItemId = null;
+    }
+
+    private void ShowFailedTile()
+    {
+        if (_failedItemId == null || !_tiles.TryGetValue(_failedItemId, out var tile))
+            return;
+
+        // A new tile has no states before its template is applied.
+        tile.ApplyTemplate();
+        VisualStateManager.GoToState(tile, "LaunchFailed", false);
     }
 
     /// <summary>Has a screen reader read a text that appeared without getting the focus.</summary>
@@ -908,7 +932,7 @@ public sealed partial class LaunchDeckWidget : Page
         // A failed reload clears the config; keep the default then.
         var focusLaunchedApps = _state.Config?.FocusLaunchedApps ?? true;
 
-        _launchGeneration++;
+        var launchGeneration = ++_launchGeneration;
         ShowMessage(null);
         VisualStateManager.GoToState(tile, "NoLaunchFeedback", false);
         var launchId = Guid.NewGuid().ToString("N");
@@ -923,7 +947,7 @@ public sealed partial class LaunchDeckWidget : Page
         {
             await WaitForCompanionToLaunchAsync();
             // The user has closed Game Bar in the meantime, and no longer expects anything to start.
-            if (_released || _hidden)
+            if (_released || _hidden || launchGeneration != _launchGeneration)
                 return;
 
             (success, error) = await CompanionClient.LaunchAsync(
@@ -938,13 +962,17 @@ public sealed partial class LaunchDeckWidget : Page
         // A reload can have replaced the tile.
         if (_tiles.TryGetValue(item.Id, out var current))
             tile = current;
-        VisualStateManager.GoToState(tile, success ? "LaunchSucceeded" : "LaunchFailed", false);
-        if (!success)
+        if (success)
         {
+            VisualStateManager.GoToState(tile, "LaunchSucceeded", false);
+        }
+        else
+        {
+            _failedItemId = item.Id;
+            ShowFailedTile();
             ShowMessage(Localization.Format("LaunchFailed", item.Name, error ?? "").TrimEnd());
             // The message takes some of the tiles' space.
             tile.StartBringIntoView();
-            _failedTile = tile;
         }
 
         if (success && !launchedByGameBar)
