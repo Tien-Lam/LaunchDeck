@@ -1311,10 +1311,12 @@ public sealed class EditorWindowTests : IDisposable
     [InlineData("zh-Hant")]
     public void AtTheMinimumWidth_TheRowBelowTheTilesFitsInEveryLanguage(string language) => WithWindow((window, vm) =>
     {
-        window.Width = window.MinWidth;
+        (window.Width, window.Height) = (window.MinWidth, window.MinHeight);
         Pump();
         var tiles = (ScrollViewer)window.FindName("PreviewScroller");
         var height = tiles.ViewportHeight;
+        // Otherwise the tiles would not have to make room for a second line.
+        Assert.True(tiles.ScrollableHeight > 0);
 
         vm.SelectedTile = vm.Tiles[1];
         Pump();
@@ -1325,6 +1327,7 @@ public sealed class EditorWindowTests : IDisposable
         var bar = (FrameworkElement)window.FindName("ItemBar");
         var buttons = FindAll<Button>(bar).Where(b => b.IsVisible).ToList();
         Assert.Equal(4, buttons.Count);
+        Assert.Single(buttons.Select(b => b.TranslatePoint(new Point(), pane).Y).Distinct());
         Assert.True(add.TranslatePoint(new Point(add.ActualWidth, 0), pane).X <= buttons[0].TranslatePoint(new Point(), pane).X);
         Assert.True(buttons[3].TranslatePoint(new Point(buttons[3].ActualWidth, 0), pane).X <= pane.ActualWidth);
     }, language);

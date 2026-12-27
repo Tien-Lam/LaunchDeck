@@ -16,7 +16,7 @@
   <data name="ExeApplication" xml:space="preserve"><value>Programa (.exe)</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>Ejecutables (*.exe)|*.exe</value></data>
   <data name="FocusLaunchedApps" xml:space="preserve"><value>Traer al frente las aplicaciones iniciadas</value></data>
-  <data name="FocusLaunchedAppsHelp" xml:space="preserve"><value>Muestra la ventana de la aplicación o el sitio web que inicie delante de las demás, cuando Windows lo permite.</value></data>
+  <data name="FocusLaunchedAppsHelp" xml:space="preserve"><value>Muestra la ventana de la aplicación o el sitio web que inicies delante de las demás, cuando Windows lo permite.</value></data>
   <data name="ImageFilter" xml:space="preserve"><value>Imágenes (*.png;*.ico;*.jpg;*.jpeg;*.bmp)|*.png;*.ico;*.jpg;*.jpeg;*.bmp</value></data>
   <data name="ItemCountMany" xml:space="preserve"><value>{0} elementos</value></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} elemento</value></data>
