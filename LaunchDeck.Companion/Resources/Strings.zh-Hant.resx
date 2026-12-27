@@ -13,7 +13,7 @@
   <data name="Delete" xml:space="preserve"><value>刪除</value></data>
   <data name="DontSave" xml:space="preserve"><value>不要儲存</value></data>
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - 設定編輯器</value></data>
-  <data name="ExeApplication" xml:space="preserve"><value>EXE 應用程式</value></data>
+  <data name="ExeApplication" xml:space="preserve"><value>程式 (.exe)</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>可執行檔 (*.exe)|*.exe</value></data>
   <data name="FocusLaunchedApps" xml:space="preserve"><value>將啟動的應用程式移到最前面</value></data>
   <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>在 Windows 允許時，將您啟動的應用程式或網站的視窗顯示在其他視窗前面。</value></data>
@@ -24,10 +24,9 @@
   <data name="NameLabel" xml:space="preserve"><value>名稱</value></data>
   <data name="NewApp" xml:space="preserve"><value>新應用程式</value></data>
   <data name="NewStoreApp" xml:space="preserve"><value>新 Store 應用程式</value></data>
-  <data name="NewUrl" xml:space="preserve"><value>新 URL</value></data>
+  <data name="NewUrl" xml:space="preserve"><value>新網站</value></data>
   <data name="No" xml:space="preserve"><value>否</value></data>
   <data name="Ok" xml:space="preserve"><value>確定</value></data>
-  <data name="PathLabel" xml:space="preserve"><value>路徑</value></data>
   <data name="Save" xml:space="preserve"><value>儲存</value></data>
   <data name="SaveAndRefresh" xml:space="preserve"><value>儲存並重新整理</value></data>
   <data name="SaveAnyway" xml:space="preserve"><value>仍要儲存嗎?</value></data>
@@ -45,13 +44,13 @@
   <data name="SelectApplicationTitle" xml:space="preserve"><value>選取應用程式</value></data>
   <data name="SelectIconTitle" xml:space="preserve"><value>選取圖示</value></data>
   <data name="SelectStoreApp" xml:space="preserve"><value>選取 Store 應用程式</value></data>
-  <data name="StoreApp" xml:space="preserve"><value>Store 應用程式</value></data>
+  <data name="StoreApp" xml:space="preserve"><value>Microsoft Store 應用程式</value></data>
   <data name="TypeExe" xml:space="preserve"><value>exe</value></data>
   <data name="TypeStore" xml:space="preserve"><value>store</value></data>
   <data name="TypeUrl" xml:space="preserve"><value>url</value></data>
   <data name="UnsavedChangesMessage" xml:space="preserve"><value>你有尚未儲存的變更。關閉前要儲存嗎?</value></data>
   <data name="UnsavedChangesTitle" xml:space="preserve"><value>尚未儲存的變更</value></data>
-  <data name="Url" xml:space="preserve"><value>URL</value></data>
+  <data name="Url" xml:space="preserve"><value>網站</value></data>
   <data name="ValidationEmptyName" xml:space="preserve"><value>項目 {0} 的名稱是空的。</value></data>
   <data name="ValidationEmptyPath" xml:space="preserve"><value>項目 {0} '{1}' 的路徑是空的。</value></data>
   <data name="ValidationStorePrefix" xml:space="preserve"><value>項目 {0} '{1}' 的 Store 路徑必須以 shell:AppsFolder\ 開頭。</value></data>
@@ -59,15 +58,14 @@
   <data name="ValidationWarningsTitle" xml:space="preserve"><value>驗證警告</value></data>
   <data name="Yes" xml:space="preserve"><value>是</value></data>
   <data name="Pages" xml:space="preserve"><value>頁面</value></data>
-  <data name="Preview" xml:space="preserve"><value>預覽</value></data>
   <data name="EmptyPage" xml:space="preserve"><value>此頁面是空的。請新增項目。</value></data>
   <data name="SelectTileHint" xml:space="preserve"><value>選取一個磚以進行編輯。</value></data>
   <data name="MoveEarlier" xml:space="preserve"><value>前移</value></data>
   <data name="MoveLater" xml:space="preserve"><value>後移</value></data>
   <data name="IssueEmptyName" xml:space="preserve"><value>請輸入名稱。</value></data>
-  <data name="IssueEmptyPath" xml:space="preserve"><value>請輸入路徑。</value></data>
-  <data name="IssueUrlScheme" xml:space="preserve"><value>URL 必須以 http:// 或 https:// 開頭。</value></data>
-  <data name="IssueStorePrefix" xml:space="preserve"><value>路徑必須以 shell:AppsFolder\ 開頭。</value></data>
+  <data name="IssueEmptyPath" xml:space="preserve"><value>「{0}」是空的。</value></data>
+  <data name="IssueUrlScheme" xml:space="preserve"><value>網址必須以 http:// 或 https:// 開頭。</value></data>
+  <data name="IssueStorePrefix" xml:space="preserve"><value>請使用「瀏覽」選擇應用程式。文字必須以 shell:AppsFolder\ 開頭。</value></data>
   <data name="ValidationOnPage" xml:space="preserve"><value>{0}:{1}</value></data>
   <data name="Undo" xml:space="preserve"><value>復原</value></data>
   <data name="Redo" xml:space="preserve"><value>取消復原</value></data>
@@ -78,7 +76,6 @@
   <data name="AddPage" xml:space="preserve"><value>+ 新增頁面</value></data>
   <data name="NewPage" xml:space="preserve"><value>新頁面</value></data>
   <data name="PageCopyName" xml:space="preserve"><value>{0}（複本）</value></data>
-  <data name="Duplicate" xml:space="preserve"><value>複製</value></data>
   <data name="OpensFirst" xml:space="preserve"><value>優先開啟</value></data>
   <data name="OpenFirst" xml:space="preserve"><value>優先開啟此頁面</value></data>
   <data name="DeletePageTitle" xml:space="preserve"><value>刪除頁面</value></data>
@@ -86,12 +83,11 @@
   <data name="DeletePageNewDefault" xml:space="preserve"><value>之後小工具會優先開啟「{0}」。</value></data>
   <data name="MoveToPage" xml:space="preserve"><value>移至頁面</value></data>
   <data name="MoveToPageToolTip" xml:space="preserve"><value>將項目新增到該頁面結尾</value></data>
-  <data name="MaxColumnsToolTip" xml:space="preserve"><value>較窄的視窗顯示的欄較少。更寬的磚會縮小至此欄數。</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>在磚上顯示名稱</value></data>
-  <data name="WindowWidth" xml:space="preserve"><value>預覽寬度</value></data>
-  <data name="ColumnsShown" xml:space="preserve"><value>欄數：{0}</value></data>
+  <data name="WindowWidth" xml:space="preserve"><value>此處顯示的小工具寬度</value></data>
+  <data name="ColumnsShown" xml:space="preserve"><value>此寬度下的欄數：{0}</value></data>
   <data name="MaxColumnsLabel" xml:space="preserve"><value>最大欄數</value></data>
-  <data name="CellSizeLabel" xml:space="preserve"><value>磚大小</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>所有磚的大小</value></data>
   <data name="GapLabel" xml:space="preserve"><value>磚間距</value></data>
   <data name="KeyCtrl" xml:space="preserve"><value>Ctrl</value></data>
   <data name="KeyDelete" xml:space="preserve"><value>Del</value></data>
@@ -107,4 +103,25 @@
   <data name="ConfigChangedMessage" xml:space="preserve"><value>自您在此處開啟或上次儲存以來，設定檔已變更。儲存會以編輯器中顯示的內容取代它。</value></data>
   <data name="NoAppsFound" xml:space="preserve"><value>找不到應用程式。</value></data>
   <data name="KeyEscape" xml:space="preserve"><value>Esc</value></data>
+  <data name="PathLabelExe" xml:space="preserve"><value>程式檔案</value></data>
+  <data name="PathLabelUrl" xml:space="preserve"><value>網址</value></data>
+  <data name="PathLabelStore" xml:space="preserve"><value>Store 應用程式</value></data>
+  <data name="WindowWidthHelp" xml:space="preserve"><value>查看磚在較窄或較寬的小工具中如何排列。此選擇不會儲存。若要調整小工具本身的大小，請在 Game Bar 中拖曳其邊緣。</value></data>
+  <data name="WidthNarrowest" xml:space="preserve"><value>最窄 ({0} px)</value></data>
+  <data name="WidthDefault" xml:space="preserve"><value>標準 ({0} px)</value></data>
+  <data name="WidthWidest" xml:space="preserve"><value>最寬 ({0} px)</value></data>
+  <data name="MaxColumnsHelp" xml:space="preserve"><value>一列中可以並排多少個小磚。較窄的小工具放不下時會顯示得較少。更寬的磚會縮小至此欄數。</value></data>
+  <data name="CellSizeHelp" xml:space="preserve"><value>小磚的寬度。寬磚和大磚會隨之變化。磚越小，並排放得下的越多。</value></data>
+  <data name="SettingsHelp" xml:space="preserve"><value>適用於所有頁面。變更會立即顯示，按「儲存」後套用到小工具。</value></data>
+  <data name="PanelHint" xml:space="preserve"><value>選取一個磚，即可變更其名稱、大小或開啟的內容。拖曳磚即可移動。</value></data>
+  <data name="SizeSmall" xml:space="preserve"><value>小</value></data>
+  <data name="SizeWide" xml:space="preserve"><value>寬</value></data>
+  <data name="SizeLarge" xml:space="preserve"><value>大</value></data>
+  <data name="PositionLabel" xml:space="preserve"><value>在頁面上的位置</value></data>
+  <data name="ArgumentsHelp" xml:space="preserve"><value>啟動時傳給程式的額外文字，例如 -fullscreen。大多數程式不需要。</value></data>
+  <data name="CustomIconHelp" xml:space="preserve"><value>用來取代原有圖示的圖片。</value></data>
+  <data name="RenamePage" xml:space="preserve"><value>重新命名頁面</value></data>
+  <data name="DuplicatePage" xml:space="preserve"><value>複製頁面</value></data>
+  <data name="DeletePage" xml:space="preserve"><value>刪除頁面</value></data>
+  <data name="Tiles" xml:space="preserve"><value>磚</value></data>
 </root>

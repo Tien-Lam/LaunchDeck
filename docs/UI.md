@@ -249,23 +249,26 @@ The window's code-behind only follows the mouse and keyboard and opens dialogs. 
 
 ### Layout
 
-- **Header**: the "+ Add item" menu (EXE Application / URL / Store App), undo, redo, the settings and "Save".
-- **Page tabs**: like the widget's. Selecting one shows the page in the preview. A long row of tabs scrolls sideways.
-- **Preview**: the current page as the widget draws it. Click a tile to select it, or the background to select nothing. An empty page says so.
+- **Header**: undo and redo on the left, "Settings" and "Save" on the right.
+- **Page tabs**: like the widget's. Selecting one shows the page in the preview. A long row of tabs scrolls sideways. "+ Add page" and the page options (⋯) are beside them.
+- **Preview**: the current page as the widget draws it. Click a tile to select it, or the background to select nothing. An empty page says so. The "+ Add item" menu (Program / Website / Microsoft Store app) is right below the tiles, and stays in view on a long page.
 - **Panel** (right): the selected item's fields, or the [settings](#pages-and-settings) when they are open.
 
 The window opens at 960x640, or smaller if the screen has less room. It can shrink to 440x320, and to less on a smaller screen.
 
-**Narrow windows.** Below 800 pixels (`EditorViewModel.SideBySideWidth`), which includes most handhelds at a high display scaling, the preview and the panel don't fit next to each other, so only one is shown. Selecting a tile keeps the preview, so that the tile can still be moved and resized. A bar under it has buttons to edit, move or delete the tile, and keeps its space while nothing is selected so that the tiles stay where they are. "Edit" and the settings button show the panel instead of the preview, and so does adding an item. The close button or Escape goes back, and so does anything that removes the item from the page, such as deleting it or undo. The view model decides what is shown (`ShowsPreview`, `ShowsPanel`, `ShowsItemBar`).
+**Wording.** What a button adds or does is in its text. Only undo, redo, the page options, "Close" and the narrow window's item buttons are icons alone, with a tooltip. A setting or field that isn't obvious has a line below it (`FieldHelp`), because a tooltip doesn't show with touch or a controller. No text calls the tiles a preview: they are what the user edits, so the word made them seem separate. In the code and in this document, "preview" is the pane with the tiles.
+
+**Narrow windows.** Below 800 pixels (`EditorViewModel.SideBySideWidth`), which includes most handhelds at a high display scaling, the preview and the panel don't fit next to each other, so only one is shown. Selecting a tile keeps the preview, so that the tile can still be moved and resized. The row under it then also has buttons to edit, move or delete the tile, beside "+ Add item", and keeps its space while nothing is selected so that the tiles stay where they are. "Edit" and the settings button show the panel instead of the preview, and so does adding an item. The close button or Escape goes back, and so does anything that removes the item from the page, such as deleting it or undo. The view model decides what is shown (`ShowsPreview`, `ShowsPanel`, `ShowsItemBar`).
 
 Buttons and settings are at least 40 pixels high, and fields and the Browse buttons beside them 36, so that they can be used with a finger.
 
 ### Item Panel
 
-- The item's type as the title, then Name, Path (with Browse for EXE and Store) and Size. Changes show in the preview as you type.
+- The item's type as the title, then Name, the path (with Browse for EXE and Store) and Size. Changes show in the preview as you type.
+- The path is called "Program file", "Web address" or "Store app" (`TileViewModel.PathLabel`), also in the problem shown when it is empty.
 - Browse for EXE opens a file picker. Browse for Store opens the Store App Picker and fills in both Name and Path.
 - Problems that would stop the item from launching are listed at the top.
-- Size offers 1 × 1, 2 × 1 and 2 × 2. None is marked when the tile has another size.
+- Size offers Small (1 × 1), Wide (2 × 1) and Large (2 × 2). None is marked when the tile has another size.
 - Buttons move the item earlier or later in its page, to the end of another page, or delete it.
 - "More options" has Arguments (EXE only) and Custom icon (with Browse).
 - Adding an item puts it at the end of the page and selects it.
@@ -276,7 +279,7 @@ Nothing is written to disk until "Save", which is off while there is nothing to 
 
 ### Pages and Settings
 
-Pages are managed from the menu that the "Page options" button (⋯) and a right-click on a tab open. "+" adds a page.
+Pages are managed from the menu that the "Page options" button (⋯) and a right-click on a tab open. "+ Add page" adds one.
 
 | Action | Mouse | Keyboard on a tab |
 |--------|-------|----------|
@@ -289,12 +292,13 @@ Pages are managed from the menu that the "Page options" button (⋯) and a right
 - There is always at least one page. Deleting a page that has items or that opens first asks for confirmation. The next page, or the previous one at the end, is then shown, and also opens first if the deleted page did.
 - "Open this page first" sets `defaultPageId`. It is turned off by choosing another page. That page's tab has a home icon.
 
-The gear button opens the settings in the panel. They apply to every page and change `layout`, and the preview follows at once. They only offer the ranges in [Config](CONFIG.md).
+The "Settings" button opens the settings in the panel. They apply to every page and change `layout`, and the preview follows at once. They only offer the ranges in [Config](CONFIG.md).
 
-- **Preview width** previews the widget at its smallest, default or largest width (300, 400 or 600 pixels) and shows how many columns fit. The choice is not saved.
 - **Maximum columns** sets `maxColumns`. Choosing fewer narrows wider tiles on every page to that many columns, because the config does not allow wider ones. Undo restores them, but choosing more columns again does not.
-- **Tile size**, **Space between tiles** and **Show names on tiles** set `cellSize`, `gap` and `showLabels`. One drag of a slider is one undo step.
+- **Size of all tiles**, **Space between tiles** and **Show names on tiles** set `cellSize`, `gap` and `showLabels`. One drag of a slider is one undo step.
 - **Bring launched apps to the front** sets the top-level `focusLaunchedApps` option, which is on by default.
+
+**Widget width shown here**, below a line, is not a setting. It shows the tiles as in a widget of the smallest, default or largest width (300, 400 or 600 pixels), and how many columns fit. The choice is not saved.
 
 `layout.padding` can only be changed in the file.
 
@@ -354,7 +358,7 @@ Only icons on the current page are loaded, at most four local icons and four fav
 ### Accessibility
 
 - Every control has a name for screen readers. A tile's includes its type and size, and a page's its item count and whether it opens first.
-- Tab goes through the header, the page tabs, the preview, the bar under it in a narrow window, and the panel, in that order. Arrow keys move within the tabs and the tiles.
+- Tab goes through the header, the page tabs, the preview, the row under it, and the panel, in that order. Arrow keys move within the tabs and the tiles.
 - The focus follows a tile or page that moves, and goes to an item that was just added. When a button turns itself off, such as "Move earlier" on the first tile, the focus goes to the selected tile or page.
 - An item's problems and the column count are live regions, so changes to them are announced.
 - In the dialogs, Enter chooses the highlighted button and Escape the one that changes nothing. In a long list of problems, the arrow and page keys scroll, and the question stays in view.
@@ -390,7 +394,7 @@ All colors and styles are defined in `EditorTheme.xaml`:
 - `PageBackground` (`#202020`), `CardBackground` (`#2D2D2D`), `CardBorder` (`#15FFFFFF`)
 - `TextPrimary` (white), `TextSecondary` (`#99FFFFFF`), `TextTertiary` (`#80FFFFFF`)
 - `TileBackground` (`#2D2D2D`) and `TileBackgroundHover` (`#383838`), as in the widget, and `TileSelection` (`#60CDFF`)
-- Styles: `IconButton`, `FieldLabel`, `PageTitle`, `PanelTitle`, `PageTab`, `PreviewTile`, `TileCanvas`
+- Styles: `IconButton`, `QuietButton`, `ActionButton`, `FieldLabel`, `FieldHelp`, `PageTitle`, `PanelTitle`, `PageTab`, `PreviewTile`, `TileCanvas`
 
 ## Store App Picker
 

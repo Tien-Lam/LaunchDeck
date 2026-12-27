@@ -13,7 +13,7 @@
   <data name="Delete" xml:space="preserve"><value>Видалити</value></data>
   <data name="DontSave" xml:space="preserve"><value>Не зберігати</value></data>
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - редактор конфігурації</value></data>
-  <data name="ExeApplication" xml:space="preserve"><value>EXE-програма</value></data>
+  <data name="ExeApplication" xml:space="preserve"><value>Програма (.exe)</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>Виконувані файли (*.exe)|*.exe</value></data>
   <data name="FocusLaunchedApps" xml:space="preserve"><value>Виводити запущені програми на передній план</value></data>
   <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>Показує вікно запущеної програми або сайту поверх інших вікон, якщо це дозволяє Windows.</value></data>
@@ -24,10 +24,9 @@
   <data name="NameLabel" xml:space="preserve"><value>Назва</value></data>
   <data name="NewApp" xml:space="preserve"><value>Нова програма</value></data>
   <data name="NewStoreApp" xml:space="preserve"><value>Нова програма Store</value></data>
-  <data name="NewUrl" xml:space="preserve"><value>Новий URL</value></data>
+  <data name="NewUrl" xml:space="preserve"><value>Новий вебсайт</value></data>
   <data name="No" xml:space="preserve"><value>Ні</value></data>
   <data name="Ok" xml:space="preserve"><value>OK</value></data>
-  <data name="PathLabel" xml:space="preserve"><value>Шлях</value></data>
   <data name="Save" xml:space="preserve"><value>Зберегти</value></data>
   <data name="SaveAndRefresh" xml:space="preserve"><value>Зберегти й оновити</value></data>
   <data name="SaveAnyway" xml:space="preserve"><value>Усе одно зберегти?</value></data>
@@ -45,13 +44,13 @@
   <data name="SelectApplicationTitle" xml:space="preserve"><value>Виберіть програму</value></data>
   <data name="SelectIconTitle" xml:space="preserve"><value>Виберіть піктограму</value></data>
   <data name="SelectStoreApp" xml:space="preserve"><value>Виберіть програму Store</value></data>
-  <data name="StoreApp" xml:space="preserve"><value>Програма Store</value></data>
+  <data name="StoreApp" xml:space="preserve"><value>Програма Microsoft Store</value></data>
   <data name="TypeExe" xml:space="preserve"><value>exe</value></data>
   <data name="TypeStore" xml:space="preserve"><value>store</value></data>
   <data name="TypeUrl" xml:space="preserve"><value>url</value></data>
   <data name="UnsavedChangesMessage" xml:space="preserve"><value>Є незбережені зміни. Зберегти перед закриттям?</value></data>
   <data name="UnsavedChangesTitle" xml:space="preserve"><value>Незбережені зміни</value></data>
-  <data name="Url" xml:space="preserve"><value>URL</value></data>
+  <data name="Url" xml:space="preserve"><value>Вебсайт</value></data>
   <data name="ValidationEmptyName" xml:space="preserve"><value>Назва елемента {0} порожня.</value></data>
   <data name="ValidationEmptyPath" xml:space="preserve"><value>Шлях елемента {0} '{1}' порожній.</value></data>
   <data name="ValidationStorePrefix" xml:space="preserve"><value>Шлях Store для елемента {0} '{1}' має починатися з shell:AppsFolder\.</value></data>
@@ -59,15 +58,14 @@
   <data name="ValidationWarningsTitle" xml:space="preserve"><value>Попередження перевірки</value></data>
   <data name="Yes" xml:space="preserve"><value>Так</value></data>
   <data name="Pages" xml:space="preserve"><value>Сторінки</value></data>
-  <data name="Preview" xml:space="preserve"><value>Попередній перегляд</value></data>
   <data name="EmptyPage" xml:space="preserve"><value>Ця сторінка порожня. Додайте елемент, щоб почати.</value></data>
   <data name="SelectTileHint" xml:space="preserve"><value>Виберіть плитку, щоб змінити її.</value></data>
   <data name="MoveEarlier" xml:space="preserve"><value>Перемістити раніше</value></data>
   <data name="MoveLater" xml:space="preserve"><value>Перемістити пізніше</value></data>
   <data name="IssueEmptyName" xml:space="preserve"><value>Введіть назву.</value></data>
-  <data name="IssueEmptyPath" xml:space="preserve"><value>Введіть шлях.</value></data>
-  <data name="IssueUrlScheme" xml:space="preserve"><value>URL має починатися з http:// або https://.</value></data>
-  <data name="IssueStorePrefix" xml:space="preserve"><value>Шлях має починатися з shell:AppsFolder\.</value></data>
+  <data name="IssueEmptyPath" xml:space="preserve"><value>Поле «{0}» порожнє.</value></data>
+  <data name="IssueUrlScheme" xml:space="preserve"><value>Адреса сайту має починатися з http:// або https://.</value></data>
+  <data name="IssueStorePrefix" xml:space="preserve"><value>Виберіть програму кнопкою «Огляд». Текст має починатися з shell:AppsFolder\.</value></data>
   <data name="ValidationOnPage" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Undo" xml:space="preserve"><value>Скасувати</value></data>
   <data name="Redo" xml:space="preserve"><value>Повторити</value></data>
@@ -78,7 +76,6 @@
   <data name="AddPage" xml:space="preserve"><value>+ Додати сторінку</value></data>
   <data name="NewPage" xml:space="preserve"><value>Нова сторінка</value></data>
   <data name="PageCopyName" xml:space="preserve"><value>{0} (копія)</value></data>
-  <data name="Duplicate" xml:space="preserve"><value>Дублювати</value></data>
   <data name="OpensFirst" xml:space="preserve"><value>відкривається першою</value></data>
   <data name="OpenFirst" xml:space="preserve"><value>Відкривати цю сторінку першою</value></data>
   <data name="DeletePageTitle" xml:space="preserve"><value>Видалення сторінки</value></data>
@@ -86,12 +83,11 @@
   <data name="DeletePageNewDefault" xml:space="preserve"><value>Після цього віджет першою відкриватиме сторінку «{0}».</value></data>
   <data name="MoveToPage" xml:space="preserve"><value>Перемістити на сторінку</value></data>
   <data name="MoveToPageToolTip" xml:space="preserve"><value>Елемент буде додано в кінець цієї сторінки</value></data>
-  <data name="MaxColumnsToolTip" xml:space="preserve"><value>У вузьких вікнах їх менше. Ширші плитки звужуються до цієї кількості стовпців.</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>Показувати назви на плитках</value></data>
-  <data name="WindowWidth" xml:space="preserve"><value>Ширина попереднього перегляду</value></data>
-  <data name="ColumnsShown" xml:space="preserve"><value>Стовпців: {0}</value></data>
+  <data name="WindowWidth" xml:space="preserve"><value>Показана тут ширина віджета</value></data>
+  <data name="ColumnsShown" xml:space="preserve"><value>Стовпців за цієї ширини: {0}</value></data>
   <data name="MaxColumnsLabel" xml:space="preserve"><value>Максимум стовпців</value></data>
-  <data name="CellSizeLabel" xml:space="preserve"><value>Розмір плитки</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>Розмір усіх плиток</value></data>
   <data name="GapLabel" xml:space="preserve"><value>Відстань між плитками</value></data>
   <data name="KeyCtrl" xml:space="preserve"><value>Ctrl</value></data>
   <data name="KeyDelete" xml:space="preserve"><value>Del</value></data>
@@ -107,4 +103,25 @@
   <data name="ConfigChangedMessage" xml:space="preserve"><value>Файл конфігурації змінився відтоді, як ви відкрили або востаннє зберегли його тут. Під час збереження його буде замінено тим, що показано в редакторі.</value></data>
   <data name="NoAppsFound" xml:space="preserve"><value>Програм не знайдено.</value></data>
   <data name="KeyEscape" xml:space="preserve"><value>Esc</value></data>
+  <data name="PathLabelExe" xml:space="preserve"><value>Файл програми</value></data>
+  <data name="PathLabelUrl" xml:space="preserve"><value>Адреса сайту</value></data>
+  <data name="PathLabelStore" xml:space="preserve"><value>Програма Store</value></data>
+  <data name="WindowWidthHelp" xml:space="preserve"><value>Показує, як плитки вміщуються у вужчому або ширшому віджеті. Цей вибір не зберігається. Щоб змінити розмір самого віджета, потягніть за його край у Game Bar.</value></data>
+  <data name="WidthNarrowest" xml:space="preserve"><value>Найвужчий ({0} px)</value></data>
+  <data name="WidthDefault" xml:space="preserve"><value>Звичайний ({0} px)</value></data>
+  <data name="WidthWidest" xml:space="preserve"><value>Найширший ({0} px)</value></data>
+  <data name="MaxColumnsHelp" xml:space="preserve"><value>Скільки маленьких плиток може стояти поруч. У вузькому віджеті їх менше, якщо вони не вміщуються. Ширші плитки звужуються до цієї кількості стовпців.</value></data>
+  <data name="CellSizeHelp" xml:space="preserve"><value>Ширина маленької плитки. Широкі та великі плитки змінюються разом із нею. Що менші плитки, то більше їх уміщується поруч.</value></data>
+  <data name="SettingsHelp" xml:space="preserve"><value>Для всіх сторінок. Зміни видно одразу, а «Зберегти» застосовує їх до віджета.</value></data>
+  <data name="PanelHint" xml:space="preserve"><value>Виберіть плитку, щоб змінити її назву, розмір або те, що вона відкриває. Перетягніть плитку, щоб перемістити її.</value></data>
+  <data name="SizeSmall" xml:space="preserve"><value>Маленька</value></data>
+  <data name="SizeWide" xml:space="preserve"><value>Широка</value></data>
+  <data name="SizeLarge" xml:space="preserve"><value>Велика</value></data>
+  <data name="PositionLabel" xml:space="preserve"><value>Місце на сторінці</value></data>
+  <data name="ArgumentsHelp" xml:space="preserve"><value>Додатковий текст, який програма отримує під час запуску, наприклад -fullscreen. Більшості програм він не потрібен.</value></data>
+  <data name="CustomIconHelp" xml:space="preserve"><value>Зображення замість власної піктограми.</value></data>
+  <data name="RenamePage" xml:space="preserve"><value>Перейменувати сторінку</value></data>
+  <data name="DuplicatePage" xml:space="preserve"><value>Дублювати сторінку</value></data>
+  <data name="DeletePage" xml:space="preserve"><value>Видалити сторінку</value></data>
+  <data name="Tiles" xml:space="preserve"><value>Плитки</value></data>
 </root>

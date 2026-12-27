@@ -47,6 +47,9 @@ public sealed class TileViewModel : RenamableViewModel
         _ => "ExeApplication"
     });
 
+    /// <summary>What <see cref="Path"/> is for this kind of item.</summary>
+    public string PathLabel => Strings.Get("PathLabel" + Type);
+
     public string Name
     {
         get => _shown.Name;
@@ -123,7 +126,7 @@ public sealed class TileViewModel : RenamableViewModel
 
     /// <summary>What to fix before this item can launch, one per line. Empty when it is ready.</summary>
     public string Issues => string.Join("\n", EditorModel.GetIssues(_shown.ToItem())
-        .Select(issue => Strings.Get("Issue" + issue)));
+        .Select(issue => Strings.Format("Issue" + issue, PathLabel)));
 
     public bool HasIssues => EditorModel.GetIssues(_shown.ToItem()).Count > 0;
 

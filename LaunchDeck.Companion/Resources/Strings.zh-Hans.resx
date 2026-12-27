@@ -13,7 +13,7 @@
   <data name="Delete" xml:space="preserve"><value>删除</value></data>
   <data name="DontSave" xml:space="preserve"><value>不保存</value></data>
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - 配置编辑器</value></data>
-  <data name="ExeApplication" xml:space="preserve"><value>EXE 应用程序</value></data>
+  <data name="ExeApplication" xml:space="preserve"><value>程序 (.exe)</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>可执行文件 (*.exe)|*.exe</value></data>
   <data name="FocusLaunchedApps" xml:space="preserve"><value>将启动的应用置于最前</value></data>
   <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>在 Windows 允许时，将你启动的应用或网站的窗口显示在其他窗口前面。</value></data>
@@ -24,10 +24,9 @@
   <data name="NameLabel" xml:space="preserve"><value>名称</value></data>
   <data name="NewApp" xml:space="preserve"><value>新应用</value></data>
   <data name="NewStoreApp" xml:space="preserve"><value>新 Store 应用</value></data>
-  <data name="NewUrl" xml:space="preserve"><value>新 URL</value></data>
+  <data name="NewUrl" xml:space="preserve"><value>新网站</value></data>
   <data name="No" xml:space="preserve"><value>否</value></data>
   <data name="Ok" xml:space="preserve"><value>确定</value></data>
-  <data name="PathLabel" xml:space="preserve"><value>路径</value></data>
   <data name="Save" xml:space="preserve"><value>保存</value></data>
   <data name="SaveAndRefresh" xml:space="preserve"><value>保存并刷新</value></data>
   <data name="SaveAnyway" xml:space="preserve"><value>仍然保存?</value></data>
@@ -45,13 +44,13 @@
   <data name="SelectApplicationTitle" xml:space="preserve"><value>选择应用程序</value></data>
   <data name="SelectIconTitle" xml:space="preserve"><value>选择图标</value></data>
   <data name="SelectStoreApp" xml:space="preserve"><value>选择 Store 应用</value></data>
-  <data name="StoreApp" xml:space="preserve"><value>Store 应用</value></data>
+  <data name="StoreApp" xml:space="preserve"><value>Microsoft Store 应用</value></data>
   <data name="TypeExe" xml:space="preserve"><value>exe</value></data>
   <data name="TypeStore" xml:space="preserve"><value>store</value></data>
   <data name="TypeUrl" xml:space="preserve"><value>url</value></data>
   <data name="UnsavedChangesMessage" xml:space="preserve"><value>你有未保存的更改。关闭前要保存吗?</value></data>
   <data name="UnsavedChangesTitle" xml:space="preserve"><value>未保存的更改</value></data>
-  <data name="Url" xml:space="preserve"><value>URL</value></data>
+  <data name="Url" xml:space="preserve"><value>网站</value></data>
   <data name="ValidationEmptyName" xml:space="preserve"><value>项目 {0} 的名称为空。</value></data>
   <data name="ValidationEmptyPath" xml:space="preserve"><value>项目 {0} '{1}' 的路径为空。</value></data>
   <data name="ValidationStorePrefix" xml:space="preserve"><value>项目 {0} '{1}' 的 Store 路径必须以 shell:AppsFolder\ 开头。</value></data>
@@ -59,15 +58,14 @@
   <data name="ValidationWarningsTitle" xml:space="preserve"><value>验证警告</value></data>
   <data name="Yes" xml:space="preserve"><value>是</value></data>
   <data name="Pages" xml:space="preserve"><value>页面</value></data>
-  <data name="Preview" xml:space="preserve"><value>预览</value></data>
   <data name="EmptyPage" xml:space="preserve"><value>此页面为空。请添加项目。</value></data>
   <data name="SelectTileHint" xml:space="preserve"><value>选择一个磁贴进行编辑。</value></data>
   <data name="MoveEarlier" xml:space="preserve"><value>前移</value></data>
   <data name="MoveLater" xml:space="preserve"><value>后移</value></data>
   <data name="IssueEmptyName" xml:space="preserve"><value>请输入名称。</value></data>
-  <data name="IssueEmptyPath" xml:space="preserve"><value>请输入路径。</value></data>
-  <data name="IssueUrlScheme" xml:space="preserve"><value>URL 必须以 http:// 或 https:// 开头。</value></data>
-  <data name="IssueStorePrefix" xml:space="preserve"><value>路径必须以 shell:AppsFolder\ 开头。</value></data>
+  <data name="IssueEmptyPath" xml:space="preserve"><value>“{0}”为空。</value></data>
+  <data name="IssueUrlScheme" xml:space="preserve"><value>网址必须以 http:// 或 https:// 开头。</value></data>
+  <data name="IssueStorePrefix" xml:space="preserve"><value>请使用“浏览”选择应用。文本必须以 shell:AppsFolder\ 开头。</value></data>
   <data name="ValidationOnPage" xml:space="preserve"><value>{0}:{1}</value></data>
   <data name="Undo" xml:space="preserve"><value>撤消</value></data>
   <data name="Redo" xml:space="preserve"><value>恢复</value></data>
@@ -78,7 +76,6 @@
   <data name="AddPage" xml:space="preserve"><value>+ 添加页面</value></data>
   <data name="NewPage" xml:space="preserve"><value>新页面</value></data>
   <data name="PageCopyName" xml:space="preserve"><value>{0}（副本）</value></data>
-  <data name="Duplicate" xml:space="preserve"><value>复制</value></data>
   <data name="OpensFirst" xml:space="preserve"><value>首先打开</value></data>
   <data name="OpenFirst" xml:space="preserve"><value>首先打开此页面</value></data>
   <data name="DeletePageTitle" xml:space="preserve"><value>删除页面</value></data>
@@ -86,12 +83,11 @@
   <data name="DeletePageNewDefault" xml:space="preserve"><value>之后小组件将首先打开“{0}”。</value></data>
   <data name="MoveToPage" xml:space="preserve"><value>移动到页面</value></data>
   <data name="MoveToPageToolTip" xml:space="preserve"><value>将项目添加到该页面末尾</value></data>
-  <data name="MaxColumnsToolTip" xml:space="preserve"><value>较窄的窗口显示的列更少。更宽的磁贴会缩小到此列数。</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>在磁贴上显示名称</value></data>
-  <data name="WindowWidth" xml:space="preserve"><value>预览宽度</value></data>
-  <data name="ColumnsShown" xml:space="preserve"><value>列数：{0}</value></data>
+  <data name="WindowWidth" xml:space="preserve"><value>此处显示的小组件宽度</value></data>
+  <data name="ColumnsShown" xml:space="preserve"><value>此宽度下的列数：{0}</value></data>
   <data name="MaxColumnsLabel" xml:space="preserve"><value>最大列数</value></data>
-  <data name="CellSizeLabel" xml:space="preserve"><value>磁贴大小</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>所有磁贴的大小</value></data>
   <data name="GapLabel" xml:space="preserve"><value>磁贴间距</value></data>
   <data name="KeyCtrl" xml:space="preserve"><value>Ctrl</value></data>
   <data name="KeyDelete" xml:space="preserve"><value>Del</value></data>
@@ -107,4 +103,25 @@
   <data name="ConfigChangedMessage" xml:space="preserve"><value>自你在此处打开或上次保存以来，配置文件已更改。保存会将其替换为编辑器中显示的内容。</value></data>
   <data name="NoAppsFound" xml:space="preserve"><value>未找到应用。</value></data>
   <data name="KeyEscape" xml:space="preserve"><value>Esc</value></data>
+  <data name="PathLabelExe" xml:space="preserve"><value>程序文件</value></data>
+  <data name="PathLabelUrl" xml:space="preserve"><value>网址</value></data>
+  <data name="PathLabelStore" xml:space="preserve"><value>Store 应用</value></data>
+  <data name="WindowWidthHelp" xml:space="preserve"><value>查看磁贴在更窄或更宽的小组件中如何排列。此选择不会保存。要调整小组件本身的大小，请在 Game Bar 中拖动其边缘。</value></data>
+  <data name="WidthNarrowest" xml:space="preserve"><value>最窄 ({0} px)</value></data>
+  <data name="WidthDefault" xml:space="preserve"><value>标准 ({0} px)</value></data>
+  <data name="WidthWidest" xml:space="preserve"><value>最宽 ({0} px)</value></data>
+  <data name="MaxColumnsHelp" xml:space="preserve"><value>一行中可以并排多少个小磁贴。较窄的小组件放不下时会显示得更少。更宽的磁贴会缩小到此列数。</value></data>
+  <data name="CellSizeHelp" xml:space="preserve"><value>小磁贴的宽度。宽磁贴和大磁贴会随之变化。磁贴越小，并排放得下的越多。</value></data>
+  <data name="SettingsHelp" xml:space="preserve"><value>适用于所有页面。更改会立即显示，点击“保存”后应用到小组件。</value></data>
+  <data name="PanelHint" xml:space="preserve"><value>选择一个磁贴，可更改其名称、大小或打开的内容。拖动磁贴可移动它。</value></data>
+  <data name="SizeSmall" xml:space="preserve"><value>小</value></data>
+  <data name="SizeWide" xml:space="preserve"><value>宽</value></data>
+  <data name="SizeLarge" xml:space="preserve"><value>大</value></data>
+  <data name="PositionLabel" xml:space="preserve"><value>在页面上的位置</value></data>
+  <data name="ArgumentsHelp" xml:space="preserve"><value>启动时传给程序的附加文本，例如 -fullscreen。大多数程序不需要。</value></data>
+  <data name="CustomIconHelp" xml:space="preserve"><value>用来代替原有图标的图片。</value></data>
+  <data name="RenamePage" xml:space="preserve"><value>重命名页面</value></data>
+  <data name="DuplicatePage" xml:space="preserve"><value>复制页面</value></data>
+  <data name="DeletePage" xml:space="preserve"><value>删除页面</value></data>
+  <data name="Tiles" xml:space="preserve"><value>磁贴</value></data>
 </root>

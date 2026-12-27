@@ -13,7 +13,7 @@ public sealed class LocExtension : MarkupExtension
 
     public string Key { get; }
 
-    /// <summary>A keyboard shortcut to show after the text, such as "Ctrl+Left". For tooltips.</summary>
+    /// <summary>A keyboard shortcut to show after the text, such as "Ctrl+Left", or another detail such as "2 × 1".</summary>
     public string? Shortcut { get; set; }
 
     public override object ProvideValue(IServiceProvider serviceProvider) =>

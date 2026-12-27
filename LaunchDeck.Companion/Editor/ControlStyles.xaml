@@ -207,11 +207,15 @@
         </Setter>
     </Style>
 
-    <!-- A "MenuItem" in the bar of a Menu: its header, with a list below it. -->
+    <!-- A "MenuItem" in the bar of a Menu: a button that opens a list below it. -->
     <ControlTemplate x:Key="MenuBarItem" TargetType="MenuItem">
-        <Border x:Name="Fill" Background="Transparent" CornerRadius="4" Padding="{TemplateBinding Padding}">
+        <Border x:Name="Fill" Background="{StaticResource ControlFill}" BorderBrush="{StaticResource ControlStroke}" BorderThickness="1"
+                CornerRadius="4" Padding="{TemplateBinding Padding}">
             <Grid>
-                <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal">
+                    <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center"/>
+                    <TextBlock Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="10" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
                 <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False" VerticalOffset="8"
                        PlacementTarget="{Binding ElementName=Fill}"
                        IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
@@ -226,10 +230,10 @@
         </Border>
         <ControlTemplate.Triggers>
             <Trigger Property="IsHighlighted" Value="True">
-                <Setter TargetName="Fill" Property="Background" Value="{StaticResource ControlFill}"/>
+                <Setter TargetName="Fill" Property="Background" Value="{StaticResource ControlFillHover}"/>
             </Trigger>
             <Trigger Property="IsSubmenuOpen" Value="True">
-                <Setter TargetName="Fill" Property="Background" Value="{StaticResource ControlFill}"/>
+                <Setter TargetName="Fill" Property="Background" Value="{StaticResource ControlFillHover}"/>
             </Trigger>
         </ControlTemplate.Triggers>
     </ControlTemplate>

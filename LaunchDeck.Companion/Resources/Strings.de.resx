@@ -13,7 +13,7 @@
   <data name="Delete" xml:space="preserve"><value>Löschen</value></data>
   <data name="DontSave" xml:space="preserve"><value>Nicht speichern</value></data>
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - Konfigurationseditor</value></data>
-  <data name="ExeApplication" xml:space="preserve"><value>EXE-Anwendung</value></data>
+  <data name="ExeApplication" xml:space="preserve"><value>Programm (.exe)</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>Ausführbare Dateien (*.exe)|*.exe</value></data>
   <data name="FocusLaunchedApps" xml:space="preserve"><value>Gestartete Apps in den Vordergrund holen</value></data>
   <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>Zeigt das Fenster einer gestarteten App oder Website vor anderen Fenstern an, wenn Windows es zulässt.</value></data>
@@ -24,10 +24,9 @@
   <data name="NameLabel" xml:space="preserve"><value>Name</value></data>
   <data name="NewApp" xml:space="preserve"><value>Neue App</value></data>
   <data name="NewStoreApp" xml:space="preserve"><value>Neue Store-App</value></data>
-  <data name="NewUrl" xml:space="preserve"><value>Neue URL</value></data>
+  <data name="NewUrl" xml:space="preserve"><value>Neue Website</value></data>
   <data name="No" xml:space="preserve"><value>Nein</value></data>
   <data name="Ok" xml:space="preserve"><value>OK</value></data>
-  <data name="PathLabel" xml:space="preserve"><value>Pfad</value></data>
   <data name="Save" xml:space="preserve"><value>Speichern</value></data>
   <data name="SaveAndRefresh" xml:space="preserve"><value>Speichern und aktualisieren</value></data>
   <data name="SaveAnyway" xml:space="preserve"><value>Trotzdem speichern?</value></data>
@@ -45,13 +44,13 @@
   <data name="SelectApplicationTitle" xml:space="preserve"><value>Anwendung auswählen</value></data>
   <data name="SelectIconTitle" xml:space="preserve"><value>Symbol auswählen</value></data>
   <data name="SelectStoreApp" xml:space="preserve"><value>Store-App auswählen</value></data>
-  <data name="StoreApp" xml:space="preserve"><value>Store-App</value></data>
+  <data name="StoreApp" xml:space="preserve"><value>Microsoft Store-App</value></data>
   <data name="TypeExe" xml:space="preserve"><value>exe</value></data>
   <data name="TypeStore" xml:space="preserve"><value>store</value></data>
   <data name="TypeUrl" xml:space="preserve"><value>url</value></data>
   <data name="UnsavedChangesMessage" xml:space="preserve"><value>Es gibt nicht gespeicherte Änderungen. Vor dem Schließen speichern?</value></data>
   <data name="UnsavedChangesTitle" xml:space="preserve"><value>Nicht gespeicherte Änderungen</value></data>
-  <data name="Url" xml:space="preserve"><value>URL</value></data>
+  <data name="Url" xml:space="preserve"><value>Website</value></data>
   <data name="ValidationEmptyName" xml:space="preserve"><value>Element {0} hat einen leeren Namen.</value></data>
   <data name="ValidationEmptyPath" xml:space="preserve"><value>Element {0} '{1}' hat einen leeren Pfad.</value></data>
   <data name="ValidationStorePrefix" xml:space="preserve"><value>Der Store-Pfad von Element {0} '{1}' muss mit shell:AppsFolder\ beginnen.</value></data>
@@ -59,15 +58,14 @@
   <data name="ValidationWarningsTitle" xml:space="preserve"><value>Validierungswarnungen</value></data>
   <data name="Yes" xml:space="preserve"><value>Ja</value></data>
   <data name="Pages" xml:space="preserve"><value>Seiten</value></data>
-  <data name="Preview" xml:space="preserve"><value>Vorschau</value></data>
   <data name="EmptyPage" xml:space="preserve"><value>Diese Seite ist leer. Fügen Sie ein Element hinzu.</value></data>
   <data name="SelectTileHint" xml:space="preserve"><value>Wählen Sie eine Kachel aus, um sie zu bearbeiten.</value></data>
   <data name="MoveEarlier" xml:space="preserve"><value>Nach vorne verschieben</value></data>
   <data name="MoveLater" xml:space="preserve"><value>Nach hinten verschieben</value></data>
   <data name="IssueEmptyName" xml:space="preserve"><value>Geben Sie einen Namen ein.</value></data>
-  <data name="IssueEmptyPath" xml:space="preserve"><value>Geben Sie einen Pfad ein.</value></data>
-  <data name="IssueUrlScheme" xml:space="preserve"><value>Die URL muss mit http:// oder https:// beginnen.</value></data>
-  <data name="IssueStorePrefix" xml:space="preserve"><value>Der Pfad muss mit shell:AppsFolder\ beginnen.</value></data>
+  <data name="IssueEmptyPath" xml:space="preserve"><value>„{0}“ ist leer.</value></data>
+  <data name="IssueUrlScheme" xml:space="preserve"><value>Die Webadresse muss mit http:// oder https:// beginnen.</value></data>
+  <data name="IssueStorePrefix" xml:space="preserve"><value>Wählen Sie mit „Durchsuchen“ eine App aus. Der Text muss mit shell:AppsFolder\ beginnen.</value></data>
   <data name="ValidationOnPage" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Undo" xml:space="preserve"><value>Rückgängig</value></data>
   <data name="Redo" xml:space="preserve"><value>Wiederholen</value></data>
@@ -78,7 +76,6 @@
   <data name="AddPage" xml:space="preserve"><value>+ Seite hinzufügen</value></data>
   <data name="NewPage" xml:space="preserve"><value>Neue Seite</value></data>
   <data name="PageCopyName" xml:space="preserve"><value>{0} (Kopie)</value></data>
-  <data name="Duplicate" xml:space="preserve"><value>Duplizieren</value></data>
   <data name="OpensFirst" xml:space="preserve"><value>wird zuerst geöffnet</value></data>
   <data name="OpenFirst" xml:space="preserve"><value>Diese Seite zuerst öffnen</value></data>
   <data name="DeletePageTitle" xml:space="preserve"><value>Seite löschen</value></data>
@@ -86,12 +83,11 @@
   <data name="DeletePageNewDefault" xml:space="preserve"><value>Das Widget öffnet dann zuerst „{0}“.</value></data>
   <data name="MoveToPage" xml:space="preserve"><value>Auf Seite verschieben</value></data>
   <data name="MoveToPageToolTip" xml:space="preserve"><value>Fügt das Element am Ende dieser Seite ein</value></data>
-  <data name="MaxColumnsToolTip" xml:space="preserve"><value>Schmale Fenster zeigen weniger. Breitere Kacheln werden auf diese Spaltenzahl verkleinert.</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>Namen auf Kacheln anzeigen</value></data>
-  <data name="WindowWidth" xml:space="preserve"><value>Breite der Vorschau</value></data>
-  <data name="ColumnsShown" xml:space="preserve"><value>Spalten: {0}</value></data>
+  <data name="WindowWidth" xml:space="preserve"><value>Hier gezeigte Widget-Breite</value></data>
+  <data name="ColumnsShown" xml:space="preserve"><value>Spalten bei dieser Breite: {0}</value></data>
   <data name="MaxColumnsLabel" xml:space="preserve"><value>Maximale Spalten</value></data>
-  <data name="CellSizeLabel" xml:space="preserve"><value>Kachelgröße</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>Größe aller Kacheln</value></data>
   <data name="GapLabel" xml:space="preserve"><value>Abstand zwischen Kacheln</value></data>
   <data name="KeyCtrl" xml:space="preserve"><value>Strg</value></data>
   <data name="KeyDelete" xml:space="preserve"><value>Entf</value></data>
@@ -107,4 +103,25 @@
   <data name="ConfigChangedMessage" xml:space="preserve"><value>Die Konfigurationsdatei hat sich geändert, seit Sie sie hier geöffnet oder zuletzt gespeichert haben. Beim Speichern wird sie durch den Stand im Editor ersetzt.</value></data>
   <data name="NoAppsFound" xml:space="preserve"><value>Keine Apps gefunden.</value></data>
   <data name="KeyEscape" xml:space="preserve"><value>Esc</value></data>
+  <data name="PathLabelExe" xml:space="preserve"><value>Programmdatei</value></data>
+  <data name="PathLabelUrl" xml:space="preserve"><value>Webadresse</value></data>
+  <data name="PathLabelStore" xml:space="preserve"><value>Store-App</value></data>
+  <data name="WindowWidthHelp" xml:space="preserve"><value>Zeigt, wie die Kacheln in ein schmaleres oder breiteres Widget passen. Dies wird nicht gespeichert. Die Größe des Widgets selbst ändern Sie, indem Sie in der Game Bar an seinem Rand ziehen.</value></data>
+  <data name="WidthNarrowest" xml:space="preserve"><value>Am schmalsten ({0} px)</value></data>
+  <data name="WidthDefault" xml:space="preserve"><value>Normal ({0} px)</value></data>
+  <data name="WidthWidest" xml:space="preserve"><value>Am breitesten ({0} px)</value></data>
+  <data name="MaxColumnsHelp" xml:space="preserve"><value>So viele kleine Kacheln können nebeneinander stehen. Ein schmales Widget zeigt weniger, wenn sie nicht hineinpassen. Breitere Kacheln werden auf diese Spaltenzahl verkleinert.</value></data>
+  <data name="CellSizeHelp" xml:space="preserve"><value>Die Breite einer kleinen Kachel. Breite und große Kacheln wachsen mit. Von kleineren Kacheln passen mehr nebeneinander.</value></data>
+  <data name="SettingsHelp" xml:space="preserve"><value>Für alle Seiten. Sie sehen jede Änderung sofort. „Speichern“ übernimmt sie ins Widget.</value></data>
+  <data name="PanelHint" xml:space="preserve"><value>Wählen Sie eine Kachel aus, um ihren Namen, ihre Größe oder das, was sie öffnet, zu ändern. Ziehen Sie eine Kachel, um sie zu verschieben.</value></data>
+  <data name="SizeSmall" xml:space="preserve"><value>Klein</value></data>
+  <data name="SizeWide" xml:space="preserve"><value>Breit</value></data>
+  <data name="SizeLarge" xml:space="preserve"><value>Groß</value></data>
+  <data name="PositionLabel" xml:space="preserve"><value>Platz auf der Seite</value></data>
+  <data name="ArgumentsHelp" xml:space="preserve"><value>Zusätzlicher Text, den das Programm beim Start erhält, zum Beispiel -fullscreen. Die meisten Programme brauchen keinen.</value></data>
+  <data name="CustomIconHelp" xml:space="preserve"><value>Ein Bild, das statt des eigenen Symbols angezeigt wird.</value></data>
+  <data name="RenamePage" xml:space="preserve"><value>Seite umbenennen</value></data>
+  <data name="DuplicatePage" xml:space="preserve"><value>Seite duplizieren</value></data>
+  <data name="DeletePage" xml:space="preserve"><value>Seite löschen</value></data>
+  <data name="Tiles" xml:space="preserve"><value>Kacheln</value></data>
 </root>

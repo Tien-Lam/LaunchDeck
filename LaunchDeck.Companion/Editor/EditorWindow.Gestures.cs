@@ -254,8 +254,9 @@ public partial class EditorWindow
         Canvas.SetLeft(DragGhost, ghost.X);
         Canvas.SetTop(DragGhost, ghost.Y);
 
-        var inView = GetPointer(PreviewScroller);
-        if (new Rect(PreviewScroller.RenderSize).Contains(inView))
+        // When the whole page is in view, everything below it is the end of the page.
+        FrameworkElement area = PreviewScroller.ScrollableHeight > 0 ? PreviewScroller : TileArea;
+        if (new Rect(area.RenderSize).Contains(GetPointer(area)))
         {
             var onPage = GetPointer(PreviewSurface);
             ViewModel.DragTo(_pressed!, onPage.X, onPage.Y);

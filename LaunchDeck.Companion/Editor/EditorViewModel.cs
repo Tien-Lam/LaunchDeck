@@ -17,6 +17,10 @@ public class EditorViewModel : ObservableObject
     /// <summary>The widget's smallest, default and largest window width, from the package manifest.</summary>
     public static IReadOnlyList<int> WindowWidths { get; } = [300, 400, 600];
 
+    /// <summary><see cref="WindowWidths"/> with their names.</summary>
+    public IReadOnlyList<WidthChoice> WidthChoices { get; } = WindowWidths
+        .Zip(new[] { "WidthNarrowest", "WidthDefault", "WidthWidest" }, (pixels, key) => new WidthChoice(pixels, Strings.Format(key, pixels))).ToList();
+
     public static IReadOnlyList<int> ColumnChoices { get; } = Enumerable
         .Range(ConfigLimits.MinColumns, ConfigLimits.MaxColumns - ConfigLimits.MinColumns + 1).ToList();
 
@@ -731,4 +735,11 @@ public class EditorViewModel : ObservableObject
         }
         return removed;
     }
+}
+
+/// <summary>A widget width that the editor can show the tiles at.</summary>
+public sealed record WidthChoice(int Pixels, string Name)
+{
+    /// <summary>What the list shows and screen readers say.</summary>
+    public override string ToString() => Name;
 }
