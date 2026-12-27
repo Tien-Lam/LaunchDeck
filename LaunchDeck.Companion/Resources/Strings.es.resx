@@ -16,7 +16,7 @@
   <data name="ExeApplication" xml:space="preserve"><value>Programa (.exe)</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>Ejecutables (*.exe)|*.exe</value></data>
   <data name="FocusLaunchedApps" xml:space="preserve"><value>Traer al frente las aplicaciones iniciadas</value></data>
-  <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>Muestra la ventana de la aplicación o el sitio web que inicie delante de las demás, cuando Windows lo permite.</value></data>
+  <data name="FocusLaunchedAppsHelp" xml:space="preserve"><value>Muestra la ventana de la aplicación o el sitio web que inicie delante de las demás, cuando Windows lo permite.</value></data>
   <data name="ImageFilter" xml:space="preserve"><value>Imágenes (*.png;*.ico;*.jpg;*.jpeg;*.bmp)|*.png;*.ico;*.jpg;*.jpeg;*.bmp</value></data>
   <data name="ItemCountMany" xml:space="preserve"><value>{0} elementos</value></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} elemento</value></data>
@@ -52,9 +52,9 @@
   <data name="UnsavedChangesTitle" xml:space="preserve"><value>Cambios sin guardar</value></data>
   <data name="Url" xml:space="preserve"><value>Sitio web</value></data>
   <data name="ValidationEmptyName" xml:space="preserve"><value>El elemento {0} tiene el nombre vacío.</value></data>
-  <data name="ValidationEmptyPath" xml:space="preserve"><value>El elemento {0} '{1}' tiene la ruta vacía.</value></data>
-  <data name="ValidationStorePrefix" xml:space="preserve"><value>La ruta de Store del elemento {0} '{1}' debe empezar con shell:AppsFolder\</value></data>
-  <data name="ValidationUrlScheme" xml:space="preserve"><value>La URL del elemento {0} '{1}' debe empezar con http:// o https://</value></data>
+  <data name="ValidationEmptyPath" xml:space="preserve"><value>El elemento {0} '{1}' no tiene nada que abrir.</value></data>
+  <data name="ValidationStorePrefix" xml:space="preserve"><value>Elemento {0} '{1}': la app de Store debe empezar por shell:AppsFolder\</value></data>
+  <data name="ValidationUrlScheme" xml:space="preserve"><value>Elemento {0} '{1}': la dirección web debe empezar por http:// o https://</value></data>
   <data name="ValidationWarningsTitle" xml:space="preserve"><value>Advertencias de validación</value></data>
   <data name="Yes" xml:space="preserve"><value>Sí</value></data>
   <data name="Pages" xml:space="preserve"><value>Páginas</value></data>
@@ -85,7 +85,7 @@
   <data name="MoveToPageToolTip" xml:space="preserve"><value>Coloca el elemento al final de esa página</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>Mostrar nombres en los mosaicos</value></data>
   <data name="WindowWidth" xml:space="preserve"><value>Ancho del widget mostrado aquí</value></data>
-  <data name="ColumnsShown" xml:space="preserve"><value>Columnas que caben con este ancho: {0}</value></data>
+  <data name="ColumnsShown" xml:space="preserve"><value>Columnas con este ancho: {0}</value></data>
   <data name="MaxColumnsLabel" xml:space="preserve"><value>Máximo de columnas</value></data>
   <data name="CellSizeLabel" xml:space="preserve"><value>Tamaño de todos los mosaicos</value></data>
   <data name="GapLabel" xml:space="preserve"><value>Espacio entre mosaicos</value></data>
@@ -112,7 +112,7 @@
   <data name="WidthWidest" xml:space="preserve"><value>El más ancho ({0} px)</value></data>
   <data name="MaxColumnsHelp" xml:space="preserve"><value>Cuántos mosaicos pequeños puede haber en una fila. Un widget estrecho muestra menos si no caben. Los mosaicos más anchos se reducen a este número de columnas.</value></data>
   <data name="CellSizeHelp" xml:space="preserve"><value>El ancho de un mosaico pequeño. Los anchos y grandes crecen con él. Si son más pequeños, caben más en una fila.</value></data>
-  <data name="SettingsHelp" xml:space="preserve"><value>Para todas las páginas. Verás cada cambio al momento y «Guardar» lo aplica al widget.</value></data>
+  <data name="SettingsHelp" xml:space="preserve"><value>Para todas las páginas. «Guardar» aplica los cambios al widget.</value></data>
   <data name="PanelHint" xml:space="preserve"><value>Selecciona un mosaico para cambiar su nombre, su tamaño o lo que abre. Arrastra un mosaico para moverlo.</value></data>
   <data name="SizeSmall" xml:space="preserve"><value>Pequeño</value></data>
   <data name="SizeWide" xml:space="preserve"><value>Ancho</value></data>

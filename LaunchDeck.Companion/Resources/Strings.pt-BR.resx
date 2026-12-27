@@ -16,7 +16,7 @@
   <data name="ExeApplication" xml:space="preserve"><value>Programa (.exe)</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>Executáveis (*.exe)|*.exe</value></data>
   <data name="FocusLaunchedApps" xml:space="preserve"><value>Trazer aplicativos iniciados para o primeiro plano</value></data>
-  <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>Mostra a janela do aplicativo ou site iniciado na frente das outras, quando o Windows permite.</value></data>
+  <data name="FocusLaunchedAppsHelp" xml:space="preserve"><value>Mostra a janela do aplicativo ou site iniciado na frente das outras, quando o Windows permite.</value></data>
   <data name="ImageFilter" xml:space="preserve"><value>Imagens (*.png;*.ico;*.jpg;*.jpeg;*.bmp)|*.png;*.ico;*.jpg;*.jpeg;*.bmp</value></data>
   <data name="ItemCountMany" xml:space="preserve"><value>{0} itens</value></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} item</value></data>
@@ -52,9 +52,9 @@
   <data name="UnsavedChangesTitle" xml:space="preserve"><value>Alterações não salvas</value></data>
   <data name="Url" xml:space="preserve"><value>Site</value></data>
   <data name="ValidationEmptyName" xml:space="preserve"><value>O nome do item {0} está vazio.</value></data>
-  <data name="ValidationEmptyPath" xml:space="preserve"><value>O caminho do item {0} '{1}' está vazio.</value></data>
-  <data name="ValidationStorePrefix" xml:space="preserve"><value>O caminho da Store do item {0} '{1}' deve começar com shell:AppsFolder\.</value></data>
-  <data name="ValidationUrlScheme" xml:space="preserve"><value>A URL do item {0} '{1}' deve começar com http:// ou https://.</value></data>
+  <data name="ValidationEmptyPath" xml:space="preserve"><value>O item {0} '{1}' não tem nada para abrir.</value></data>
+  <data name="ValidationStorePrefix" xml:space="preserve"><value>Item {0} '{1}': o aplicativo da Store deve começar com shell:AppsFolder\.</value></data>
+  <data name="ValidationUrlScheme" xml:space="preserve"><value>Item {0} '{1}': o endereço do site deve começar com http:// ou https://.</value></data>
   <data name="ValidationWarningsTitle" xml:space="preserve"><value>Avisos de validação</value></data>
   <data name="Yes" xml:space="preserve"><value>Sim</value></data>
   <data name="Pages" xml:space="preserve"><value>Páginas</value></data>
@@ -85,7 +85,7 @@
   <data name="MoveToPageToolTip" xml:space="preserve"><value>Coloca o item no fim dessa página</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>Mostrar nomes nos blocos</value></data>
   <data name="WindowWidth" xml:space="preserve"><value>Largura do widget mostrada aqui</value></data>
-  <data name="ColumnsShown" xml:space="preserve"><value>Colunas que cabem nesta largura: {0}</value></data>
+  <data name="ColumnsShown" xml:space="preserve"><value>Colunas nesta largura: {0}</value></data>
   <data name="MaxColumnsLabel" xml:space="preserve"><value>Máximo de colunas</value></data>
   <data name="CellSizeLabel" xml:space="preserve"><value>Tamanho de todos os blocos</value></data>
   <data name="GapLabel" xml:space="preserve"><value>Espaço entre blocos</value></data>
@@ -112,7 +112,7 @@
   <data name="WidthWidest" xml:space="preserve"><value>Mais largo ({0} px)</value></data>
   <data name="MaxColumnsHelp" xml:space="preserve"><value>Quantos blocos pequenos podem ficar lado a lado. Um widget estreito mostra menos quando eles não cabem. Blocos mais largos são reduzidos a este número de colunas.</value></data>
   <data name="CellSizeHelp" xml:space="preserve"><value>A largura de um bloco pequeno. Os blocos largos e grandes acompanham. Com blocos menores, cabem mais lado a lado.</value></data>
-  <data name="SettingsHelp" xml:space="preserve"><value>Para todas as páginas. Você vê cada mudança na hora, e “Salvar” a aplica ao widget.</value></data>
+  <data name="SettingsHelp" xml:space="preserve"><value>Para todas as páginas. “Salvar” aplica as mudanças ao widget.</value></data>
   <data name="PanelHint" xml:space="preserve"><value>Selecione um bloco para alterar o nome, o tamanho ou o que ele abre. Arraste um bloco para movê-lo.</value></data>
   <data name="SizeSmall" xml:space="preserve"><value>Pequeno</value></data>
   <data name="SizeWide" xml:space="preserve"><value>Largo</value></data>

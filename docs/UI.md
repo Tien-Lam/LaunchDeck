@@ -339,7 +339,7 @@ While the on-screen keyboard is open, the controller only controls the keyboard,
 
 The shortcuts are also shown in the right-click menus and in the tooltips of the buttons, with the key names of the user's language.
 
-**Dragging.** The other tiles move to where they would end up, and the dragged tile's faded copy marks its new place. A small tile can fill an earlier hole, so that place can be before the pointer. The preview scrolls when the pointer is near its edge. Dropping on the tab of another page moves the tile to the end of that page, with everything about it unchanged. The current page stays open. Pressing Escape, dropping anywhere else, losing the mouse to another window or switching pages cancels the drag. The change is made with `LayoutEditor`, the same as with the keyboard.
+**Dragging.** The other tiles move to where they would end up, and the dragged tile's faded copy marks its new place. A small tile can fill an earlier hole, so that place can be before the pointer. The preview scrolls when the pointer is near its edge. While the whole page is in view, dropping anywhere below it moves the tile to the end. Dropping on the tab of another page moves the tile to the end of that page, with everything about it unchanged. The current page stays open. Pressing Escape, dropping anywhere else, losing the mouse to another window or switching pages cancels the drag. The change is made with `LayoutEditor`, the same as with the keyboard.
 
 **Resizing.** The handle snaps to whole cells, up to the visible columns and 4 rows, and shows the result while dragging. Sizes that the config does not allow are rejected.
 

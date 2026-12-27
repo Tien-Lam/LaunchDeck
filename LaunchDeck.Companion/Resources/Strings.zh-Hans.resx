@@ -16,7 +16,7 @@
   <data name="ExeApplication" xml:space="preserve"><value>程序 (.exe)</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>可执行文件 (*.exe)|*.exe</value></data>
   <data name="FocusLaunchedApps" xml:space="preserve"><value>将启动的应用置于最前</value></data>
-  <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>在 Windows 允许时，将你启动的应用或网站的窗口显示在其他窗口前面。</value></data>
+  <data name="FocusLaunchedAppsHelp" xml:space="preserve"><value>在 Windows 允许时，将你启动的应用或网站的窗口显示在其他窗口前面。</value></data>
   <data name="ImageFilter" xml:space="preserve"><value>图像 (*.png;*.ico;*.jpg;*.jpeg;*.bmp)|*.png;*.ico;*.jpg;*.jpeg;*.bmp</value></data>
   <data name="ItemCountMany" xml:space="preserve"><value>{0} 个项目</value></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} 个项目</value></data>
@@ -52,9 +52,9 @@
   <data name="UnsavedChangesTitle" xml:space="preserve"><value>未保存的更改</value></data>
   <data name="Url" xml:space="preserve"><value>网站</value></data>
   <data name="ValidationEmptyName" xml:space="preserve"><value>项目 {0} 的名称为空。</value></data>
-  <data name="ValidationEmptyPath" xml:space="preserve"><value>项目 {0} '{1}' 的路径为空。</value></data>
-  <data name="ValidationStorePrefix" xml:space="preserve"><value>项目 {0} '{1}' 的 Store 路径必须以 shell:AppsFolder\ 开头。</value></data>
-  <data name="ValidationUrlScheme" xml:space="preserve"><value>项目 {0} '{1}' 的 URL 必须以 http:// 或 https:// 开头。</value></data>
+  <data name="ValidationEmptyPath" xml:space="preserve"><value>项目 {0} '{1}' 没有指定要打开的内容。</value></data>
+  <data name="ValidationStorePrefix" xml:space="preserve"><value>项目 {0} '{1}'：Store 应用必须以 shell:AppsFolder\ 开头。</value></data>
+  <data name="ValidationUrlScheme" xml:space="preserve"><value>项目 {0} '{1}'：网址必须以 http:// 或 https:// 开头。</value></data>
   <data name="ValidationWarningsTitle" xml:space="preserve"><value>验证警告</value></data>
   <data name="Yes" xml:space="preserve"><value>是</value></data>
   <data name="Pages" xml:space="preserve"><value>页面</value></data>
@@ -112,7 +112,7 @@
   <data name="WidthWidest" xml:space="preserve"><value>最宽 ({0} px)</value></data>
   <data name="MaxColumnsHelp" xml:space="preserve"><value>一行中可以并排多少个小磁贴。较窄的小组件放不下时会显示得更少。更宽的磁贴会缩小到此列数。</value></data>
   <data name="CellSizeHelp" xml:space="preserve"><value>小磁贴的宽度。宽磁贴和大磁贴会随之变化。磁贴越小，并排放得下的越多。</value></data>
-  <data name="SettingsHelp" xml:space="preserve"><value>适用于所有页面。更改会立即显示，点击“保存”后应用到小组件。</value></data>
+  <data name="SettingsHelp" xml:space="preserve"><value>适用于所有页面。点击“保存”将更改应用到小组件。</value></data>
   <data name="PanelHint" xml:space="preserve"><value>选择一个磁贴，可更改其名称、大小或打开的内容。拖动磁贴可移动它。</value></data>
   <data name="SizeSmall" xml:space="preserve"><value>小</value></data>
   <data name="SizeWide" xml:space="preserve"><value>宽</value></data>

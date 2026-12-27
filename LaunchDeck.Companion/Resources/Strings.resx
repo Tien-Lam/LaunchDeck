@@ -16,7 +16,7 @@
   <data name="ExeApplication" xml:space="preserve"><value>Program (.exe)</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>Executables (*.exe)|*.exe</value></data>
   <data name="FocusLaunchedApps" xml:space="preserve"><value>Bring launched apps to the front</value></data>
-  <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>Shows the window of an app or website you launch in front of other windows, when Windows allows it.</value></data>
+  <data name="FocusLaunchedAppsHelp" xml:space="preserve"><value>Shows the window of an app or website you launch in front of other windows, when Windows allows it.</value></data>
   <data name="ImageFilter" xml:space="preserve"><value>Images (*.png;*.ico;*.jpg;*.jpeg;*.bmp)|*.png;*.ico;*.jpg;*.jpeg;*.bmp</value></data>
   <data name="ItemCountMany" xml:space="preserve"><value>{0} items</value></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} item</value></data>
@@ -52,9 +52,9 @@
   <data name="UnsavedChangesTitle" xml:space="preserve"><value>Unsaved changes</value></data>
   <data name="Url" xml:space="preserve"><value>Website</value></data>
   <data name="ValidationEmptyName" xml:space="preserve"><value>Item {0} has an empty name.</value></data>
-  <data name="ValidationEmptyPath" xml:space="preserve"><value>Item {0} '{1}' has an empty path.</value></data>
-  <data name="ValidationStorePrefix" xml:space="preserve"><value>Item {0} '{1}' Store path must start with shell:AppsFolder\</value></data>
-  <data name="ValidationUrlScheme" xml:space="preserve"><value>Item {0} '{1}' URL must start with http:// or https://</value></data>
+  <data name="ValidationEmptyPath" xml:space="preserve"><value>Item {0} '{1}' has nothing to open.</value></data>
+  <data name="ValidationStorePrefix" xml:space="preserve"><value>Item {0} '{1}': the Store app must start with shell:AppsFolder\</value></data>
+  <data name="ValidationUrlScheme" xml:space="preserve"><value>Item {0} '{1}': the web address must start with http:// or https://</value></data>
   <data name="ValidationWarningsTitle" xml:space="preserve"><value>Validation warnings</value></data>
   <data name="Yes" xml:space="preserve"><value>Yes</value></data>
   <data name="Pages" xml:space="preserve"><value>Pages</value></data>
@@ -85,7 +85,7 @@
   <data name="MoveToPageToolTip" xml:space="preserve"><value>Adds the item at the end of that page</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>Show names on tiles</value></data>
   <data name="WindowWidth" xml:space="preserve"><value>Widget width shown here</value></data>
-  <data name="ColumnsShown" xml:space="preserve"><value>Columns that fit at this width: {0}</value></data>
+  <data name="ColumnsShown" xml:space="preserve"><value>Columns at this width: {0}</value></data>
   <data name="MaxColumnsLabel" xml:space="preserve"><value>Maximum columns</value></data>
   <data name="CellSizeLabel" xml:space="preserve"><value>Size of all tiles</value></data>
   <data name="GapLabel" xml:space="preserve"><value>Space between tiles</value></data>
@@ -112,7 +112,7 @@
   <data name="WidthWidest" xml:space="preserve"><value>Widest ({0} px)</value></data>
   <data name="MaxColumnsHelp" xml:space="preserve"><value>How many small tiles can be next to each other. A narrow widget shows fewer when they don't fit. Wider tiles shrink to this many columns.</value></data>
   <data name="CellSizeHelp" xml:space="preserve"><value>The width of a small tile. Wide and large tiles grow with it. With smaller tiles, more fit next to each other.</value></data>
-  <data name="SettingsHelp" xml:space="preserve"><value>For all pages. You see each change right away, and “Save” applies it to the widget.</value></data>
+  <data name="SettingsHelp" xml:space="preserve"><value>For all pages. “Save” applies your changes to the widget.</value></data>
   <data name="PanelHint" xml:space="preserve"><value>Select a tile to change its name, its size or what it opens. Drag a tile to move it.</value></data>
   <data name="SizeSmall" xml:space="preserve"><value>Small</value></data>
   <data name="SizeWide" xml:space="preserve"><value>Wide</value></data>

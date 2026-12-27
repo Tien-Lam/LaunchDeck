@@ -16,7 +16,7 @@
   <data name="ExeApplication" xml:space="preserve"><value>Programm (.exe)</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>Ausführbare Dateien (*.exe)|*.exe</value></data>
   <data name="FocusLaunchedApps" xml:space="preserve"><value>Gestartete Apps in den Vordergrund holen</value></data>
-  <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>Zeigt das Fenster einer gestarteten App oder Website vor anderen Fenstern an, wenn Windows es zulässt.</value></data>
+  <data name="FocusLaunchedAppsHelp" xml:space="preserve"><value>Zeigt das Fenster einer gestarteten App oder Website vor anderen Fenstern an, wenn Windows es zulässt.</value></data>
   <data name="ImageFilter" xml:space="preserve"><value>Bilder (*.png;*.ico;*.jpg;*.jpeg;*.bmp)|*.png;*.ico;*.jpg;*.jpeg;*.bmp</value></data>
   <data name="ItemCountMany" xml:space="preserve"><value>{0} Elemente</value></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} Element</value></data>
@@ -52,9 +52,9 @@
   <data name="UnsavedChangesTitle" xml:space="preserve"><value>Nicht gespeicherte Änderungen</value></data>
   <data name="Url" xml:space="preserve"><value>Website</value></data>
   <data name="ValidationEmptyName" xml:space="preserve"><value>Element {0} hat einen leeren Namen.</value></data>
-  <data name="ValidationEmptyPath" xml:space="preserve"><value>Element {0} '{1}' hat einen leeren Pfad.</value></data>
-  <data name="ValidationStorePrefix" xml:space="preserve"><value>Der Store-Pfad von Element {0} '{1}' muss mit shell:AppsFolder\ beginnen.</value></data>
-  <data name="ValidationUrlScheme" xml:space="preserve"><value>Die URL von Element {0} '{1}' muss mit http:// oder https:// beginnen.</value></data>
+  <data name="ValidationEmptyPath" xml:space="preserve"><value>Element {0} '{1}' hat nichts zum Öffnen.</value></data>
+  <data name="ValidationStorePrefix" xml:space="preserve"><value>Element {0} '{1}': Die Store-App muss mit shell:AppsFolder\ beginnen.</value></data>
+  <data name="ValidationUrlScheme" xml:space="preserve"><value>Element {0} '{1}': Die Webadresse muss mit http:// oder https:// beginnen.</value></data>
   <data name="ValidationWarningsTitle" xml:space="preserve"><value>Validierungswarnungen</value></data>
   <data name="Yes" xml:space="preserve"><value>Ja</value></data>
   <data name="Pages" xml:space="preserve"><value>Seiten</value></data>
@@ -112,7 +112,7 @@
   <data name="WidthWidest" xml:space="preserve"><value>Am breitesten ({0} px)</value></data>
   <data name="MaxColumnsHelp" xml:space="preserve"><value>So viele kleine Kacheln können nebeneinander stehen. Ein schmales Widget zeigt weniger, wenn sie nicht hineinpassen. Breitere Kacheln werden auf diese Spaltenzahl verkleinert.</value></data>
   <data name="CellSizeHelp" xml:space="preserve"><value>Die Breite einer kleinen Kachel. Breite und große Kacheln wachsen mit. Von kleineren Kacheln passen mehr nebeneinander.</value></data>
-  <data name="SettingsHelp" xml:space="preserve"><value>Für alle Seiten. Sie sehen jede Änderung sofort. „Speichern“ übernimmt sie ins Widget.</value></data>
+  <data name="SettingsHelp" xml:space="preserve"><value>Für alle Seiten. „Speichern“ übernimmt die Änderungen ins Widget.</value></data>
   <data name="PanelHint" xml:space="preserve"><value>Wählen Sie eine Kachel aus, um ihren Namen, ihre Größe oder das, was sie öffnet, zu ändern. Ziehen Sie eine Kachel, um sie zu verschieben.</value></data>
   <data name="SizeSmall" xml:space="preserve"><value>Klein</value></data>
   <data name="SizeWide" xml:space="preserve"><value>Breit</value></data>

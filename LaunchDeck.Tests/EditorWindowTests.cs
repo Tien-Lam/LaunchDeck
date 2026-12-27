@@ -1271,6 +1271,18 @@ public sealed class EditorWindowTests : IDisposable
         Pump();
         RaiseMouse((UIElement)window.FindName("EditItemButton"), Mouse.PreviewMouseDownEvent);
         Assert.True(vm.HasSelection);
+        // Otherwise undoing the new item would not select the old one again.
+        var add = (MenuItem)((Menu)window.FindName("AddItemMenu")).Items[0];
+        RaiseMouse(add, Mouse.PreviewMouseDownEvent);
+        Assert.True(vm.HasSelection);
+        add.IsSubmenuOpen = true;
+        Pump();
+        var reached = false;
+        var area = (UIElement)window.FindName("TileArea");
+        area.PreviewMouseDown += (_, _) => reached = true;
+        RaiseMouse((MenuItem)add.Items[0], Mouse.PreviewMouseDownEvent);
+        add.IsSubmenuOpen = false;
+        Assert.True(reached && vm.HasSelection);
         // A press on a button that is off arrives at what is around it.
         RaiseMouse((UIElement)window.FindName("ItemBar"), Mouse.PreviewMouseDownEvent);
         Assert.True(vm.HasSelection);

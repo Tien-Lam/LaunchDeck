@@ -403,10 +403,10 @@
                             <TextBlock Text="{localization:Loc ShowLabels}" TextWrapping="Wrap"/>
                         </CheckBox>
                         <CheckBox MinHeight="40" IsChecked="{Binding FocusLaunchedApps}"
-                                  AutomationProperties.Name="{localization:Loc FocusLaunchedApps}"
-                                  ToolTip="{localization:Loc FocusLaunchedAppsToolTip}">
+                                  AutomationProperties.Name="{localization:Loc FocusLaunchedApps}" AutomationProperties.HelpText="{localization:Loc FocusLaunchedAppsHelp}">
                             <TextBlock Text="{localization:Loc FocusLaunchedApps}" TextWrapping="Wrap"/>
                         </CheckBox>
+                        <TextBlock Text="{localization:Loc FocusLaunchedAppsHelp}" Style="{StaticResource FieldHelp}" Margin="28,0,0,4"/>
 
                         <!-- Not a setting: it only changes what the editor shows, so it is apart from the ones that are saved. -->
                         <Border Height="1" Margin="0,12,0,16" Background="{StaticResource CardBorder}"/>

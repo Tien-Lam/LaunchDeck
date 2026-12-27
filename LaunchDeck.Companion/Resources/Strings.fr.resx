@@ -16,7 +16,7 @@
   <data name="ExeApplication" xml:space="preserve"><value>Programme (.exe)</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>Exécutables (*.exe)|*.exe</value></data>
   <data name="FocusLaunchedApps" xml:space="preserve"><value>Mettre au premier plan les applications lancées</value></data>
-  <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>Affiche la fenêtre de l'application ou du site web lancé devant les autres, lorsque Windows le permet.</value></data>
+  <data name="FocusLaunchedAppsHelp" xml:space="preserve"><value>Affiche la fenêtre de l'application ou du site web lancé devant les autres, lorsque Windows le permet.</value></data>
   <data name="ImageFilter" xml:space="preserve"><value>Images (*.png;*.ico;*.jpg;*.jpeg;*.bmp)|*.png;*.ico;*.jpg;*.jpeg;*.bmp</value></data>
   <data name="ItemCountMany" xml:space="preserve"><value>{0} éléments</value></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} élément</value></data>
@@ -52,16 +52,16 @@
   <data name="UnsavedChangesTitle" xml:space="preserve"><value>Modifications non enregistrées</value></data>
   <data name="Url" xml:space="preserve"><value>Site web</value></data>
   <data name="ValidationEmptyName" xml:space="preserve"><value>L'élément {0} a un nom vide.</value></data>
-  <data name="ValidationEmptyPath" xml:space="preserve"><value>L'élément {0} '{1}' a un chemin vide.</value></data>
-  <data name="ValidationStorePrefix" xml:space="preserve"><value>Le chemin Store de l'élément {0} '{1}' doit commencer par shell:AppsFolder\</value></data>
-  <data name="ValidationUrlScheme" xml:space="preserve"><value>L'URL de l'élément {0} '{1}' doit commencer par http:// ou https://</value></data>
+  <data name="ValidationEmptyPath" xml:space="preserve"><value>L'élément {0} '{1}' n'a rien à ouvrir.</value></data>
+  <data name="ValidationStorePrefix" xml:space="preserve"><value>Élément {0} '{1}' : l'application du Store doit commencer par shell:AppsFolder\</value></data>
+  <data name="ValidationUrlScheme" xml:space="preserve"><value>Élément {0} '{1}' : l'adresse web doit commencer par http:// ou https://</value></data>
   <data name="ValidationWarningsTitle" xml:space="preserve"><value>Avertissements de validation</value></data>
   <data name="Yes" xml:space="preserve"><value>Oui</value></data>
   <data name="Pages" xml:space="preserve"><value>Pages</value></data>
   <data name="EmptyPage" xml:space="preserve"><value>Cette page est vide. Ajoutez un élément pour commencer.</value></data>
   <data name="SelectTileHint" xml:space="preserve"><value>Sélectionnez une vignette pour la modifier.</value></data>
-  <data name="MoveEarlier" xml:space="preserve"><value>Avancer</value></data>
-  <data name="MoveLater" xml:space="preserve"><value>Reculer</value></data>
+  <data name="MoveEarlier" xml:space="preserve"><value>Déplacer avant</value></data>
+  <data name="MoveLater" xml:space="preserve"><value>Déplacer après</value></data>
   <data name="IssueEmptyName" xml:space="preserve"><value>Saisissez un nom.</value></data>
   <data name="IssueEmptyPath" xml:space="preserve"><value>« {0} » est vide.</value></data>
   <data name="IssueUrlScheme" xml:space="preserve"><value>L'adresse web doit commencer par http:// ou https://.</value></data>
@@ -112,13 +112,13 @@
   <data name="WidthWidest" xml:space="preserve"><value>Le plus large ({0} px)</value></data>
   <data name="MaxColumnsHelp" xml:space="preserve"><value>Combien de petites vignettes peuvent être côte à côte. Un widget étroit en affiche moins si elles ne tiennent pas. Les vignettes plus larges sont réduites à ce nombre de colonnes.</value></data>
   <data name="CellSizeHelp" xml:space="preserve"><value>La largeur d'une petite vignette. Les vignettes larges et grandes suivent. Plus elles sont petites, plus il en tient côte à côte.</value></data>
-  <data name="SettingsHelp" xml:space="preserve"><value>Pour toutes les pages. Chaque changement est visible aussitôt, et « Enregistrer » l'applique au widget.</value></data>
+  <data name="SettingsHelp" xml:space="preserve"><value>Pour toutes les pages. « Enregistrer » applique les changements au widget.</value></data>
   <data name="PanelHint" xml:space="preserve"><value>Sélectionnez une vignette pour changer son nom, sa taille ou ce qu'elle ouvre. Faites glisser une vignette pour la déplacer.</value></data>
   <data name="SizeSmall" xml:space="preserve"><value>Petite</value></data>
   <data name="SizeWide" xml:space="preserve"><value>Large</value></data>
   <data name="SizeLarge" xml:space="preserve"><value>Grande</value></data>
   <data name="PositionLabel" xml:space="preserve"><value>Place sur la page</value></data>
-  <data name="ArgumentsHelp" xml:space="preserve"><value>Texte supplémentaire transmis au programme à son lancement, par exemple -fullscreen. La plupart n’en ont pas besoin.</value></data>
+  <data name="ArgumentsHelp" xml:space="preserve"><value>Texte supplémentaire transmis au programme à son lancement, par exemple -fullscreen. La plupart n'en ont pas besoin.</value></data>
   <data name="CustomIconHelp" xml:space="preserve"><value>Une image à afficher à la place de l'icône d'origine.</value></data>
   <data name="RenamePage" xml:space="preserve"><value>Renommer la page</value></data>
   <data name="DuplicatePage" xml:space="preserve"><value>Dupliquer la page</value></data>
