@@ -94,7 +94,7 @@
   <data name="SizeHelp" xml:space="preserve"><value>Стовпці × рядки. Shift і клавіші зі стрілками змінюють розмір вибраної плитки на одну клітинку.</value></data>
   <data name="SearchApps" xml:space="preserve"><value>Пошук програм</value></data>
   <data name="AppsUnavailable" xml:space="preserve"><value>Не вдалося отримати список установлених програм.</value></data>
-  <data name="Settings" xml:space="preserve"><value>Налаштування</value></data>
+  <data name="Layout" xml:space="preserve"><value>Розташування</value></data>
   <data name="Edit" xml:space="preserve"><value>Змінити</value></data>
   <data name="Close" xml:space="preserve"><value>Закрити</value></data>
   <data name="MoreOptions" xml:space="preserve"><value>Інші параметри</value></data>
@@ -112,7 +112,7 @@
   <data name="WidthWidest" xml:space="preserve"><value>Найширший ({0} px)</value></data>
   <data name="MaxColumnsHelp" xml:space="preserve"><value>Скільки маленьких плиток може стояти поруч. У вузькому віджеті їх менше, якщо вони не вміщуються. Ширші плитки звужуються до цієї кількості стовпців.</value></data>
   <data name="CellSizeHelp" xml:space="preserve"><value>Ширина маленької плитки. Широкі та великі плитки змінюються разом із нею. Що менші плитки, то більше їх уміщується поруч.</value></data>
-  <data name="SettingsHelp" xml:space="preserve"><value>Для всіх сторінок. «Зберегти» застосовує зміни до віджета.</value></data>
+  <data name="LayoutHelp" xml:space="preserve"><value>Для всіх сторінок. «Зберегти» застосовує зміни до віджета.</value></data>
   <data name="PanelHint" xml:space="preserve"><value>Виберіть плитку, щоб змінити її назву, розмір або те, що вона відкриває. Перетягніть плитку, щоб перемістити її.</value></data>
   <data name="SizeSmall" xml:space="preserve"><value>Маленька</value></data>
   <data name="SizeWide" xml:space="preserve"><value>Широка</value></data>
@@ -124,4 +124,5 @@
   <data name="DuplicatePage" xml:space="preserve"><value>Дублювати сторінку</value></data>
   <data name="DeletePage" xml:space="preserve"><value>Видалити сторінку</value></data>
   <data name="Tiles" xml:space="preserve"><value>Плитки</value></data>
+  <data name="LaunchHeading" xml:space="preserve"><value>Запуск програм</value></data>
 </root>

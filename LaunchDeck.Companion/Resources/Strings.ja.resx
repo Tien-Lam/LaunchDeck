@@ -94,7 +94,7 @@
   <data name="SizeHelp" xml:space="preserve"><value>列 × 行。Shift キーを押しながら方向キーを押すと、選択したタイルのサイズが 1 マスずつ変わります。</value></data>
   <data name="SearchApps" xml:space="preserve"><value>アプリを検索</value></data>
   <data name="AppsUnavailable" xml:space="preserve"><value>インストール済みアプリを一覧表示できませんでした。</value></data>
-  <data name="Settings" xml:space="preserve"><value>設定</value></data>
+  <data name="Layout" xml:space="preserve"><value>レイアウト</value></data>
   <data name="Edit" xml:space="preserve"><value>編集</value></data>
   <data name="Close" xml:space="preserve"><value>閉じる</value></data>
   <data name="MoreOptions" xml:space="preserve"><value>その他のオプション</value></data>
@@ -112,7 +112,7 @@
   <data name="WidthWidest" xml:space="preserve"><value>最大 ({0} px)</value></data>
   <data name="MaxColumnsHelp" xml:space="preserve"><value>1 行に並べられる小さいタイルの数です。幅の狭いウィジェットで収まらない場合は少なくなります。これより幅の広いタイルはこの列数に縮小されます。</value></data>
   <data name="CellSizeHelp" xml:space="preserve"><value>小さいタイルの幅です。横長や大きいタイルも合わせて変わります。小さくすると、横に多く並びます。</value></data>
-  <data name="SettingsHelp" xml:space="preserve"><value>すべてのページに適用されます。「保存」で変更がウィジェットに反映されます。</value></data>
+  <data name="LayoutHelp" xml:space="preserve"><value>すべてのページに適用されます。「保存」で変更がウィジェットに反映されます。</value></data>
   <data name="PanelHint" xml:space="preserve"><value>タイルを選択すると、名前、サイズ、開くものを変更できます。タイルはドラッグで移動できます。</value></data>
   <data name="SizeSmall" xml:space="preserve"><value>小</value></data>
   <data name="SizeWide" xml:space="preserve"><value>横長</value></data>
@@ -124,4 +124,5 @@
   <data name="DuplicatePage" xml:space="preserve"><value>ページを複製</value></data>
   <data name="DeletePage" xml:space="preserve"><value>ページを削除</value></data>
   <data name="Tiles" xml:space="preserve"><value>タイル</value></data>
+  <data name="LaunchHeading" xml:space="preserve"><value>アプリの起動</value></data>
 </root>

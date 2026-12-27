@@ -94,7 +94,7 @@
   <data name="SizeHelp" xml:space="preserve"><value>Столбцы × строки. Shift и клавиши со стрелками изменяют размер выбранной плитки на одну ячейку.</value></data>
   <data name="SearchApps" xml:space="preserve"><value>Поиск приложений</value></data>
   <data name="AppsUnavailable" xml:space="preserve"><value>Не удалось получить список установленных приложений.</value></data>
-  <data name="Settings" xml:space="preserve"><value>Настройки</value></data>
+  <data name="Layout" xml:space="preserve"><value>Расположение</value></data>
   <data name="Edit" xml:space="preserve"><value>Изменить</value></data>
   <data name="Close" xml:space="preserve"><value>Закрыть</value></data>
   <data name="MoreOptions" xml:space="preserve"><value>Другие параметры</value></data>
@@ -112,7 +112,7 @@
   <data name="WidthWidest" xml:space="preserve"><value>Самый широкий ({0} px)</value></data>
   <data name="MaxColumnsHelp" xml:space="preserve"><value>Сколько маленьких плиток может стоять рядом. В узком виджете их меньше, если они не помещаются. Более широкие плитки сужаются до этого числа столбцов.</value></data>
   <data name="CellSizeHelp" xml:space="preserve"><value>Ширина маленькой плитки. Широкие и большие плитки меняются вместе с ней. Чем меньше плитки, тем больше их помещается рядом.</value></data>
-  <data name="SettingsHelp" xml:space="preserve"><value>Для всех страниц. «Сохранить» применяет изменения к виджету.</value></data>
+  <data name="LayoutHelp" xml:space="preserve"><value>Для всех страниц. «Сохранить» применяет изменения к виджету.</value></data>
   <data name="PanelHint" xml:space="preserve"><value>Выберите плитку, чтобы изменить её название, размер или то, что она открывает. Перетащите плитку, чтобы переместить её.</value></data>
   <data name="SizeSmall" xml:space="preserve"><value>Маленькая</value></data>
   <data name="SizeWide" xml:space="preserve"><value>Широкая</value></data>
@@ -124,4 +124,5 @@
   <data name="DuplicatePage" xml:space="preserve"><value>Дублировать страницу</value></data>
   <data name="DeletePage" xml:space="preserve"><value>Удалить страницу</value></data>
   <data name="Tiles" xml:space="preserve"><value>Плитки</value></data>
+  <data name="LaunchHeading" xml:space="preserve"><value>Запуск приложений</value></data>
 </root>

@@ -798,7 +798,7 @@ public sealed class EditorWindowTests : IDisposable
             "Pages", vm.Pages[0].AutomationName, "+ Add page", "Page options", vm.Tiles[0].AutomationName, "+ Add item",
             // "Move earlier" is off for the first tile, and undo, redo and save while there is no change.
             "Name", "Program file", "Browse Program file", "Small (1 × 1)", "Wide (2 × 1)", "Large (2 × 2)",
-            "Move later", "Move to page", "Delete", "More options", "Settings"
+            "Move later", "Move to page", "Delete", "More options", "Layout"
         ], GetTabOrder(window));
 
         window.Width = 600;
@@ -806,7 +806,7 @@ public sealed class EditorWindowTests : IDisposable
         Assert.Equal(
         [
             "Pages", vm.Pages[0].AutomationName, "+ Add page", "Page options", vm.Tiles[0].AutomationName, "+ Add item",
-            "Edit", "Move later", "Delete", "Settings"
+            "Edit", "Move later", "Delete", "Layout"
         ], GetTabOrder(window));
     });
 

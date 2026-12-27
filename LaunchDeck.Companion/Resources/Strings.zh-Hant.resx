@@ -94,7 +94,7 @@
   <data name="SizeHelp" xml:space="preserve"><value>欄 × 列。按住 Shift 並按方向鍵，可將所選磚的大小變更一個儲存格。</value></data>
   <data name="SearchApps" xml:space="preserve"><value>搜尋應用程式</value></data>
   <data name="AppsUnavailable" xml:space="preserve"><value>無法列出已安裝的應用程式。</value></data>
-  <data name="Settings" xml:space="preserve"><value>設定</value></data>
+  <data name="Layout" xml:space="preserve"><value>版面配置</value></data>
   <data name="Edit" xml:space="preserve"><value>編輯</value></data>
   <data name="Close" xml:space="preserve"><value>關閉</value></data>
   <data name="MoreOptions" xml:space="preserve"><value>更多選項</value></data>
@@ -112,7 +112,7 @@
   <data name="WidthWidest" xml:space="preserve"><value>最寬 ({0} px)</value></data>
   <data name="MaxColumnsHelp" xml:space="preserve"><value>一列中可以並排多少個小磚。較窄的小工具放不下時會顯示得較少。更寬的磚會縮小至此欄數。</value></data>
   <data name="CellSizeHelp" xml:space="preserve"><value>小磚的寬度。寬磚和大磚會隨之變化。磚越小，並排放得下的越多。</value></data>
-  <data name="SettingsHelp" xml:space="preserve"><value>適用於所有頁面。按「儲存」將變更套用到小工具。</value></data>
+  <data name="LayoutHelp" xml:space="preserve"><value>適用於所有頁面。按「儲存」將變更套用到小工具。</value></data>
   <data name="PanelHint" xml:space="preserve"><value>選取一個磚，即可變更其名稱、大小或開啟的內容。拖曳磚即可移動。</value></data>
   <data name="SizeSmall" xml:space="preserve"><value>小</value></data>
   <data name="SizeWide" xml:space="preserve"><value>寬</value></data>
@@ -124,4 +124,5 @@
   <data name="DuplicatePage" xml:space="preserve"><value>複製頁面</value></data>
   <data name="DeletePage" xml:space="preserve"><value>刪除頁面</value></data>
   <data name="Tiles" xml:space="preserve"><value>磚</value></data>
+  <data name="LaunchHeading" xml:space="preserve"><value>開啟應用程式</value></data>
 </root>

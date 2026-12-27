@@ -94,7 +94,7 @@
   <data name="SizeHelp" xml:space="preserve"><value>Spalten × Zeilen. Umschalttaste und Pfeiltasten ändern die Größe der ausgewählten Kachel um eine Zelle.</value></data>
   <data name="SearchApps" xml:space="preserve"><value>Apps suchen</value></data>
   <data name="AppsUnavailable" xml:space="preserve"><value>Die installierten Apps konnten nicht aufgelistet werden.</value></data>
-  <data name="Settings" xml:space="preserve"><value>Einstellungen</value></data>
+  <data name="Layout" xml:space="preserve"><value>Layout</value></data>
   <data name="Edit" xml:space="preserve"><value>Bearbeiten</value></data>
   <data name="Close" xml:space="preserve"><value>Schließen</value></data>
   <data name="MoreOptions" xml:space="preserve"><value>Weitere Optionen</value></data>
@@ -112,7 +112,7 @@
   <data name="WidthWidest" xml:space="preserve"><value>Am breitesten ({0} px)</value></data>
   <data name="MaxColumnsHelp" xml:space="preserve"><value>So viele kleine Kacheln können nebeneinander stehen. Ein schmales Widget zeigt weniger, wenn sie nicht hineinpassen. Breitere Kacheln werden auf diese Spaltenzahl verkleinert.</value></data>
   <data name="CellSizeHelp" xml:space="preserve"><value>Die Breite einer kleinen Kachel. Breite und große Kacheln wachsen mit. Von kleineren Kacheln passen mehr nebeneinander.</value></data>
-  <data name="SettingsHelp" xml:space="preserve"><value>Für alle Seiten. „Speichern“ übernimmt die Änderungen ins Widget.</value></data>
+  <data name="LayoutHelp" xml:space="preserve"><value>Für alle Seiten. „Speichern“ übernimmt die Änderungen ins Widget.</value></data>
   <data name="PanelHint" xml:space="preserve"><value>Wählen Sie eine Kachel aus, um ihren Namen, ihre Größe oder das, was sie öffnet, zu ändern. Ziehen Sie eine Kachel, um sie zu verschieben.</value></data>
   <data name="SizeSmall" xml:space="preserve"><value>Klein</value></data>
   <data name="SizeWide" xml:space="preserve"><value>Breit</value></data>
@@ -124,4 +124,5 @@
   <data name="DuplicatePage" xml:space="preserve"><value>Seite duplizieren</value></data>
   <data name="DeletePage" xml:space="preserve"><value>Seite löschen</value></data>
   <data name="Tiles" xml:space="preserve"><value>Kacheln</value></data>
+  <data name="LaunchHeading" xml:space="preserve"><value>Apps öffnen</value></data>
 </root>

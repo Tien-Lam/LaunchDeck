@@ -249,7 +249,7 @@ The window's code-behind only follows the mouse and keyboard and opens dialogs. 
 
 ### Layout
 
-- **Header**: undo and redo on the left, "Settings" and "Save" on the right.
+- **Header**: undo and redo on the left, "Layout" and "Save" on the right.
 - **Page tabs**: like the widget's. Selecting one shows the page in the preview. A long row of tabs scrolls sideways. "+ Add page" and the page options (⋯) are beside them.
 - **Preview**: the current page as the widget draws it. Click a tile to select it, or the background to select nothing. An empty page says so. The "+ Add item" menu (Program / Website / Microsoft Store app) is right below the tiles, and stays in view on a long page.
 - **Panel** (right): the selected item's fields, or the [settings](#pages-and-settings) when they are open.
@@ -292,13 +292,14 @@ Pages are managed from the menu that the "Page options" button (⋯) and a right
 - There is always at least one page. Deleting a page that has items or that opens first asks for confirmation. The next page, or the previous one at the end, is then shown, and also opens first if the deleted page did.
 - "Open this page first" sets `defaultPageId`. It is turned off by choosing another page. That page's tab has a home icon.
 
-The "Settings" button opens the settings in the panel. They apply to every page and change `layout`, and the preview follows at once. They only offer the ranges in [Config](CONFIG.md).
+The "Layout" button opens the settings in the panel. It is not called "Settings", because nearly all of them are about how the tiles are arranged. They apply to every page and change `layout`, and the preview follows at once. They only offer the ranges in [Config](CONFIG.md).
 
 - **Maximum columns** sets `maxColumns`. Choosing fewer narrows wider tiles on every page to that many columns, because the config does not allow wider ones. Undo restores them, but choosing more columns again does not.
 - **Size of all tiles**, **Space between tiles** and **Show names on tiles** set `cellSize`, `gap` and `showLabels`. One drag of a slider is one undo step.
-- **Bring launched apps to the front** sets the top-level `focusLaunchedApps` option, which is on by default.
 
 **Widget width shown here**, below a line, is not a setting. It shows the tiles as in a widget of the smallest, default or largest width (300, 400 or 600 pixels), and how many columns fit. The choice is not saved.
+
+**Bring launched apps to the front**, under "Opening apps", sets the top-level `focusLaunchedApps` option, which is on by default.
 
 `layout.padding` can only be changed in the file.
 

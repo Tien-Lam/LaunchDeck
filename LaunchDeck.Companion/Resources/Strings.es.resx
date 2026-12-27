@@ -63,7 +63,7 @@
   <data name="MoveEarlier" xml:space="preserve"><value>Mover antes</value></data>
   <data name="MoveLater" xml:space="preserve"><value>Mover después</value></data>
   <data name="IssueEmptyName" xml:space="preserve"><value>Escribe un nombre.</value></data>
-  <data name="IssueEmptyPath" xml:space="preserve"><value>«{0}» está vacío.</value></data>
+  <data name="IssueEmptyPath" xml:space="preserve"><value>El campo «{0}» está vacío.</value></data>
   <data name="IssueUrlScheme" xml:space="preserve"><value>La dirección web debe empezar por http:// o https://.</value></data>
   <data name="IssueStorePrefix" xml:space="preserve"><value>Usa «Examinar» para elegir una app. El texto debe empezar por shell:AppsFolder\.</value></data>
   <data name="ValidationOnPage" xml:space="preserve"><value>{0}: {1}</value></data>
@@ -94,7 +94,7 @@
   <data name="SizeHelp" xml:space="preserve"><value>Columnas × filas. Mayús y las teclas de flecha cambian el tamaño del mosaico seleccionado en una celda.</value></data>
   <data name="SearchApps" xml:space="preserve"><value>Buscar aplicaciones</value></data>
   <data name="AppsUnavailable" xml:space="preserve"><value>No se pudieron mostrar las aplicaciones instaladas.</value></data>
-  <data name="Settings" xml:space="preserve"><value>Configuración</value></data>
+  <data name="Layout" xml:space="preserve"><value>Diseño</value></data>
   <data name="Edit" xml:space="preserve"><value>Editar</value></data>
   <data name="Close" xml:space="preserve"><value>Cerrar</value></data>
   <data name="MoreOptions" xml:space="preserve"><value>Más opciones</value></data>
@@ -112,7 +112,7 @@
   <data name="WidthWidest" xml:space="preserve"><value>El más ancho ({0} px)</value></data>
   <data name="MaxColumnsHelp" xml:space="preserve"><value>Cuántos mosaicos pequeños puede haber en una fila. Un widget estrecho muestra menos si no caben. Los mosaicos más anchos se reducen a este número de columnas.</value></data>
   <data name="CellSizeHelp" xml:space="preserve"><value>El ancho de un mosaico pequeño. Los anchos y grandes crecen con él. Si son más pequeños, caben más en una fila.</value></data>
-  <data name="SettingsHelp" xml:space="preserve"><value>Para todas las páginas. «Guardar» aplica los cambios al widget.</value></data>
+  <data name="LayoutHelp" xml:space="preserve"><value>Para todas las páginas. «Guardar» aplica los cambios al widget.</value></data>
   <data name="PanelHint" xml:space="preserve"><value>Selecciona un mosaico para cambiar su nombre, su tamaño o lo que abre. Arrastra un mosaico para moverlo.</value></data>
   <data name="SizeSmall" xml:space="preserve"><value>Pequeño</value></data>
   <data name="SizeWide" xml:space="preserve"><value>Ancho</value></data>
@@ -124,4 +124,5 @@
   <data name="DuplicatePage" xml:space="preserve"><value>Duplicar página</value></data>
   <data name="DeletePage" xml:space="preserve"><value>Eliminar página</value></data>
   <data name="Tiles" xml:space="preserve"><value>Mosaicos</value></data>
+  <data name="LaunchHeading" xml:space="preserve"><value>Al abrir aplicaciones</value></data>
 </root>

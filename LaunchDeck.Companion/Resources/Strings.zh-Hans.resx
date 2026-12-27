@@ -94,7 +94,7 @@
   <data name="SizeHelp" xml:space="preserve"><value>列 × 行。按住 Shift 并按方向键，可将所选磁贴的大小更改一个单元格。</value></data>
   <data name="SearchApps" xml:space="preserve"><value>搜索应用</value></data>
   <data name="AppsUnavailable" xml:space="preserve"><value>无法列出已安装的应用。</value></data>
-  <data name="Settings" xml:space="preserve"><value>设置</value></data>
+  <data name="Layout" xml:space="preserve"><value>布局</value></data>
   <data name="Edit" xml:space="preserve"><value>编辑</value></data>
   <data name="Close" xml:space="preserve"><value>关闭</value></data>
   <data name="MoreOptions" xml:space="preserve"><value>更多选项</value></data>
@@ -112,7 +112,7 @@
   <data name="WidthWidest" xml:space="preserve"><value>最宽 ({0} px)</value></data>
   <data name="MaxColumnsHelp" xml:space="preserve"><value>一行中可以并排多少个小磁贴。较窄的小组件放不下时会显示得更少。更宽的磁贴会缩小到此列数。</value></data>
   <data name="CellSizeHelp" xml:space="preserve"><value>小磁贴的宽度。宽磁贴和大磁贴会随之变化。磁贴越小，并排放得下的越多。</value></data>
-  <data name="SettingsHelp" xml:space="preserve"><value>适用于所有页面。点击“保存”将更改应用到小组件。</value></data>
+  <data name="LayoutHelp" xml:space="preserve"><value>适用于所有页面。点击“保存”将更改应用到小组件。</value></data>
   <data name="PanelHint" xml:space="preserve"><value>选择一个磁贴，可更改其名称、大小或打开的内容。拖动磁贴可移动它。</value></data>
   <data name="SizeSmall" xml:space="preserve"><value>小</value></data>
   <data name="SizeWide" xml:space="preserve"><value>宽</value></data>
@@ -124,4 +124,5 @@
   <data name="DuplicatePage" xml:space="preserve"><value>复制页面</value></data>
   <data name="DeletePage" xml:space="preserve"><value>删除页面</value></data>
   <data name="Tiles" xml:space="preserve"><value>磁贴</value></data>
+  <data name="LaunchHeading" xml:space="preserve"><value>打开应用</value></data>
 </root>

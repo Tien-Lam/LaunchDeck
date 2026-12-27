@@ -59,7 +59,7 @@
                         AutomationProperties.AcceleratorKey="{localization:Shortcut Ctrl+Y}"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal">
-                <ToggleButton x:Name="SettingsButton" Style="{StaticResource QuietButton}" Tag="&#xE713;" Content="{localization:Loc Settings}"
+                <ToggleButton x:Name="SettingsButton" Style="{StaticResource QuietButton}" Tag="&#xE8A9;" Content="{localization:Loc Layout}"
                               ContentTemplate="{StaticResource IconAndText}" IsChecked="{Binding IsSettingsOpen}"/>
                 <Button Content="{localization:Loc Save}" Margin="8,0,0,0" MinHeight="40" MinWidth="72"
                         Style="{DynamicResource AccentButtonStyle}"
@@ -276,11 +276,11 @@
                     <Grid VerticalAlignment="Center">
                         <TextBlock Text="{Binding SelectedTile.TypeName, FallbackValue=''}" Style="{StaticResource PanelTitle}"
                                    Visibility="{Binding ShowsItem, Converter={StaticResource BoolToVis}}"/>
-                        <TextBlock Text="{localization:Loc Settings}" Style="{StaticResource PanelTitle}"
+                        <TextBlock Text="{localization:Loc Layout}" Style="{StaticResource PanelTitle}"
                                    Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolToVis}}"/>
                     </Grid>
                 </DockPanel>
-                <ScrollViewer x:Name="PanelScroller" Style="{StaticResource OverlayScroller}" FocusVisualStyle="{x:Null}" AutomationProperties.Name="{localization:Loc Settings}" GotKeyboardFocus="OnInspectorFocused" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                <ScrollViewer x:Name="PanelScroller" Style="{StaticResource OverlayScroller}" FocusVisualStyle="{x:Null}" AutomationProperties.Name="{localization:Loc Edit}" GotKeyboardFocus="OnInspectorFocused" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                               PanningMode="VerticalOnly">
                 <Grid Margin="0,0,12,0">
                     <TextBlock Text="{localization:Loc PanelHint}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,48,0,0"
@@ -372,7 +372,7 @@
                     <!-- Settings for the whole config, and the widget width to show the tiles at -->
                     <StackPanel PreviewMouseLeftButtonDown="OnSettingsPressed"
                                 Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Text="{localization:Loc SettingsHelp}" Style="{StaticResource FieldHelp}" Margin="0,0,0,16"/>
+                        <TextBlock Text="{localization:Loc LayoutHelp}" Style="{StaticResource FieldHelp}" Margin="0,0,0,16"/>
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Right" Text="{Binding CellSize, StringFormat={}{0} px}" FontSize="12"
                                        Foreground="{StaticResource TextSecondary}"/>
@@ -402,11 +402,6 @@
                         <CheckBox MinHeight="40" IsChecked="{Binding ShowLabels}" AutomationProperties.Name="{localization:Loc ShowLabels}">
                             <TextBlock Text="{localization:Loc ShowLabels}" TextWrapping="Wrap"/>
                         </CheckBox>
-                        <CheckBox MinHeight="40" IsChecked="{Binding FocusLaunchedApps}"
-                                  AutomationProperties.Name="{localization:Loc FocusLaunchedApps}" AutomationProperties.HelpText="{localization:Loc FocusLaunchedAppsHelp}">
-                            <TextBlock Text="{localization:Loc FocusLaunchedApps}" TextWrapping="Wrap"/>
-                        </CheckBox>
-                        <TextBlock Text="{localization:Loc FocusLaunchedAppsHelp}" Style="{StaticResource FieldHelp}" Margin="28,0,0,4"/>
 
                         <!-- Not a setting: it only changes what the editor shows, so it is apart from the ones that are saved. -->
                         <Border Height="1" Margin="0,12,0,16" Background="{StaticResource CardBorder}"/>
@@ -416,6 +411,15 @@
                                   AutomationProperties.Name="{localization:Loc WindowWidth}" AutomationProperties.HelpText="{localization:Loc WindowWidthHelp}"/>
                         <TextBlock editor:LiveRegion.Text="{Binding ColumnsShown}" Style="{StaticResource FieldHelp}" Margin="0,4,0,0"/>
                         <TextBlock Text="{localization:Loc WindowWidthHelp}" Style="{StaticResource FieldHelp}"/>
+
+                        <!-- Not about the layout, so it has a heading of its own. -->
+                        <Border Height="1" Margin="0,0,0,16" Background="{StaticResource CardBorder}"/>
+                        <TextBlock Text="{localization:Loc LaunchHeading}" Style="{StaticResource PanelTitle}" Margin="0,0,0,4"/>
+                        <CheckBox MinHeight="40" IsChecked="{Binding FocusLaunchedApps}"
+                                  AutomationProperties.Name="{localization:Loc FocusLaunchedApps}" AutomationProperties.HelpText="{localization:Loc FocusLaunchedAppsHelp}">
+                            <TextBlock Text="{localization:Loc FocusLaunchedApps}" TextWrapping="Wrap"/>
+                        </CheckBox>
+                        <TextBlock Text="{localization:Loc FocusLaunchedAppsHelp}" Style="{StaticResource FieldHelp}" Margin="28,0,0,16"/>
                     </StackPanel>
                 </Grid>
                 </ScrollViewer>

@@ -94,7 +94,7 @@
   <data name="SizeHelp" xml:space="preserve"><value>Columns × rows. Shift with the arrow keys changes the selected tile's size by one cell.</value></data>
   <data name="SearchApps" xml:space="preserve"><value>Search apps</value></data>
   <data name="AppsUnavailable" xml:space="preserve"><value>Could not list the installed apps.</value></data>
-  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Layout" xml:space="preserve"><value>Layout</value></data>
   <data name="Edit" xml:space="preserve"><value>Edit</value></data>
   <data name="Close" xml:space="preserve"><value>Close</value></data>
   <data name="MoreOptions" xml:space="preserve"><value>More options</value></data>
@@ -112,7 +112,7 @@
   <data name="WidthWidest" xml:space="preserve"><value>Widest ({0} px)</value></data>
   <data name="MaxColumnsHelp" xml:space="preserve"><value>How many small tiles can be next to each other. A narrow widget shows fewer when they don't fit. Wider tiles shrink to this many columns.</value></data>
   <data name="CellSizeHelp" xml:space="preserve"><value>The width of a small tile. Wide and large tiles grow with it. With smaller tiles, more fit next to each other.</value></data>
-  <data name="SettingsHelp" xml:space="preserve"><value>For all pages. “Save” applies your changes to the widget.</value></data>
+  <data name="LayoutHelp" xml:space="preserve"><value>For all pages. “Save” applies your changes to the widget.</value></data>
   <data name="PanelHint" xml:space="preserve"><value>Select a tile to change its name, its size or what it opens. Drag a tile to move it.</value></data>
   <data name="SizeSmall" xml:space="preserve"><value>Small</value></data>
   <data name="SizeWide" xml:space="preserve"><value>Wide</value></data>
@@ -124,4 +124,5 @@
   <data name="DuplicatePage" xml:space="preserve"><value>Duplicate page</value></data>
   <data name="DeletePage" xml:space="preserve"><value>Delete page</value></data>
   <data name="Tiles" xml:space="preserve"><value>Tiles</value></data>
+  <data name="LaunchHeading" xml:space="preserve"><value>Opening apps</value></data>
 </root>

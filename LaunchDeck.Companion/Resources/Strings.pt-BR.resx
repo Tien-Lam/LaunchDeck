@@ -94,7 +94,7 @@
   <data name="SizeHelp" xml:space="preserve"><value>Colunas × linhas. Shift com as teclas de seta altera o tamanho do bloco selecionado em uma célula.</value></data>
   <data name="SearchApps" xml:space="preserve"><value>Pesquisar aplicativos</value></data>
   <data name="AppsUnavailable" xml:space="preserve"><value>Não foi possível listar os aplicativos instalados.</value></data>
-  <data name="Settings" xml:space="preserve"><value>Configurações</value></data>
+  <data name="Layout" xml:space="preserve"><value>Layout</value></data>
   <data name="Edit" xml:space="preserve"><value>Editar</value></data>
   <data name="Close" xml:space="preserve"><value>Fechar</value></data>
   <data name="MoreOptions" xml:space="preserve"><value>Mais opções</value></data>
@@ -112,7 +112,7 @@
   <data name="WidthWidest" xml:space="preserve"><value>Mais largo ({0} px)</value></data>
   <data name="MaxColumnsHelp" xml:space="preserve"><value>Quantos blocos pequenos podem ficar lado a lado. Um widget estreito mostra menos quando eles não cabem. Blocos mais largos são reduzidos a este número de colunas.</value></data>
   <data name="CellSizeHelp" xml:space="preserve"><value>A largura de um bloco pequeno. Os blocos largos e grandes acompanham. Com blocos menores, cabem mais lado a lado.</value></data>
-  <data name="SettingsHelp" xml:space="preserve"><value>Para todas as páginas. “Salvar” aplica as mudanças ao widget.</value></data>
+  <data name="LayoutHelp" xml:space="preserve"><value>Para todas as páginas. “Salvar” aplica as mudanças ao widget.</value></data>
   <data name="PanelHint" xml:space="preserve"><value>Selecione um bloco para alterar o nome, o tamanho ou o que ele abre. Arraste um bloco para movê-lo.</value></data>
   <data name="SizeSmall" xml:space="preserve"><value>Pequeno</value></data>
   <data name="SizeWide" xml:space="preserve"><value>Largo</value></data>
@@ -124,4 +124,5 @@
   <data name="DuplicatePage" xml:space="preserve"><value>Duplicar página</value></data>
   <data name="DeletePage" xml:space="preserve"><value>Excluir página</value></data>
   <data name="Tiles" xml:space="preserve"><value>Blocos</value></data>
+  <data name="LaunchHeading" xml:space="preserve"><value>Ao abrir aplicativos</value></data>
 </root>
