@@ -13,10 +13,10 @@
   <data name="Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="DontSave" xml:space="preserve"><value>Don't Save</value></data>
   <data name="EditorWindowTitle" xml:space="preserve"><value>LaunchDeck - Config Editor</value></data>
-  <data name="ExeApplication" xml:space="preserve"><value>EXE Application</value></data>
+  <data name="ExeApplication" xml:space="preserve"><value>Program (.exe)</value></data>
   <data name="ExecutableFilter" xml:space="preserve"><value>Executables (*.exe)|*.exe</value></data>
   <data name="FocusLaunchedApps" xml:space="preserve"><value>Bring launched apps to the front</value></data>
-  <data name="FocusLaunchedAppsToolTip" xml:space="preserve"><value>Shows the window of an app or website you launch in front of other windows, when Windows allows it.</value></data>
+  <data name="FocusLaunchedAppsHelp" xml:space="preserve"><value>Shows the window of an app or website you launch in front of other windows, when Windows allows it.</value></data>
   <data name="ImageFilter" xml:space="preserve"><value>Images (*.png;*.ico;*.jpg;*.jpeg;*.bmp)|*.png;*.ico;*.jpg;*.jpeg;*.bmp</value></data>
   <data name="ItemCountMany" xml:space="preserve"><value>{0} items</value></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} item</value></data>
@@ -24,10 +24,9 @@
   <data name="NameLabel" xml:space="preserve"><value>Name</value></data>
   <data name="NewApp" xml:space="preserve"><value>New App</value></data>
   <data name="NewStoreApp" xml:space="preserve"><value>New Store App</value></data>
-  <data name="NewUrl" xml:space="preserve"><value>New URL</value></data>
+  <data name="NewUrl" xml:space="preserve"><value>New website</value></data>
   <data name="No" xml:space="preserve"><value>No</value></data>
   <data name="Ok" xml:space="preserve"><value>OK</value></data>
-  <data name="PathLabel" xml:space="preserve"><value>Path</value></data>
   <data name="Save" xml:space="preserve"><value>Save</value></data>
   <data name="SaveAndRefresh" xml:space="preserve"><value>Save and Refresh</value></data>
   <data name="SaveAnyway" xml:space="preserve"><value>Save anyway?</value></data>
@@ -45,29 +44,28 @@
   <data name="SelectApplicationTitle" xml:space="preserve"><value>Select an application</value></data>
   <data name="SelectIconTitle" xml:space="preserve"><value>Select an icon</value></data>
   <data name="SelectStoreApp" xml:space="preserve"><value>Select Store App</value></data>
-  <data name="StoreApp" xml:space="preserve"><value>Store App</value></data>
+  <data name="StoreApp" xml:space="preserve"><value>Microsoft Store app</value></data>
   <data name="TypeExe" xml:space="preserve"><value>exe</value></data>
   <data name="TypeStore" xml:space="preserve"><value>store</value></data>
   <data name="TypeUrl" xml:space="preserve"><value>url</value></data>
   <data name="UnsavedChangesMessage" xml:space="preserve"><value>You have unsaved changes. Save before closing?</value></data>
   <data name="UnsavedChangesTitle" xml:space="preserve"><value>Unsaved changes</value></data>
-  <data name="Url" xml:space="preserve"><value>URL</value></data>
+  <data name="Url" xml:space="preserve"><value>Website</value></data>
   <data name="ValidationEmptyName" xml:space="preserve"><value>Item {0} has an empty name.</value></data>
-  <data name="ValidationEmptyPath" xml:space="preserve"><value>Item {0} '{1}' has an empty path.</value></data>
-  <data name="ValidationStorePrefix" xml:space="preserve"><value>Item {0} '{1}' Store path must start with shell:AppsFolder\</value></data>
-  <data name="ValidationUrlScheme" xml:space="preserve"><value>Item {0} '{1}' URL must start with http:// or https://</value></data>
+  <data name="ValidationEmptyPath" xml:space="preserve"><value>Item {0} '{1}' has nothing to open.</value></data>
+  <data name="ValidationStorePrefix" xml:space="preserve"><value>Item {0} '{1}': the Store app must start with shell:AppsFolder\</value></data>
+  <data name="ValidationUrlScheme" xml:space="preserve"><value>Item {0} '{1}': the web address must start with http:// or https://</value></data>
   <data name="ValidationWarningsTitle" xml:space="preserve"><value>Validation warnings</value></data>
   <data name="Yes" xml:space="preserve"><value>Yes</value></data>
   <data name="Pages" xml:space="preserve"><value>Pages</value></data>
-  <data name="Preview" xml:space="preserve"><value>Preview</value></data>
   <data name="EmptyPage" xml:space="preserve"><value>This page is empty. Add an item to get started.</value></data>
   <data name="SelectTileHint" xml:space="preserve"><value>Select a tile to edit it.</value></data>
   <data name="MoveEarlier" xml:space="preserve"><value>Move earlier</value></data>
   <data name="MoveLater" xml:space="preserve"><value>Move later</value></data>
   <data name="IssueEmptyName" xml:space="preserve"><value>Enter a name.</value></data>
-  <data name="IssueEmptyPath" xml:space="preserve"><value>Enter a path.</value></data>
-  <data name="IssueUrlScheme" xml:space="preserve"><value>The URL must start with http:// or https://.</value></data>
-  <data name="IssueStorePrefix" xml:space="preserve"><value>The path must start with shell:AppsFolder\.</value></data>
+  <data name="IssueEmptyPath" xml:space="preserve"><value>“{0}” is empty.</value></data>
+  <data name="IssueUrlScheme" xml:space="preserve"><value>The web address must start with http:// or https://.</value></data>
+  <data name="IssueStorePrefix" xml:space="preserve"><value>Use “Browse” to choose an app. The text must start with shell:AppsFolder\.</value></data>
   <data name="ValidationOnPage" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Undo" xml:space="preserve"><value>Undo</value></data>
   <data name="Redo" xml:space="preserve"><value>Redo</value></data>
@@ -78,7 +76,6 @@
   <data name="AddPage" xml:space="preserve"><value>+ Add page</value></data>
   <data name="NewPage" xml:space="preserve"><value>New page</value></data>
   <data name="PageCopyName" xml:space="preserve"><value>{0} (copy)</value></data>
-  <data name="Duplicate" xml:space="preserve"><value>Duplicate</value></data>
   <data name="OpensFirst" xml:space="preserve"><value>opens first</value></data>
   <data name="OpenFirst" xml:space="preserve"><value>Open this page first</value></data>
   <data name="DeletePageTitle" xml:space="preserve"><value>Delete page</value></data>
@@ -86,19 +83,16 @@
   <data name="DeletePageNewDefault" xml:space="preserve"><value>The widget will then open “{0}” first.</value></data>
   <data name="MoveToPage" xml:space="preserve"><value>Move to page</value></data>
   <data name="MoveToPageToolTip" xml:space="preserve"><value>Adds the item at the end of that page</value></data>
-  <data name="MaxColumnsToolTip" xml:space="preserve"><value>Narrow windows show fewer. Wider tiles are narrowed to this many columns.</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>Show names on tiles</value></data>
-  <data name="WindowWidth" xml:space="preserve"><value>Preview width</value></data>
-  <data name="ColumnsShown" xml:space="preserve"><value>Columns: {0}</value></data>
   <data name="MaxColumnsLabel" xml:space="preserve"><value>Maximum columns</value></data>
-  <data name="CellSizeLabel" xml:space="preserve"><value>Tile size</value></data>
+  <data name="CellSizeLabel" xml:space="preserve"><value>Size of all tiles</value></data>
   <data name="GapLabel" xml:space="preserve"><value>Space between tiles</value></data>
   <data name="KeyCtrl" xml:space="preserve"><value>Ctrl</value></data>
   <data name="KeyDelete" xml:space="preserve"><value>Del</value></data>
   <data name="SizeHelp" xml:space="preserve"><value>Columns × rows. Shift with the arrow keys changes the selected tile's size by one cell.</value></data>
   <data name="SearchApps" xml:space="preserve"><value>Search apps</value></data>
   <data name="AppsUnavailable" xml:space="preserve"><value>Could not list the installed apps.</value></data>
-  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Layout" xml:space="preserve"><value>Layout</value></data>
   <data name="Edit" xml:space="preserve"><value>Edit</value></data>
   <data name="Close" xml:space="preserve"><value>Close</value></data>
   <data name="MoreOptions" xml:space="preserve"><value>More options</value></data>
@@ -107,4 +101,22 @@
   <data name="ConfigChangedMessage" xml:space="preserve"><value>The configuration file has changed since you opened or last saved it here. Saving replaces it with what you see in the editor.</value></data>
   <data name="NoAppsFound" xml:space="preserve"><value>No apps found.</value></data>
   <data name="KeyEscape" xml:space="preserve"><value>Esc</value></data>
+  <data name="PathLabelExe" xml:space="preserve"><value>Program file</value></data>
+  <data name="PathLabelUrl" xml:space="preserve"><value>Web address</value></data>
+  <data name="PathLabelStore" xml:space="preserve"><value>Store app</value></data>
+  <data name="MaxColumnsHelp" xml:space="preserve"><value>How many small tiles can be next to each other. To fit more than you see here, make the widget wider in Game Bar. Wider tiles shrink to this many columns.</value></data>
+  <data name="CellSizeHelp" xml:space="preserve"><value>The width of a small tile. Wide and large tiles grow with it. With smaller tiles, more fit next to each other.</value></data>
+  <data name="LayoutHelp" xml:space="preserve"><value>These apply to all pages.</value></data>
+  <data name="PanelHint" xml:space="preserve"><value>Select a tile to change its name, its size or what it opens. Drag a tile to move it.</value></data>
+  <data name="SizeSmall" xml:space="preserve"><value>Small</value></data>
+  <data name="SizeWide" xml:space="preserve"><value>Wide</value></data>
+  <data name="SizeLarge" xml:space="preserve"><value>Large</value></data>
+  <data name="PositionLabel" xml:space="preserve"><value>Place on the page</value></data>
+  <data name="ArgumentsHelp" xml:space="preserve"><value>Extra text passed to the program when it starts, such as -fullscreen. Most programs need none.</value></data>
+  <data name="CustomIconHelp" xml:space="preserve"><value>An image to show instead of the item's own icon.</value></data>
+  <data name="RenamePage" xml:space="preserve"><value>Rename page</value></data>
+  <data name="DuplicatePage" xml:space="preserve"><value>Duplicate page</value></data>
+  <data name="DeletePage" xml:space="preserve"><value>Delete page</value></data>
+  <data name="Tiles" xml:space="preserve"><value>Tiles</value></data>
+  <data name="LaunchHeading" xml:space="preserve"><value>Opening apps</value></data>
 </root>

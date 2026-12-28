@@ -91,7 +91,10 @@ public partial class EditorWindow : Window
     private void OnPreviewBackgroundClick(object sender, MouseButtonEventArgs e)
     {
         if (e.OriginalSource is DependencyObject source &&
-            GetTile(source) == null && FindAncestor<ScrollBar>(source) == null)
+            GetTile(source) == null && FindAncestor<ScrollBar>(source) == null &&
+            // Not the open list of "Add item". It is not in this window, but its events arrive here too.
+            TileArea.IsAncestorOf(source) &&
+            !ItemBar.IsAncestorOf(source) && !AddItemMenu.IsAncestorOf(source))
             ViewModel.SelectedTile = null;
     }
 

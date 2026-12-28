@@ -40,7 +40,7 @@
     <!-- Icon button. Without the standard fill, so that a row of them stays quiet. -->
     <ControlTemplate x:Key="IconButtonTemplate" TargetType="ButtonBase">
         <Border x:Name="Fill" Background="Transparent" CornerRadius="4">
-            <ContentPresenter x:Name="Icon" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <ContentPresenter x:Name="Icon" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Border>
         <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
@@ -63,9 +63,33 @@
         <Setter Property="FocusVisualStyle" Value="{StaticResource InnerFocus}"/>
         <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
         <Setter Property="FontSize" Value="16"/>
+        <Setter Property="Padding" Value="0"/>
         <!-- Large enough for a finger. -->
         <Setter Property="MinWidth" Value="40"/>
         <Setter Property="MinHeight" Value="40"/>
+    </Style>
+
+    <!-- The same with text -->
+    <Style x:Key="QuietButton" TargetType="ButtonBase" BasedOn="{StaticResource IconButton}">
+        <Setter Property="FontFamily" Value="Segoe UI Variable, Segoe UI"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Padding" Value="10,0"/>
+    </Style>
+
+    <!-- A button's text, after the icon in its Tag -->
+    <DataTemplate x:Key="IconAndText">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource AncestorType=ButtonBase}}" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                       Margin="0,0,8,0" VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding}" VerticalAlignment="Center"/>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- An action of the selected item, in a row that wraps -->
+    <Style x:Key="ActionButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="ContentTemplate" Value="{StaticResource IconAndText}"/>
+        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="Margin" Value="0,0,8,8"/>
     </Style>
 
     <!-- Name typed on a tile or page. Small enough to fit on a tile. -->
@@ -88,9 +112,17 @@
 
     <!-- Form field label -->
     <Style x:Key="FieldLabel" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="11"/>
-        <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
         <Setter Property="Margin" Value="0,0,0,4"/>
+    </Style>
+
+    <!-- What a field or setting does, below it -->
+    <Style x:Key="FieldHelp" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Margin" Value="0,4,0,16"/>
     </Style>
 
     <!-- Page title -->
@@ -180,7 +212,7 @@
         <Setter Property="Margin" Value="0,0,0,8"/>
     </Style>
 
-    <!-- One choice in a row of tile sizes, drawn as a button -->
+    <!-- One choice in a row of tile sizes, drawn as a button. The Tag has the columns and rows. -->
     <Style x:Key="SizeOption" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
         <Setter Property="Margin" Value="0,0,6,0"/>
@@ -190,8 +222,11 @@
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
                     <Border x:Name="Outline" Background="{StaticResource CardBackground}" CornerRadius="4"
-                            BorderBrush="{StaticResource CardBorder}" BorderThickness="1" Padding="14,0">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            BorderBrush="{StaticResource CardBorder}" BorderThickness="1" Padding="14,5">
+                        <StackPanel VerticalAlignment="Center">
+                            <ContentPresenter HorizontalAlignment="Center"/>
+                            <TextBlock Text="{TemplateBinding Tag}" HorizontalAlignment="Center" Foreground="{StaticResource TextSecondary}"/>
+                        </StackPanel>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">

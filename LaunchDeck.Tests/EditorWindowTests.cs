@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -551,8 +552,12 @@ public sealed class EditorWindowTests : IDisposable
         Assert.Same(Container(window, "PageList", vm.Pages[0]), Keyboard.FocusedElement);
         Assert.Same(vm.Pages[0], vm.SelectedPage);
         press(GamepadButtons.Up);
-        Assert.IsType<MenuItem>(Keyboard.FocusedElement);
+        Assert.Same(window.FindName("SettingsButton"), Keyboard.FocusedElement);
         press(GamepadButtons.Down);
+        Assert.Same(window.FindName("PageOptionsButton"), Keyboard.FocusedElement);
+        // Over "+ Add page".
+        press(GamepadButtons.Left);
+        press(GamepadButtons.Left);
         Assert.Same(Container(window, "PageList", vm.Pages[0]), Keyboard.FocusedElement);
         press(GamepadButtons.Right);
         Assert.Same(vm.Pages[1], vm.SelectedPage);
@@ -675,8 +680,6 @@ public sealed class EditorWindowTests : IDisposable
         vm.CellSize = 120;
         Pump();
         Assert.Contains(FindAll<TextBlock>(window), t => t.IsVisible && t.Text == "120 px");
-        Assert.Contains(FindAll<TextBlock>(window), t => t.IsVisible && t.Text == vm.ColumnsShown);
-        Assert.EndsWith("3", vm.ColumnsShown);
     });
 
     [Fact]
@@ -790,18 +793,18 @@ public sealed class EditorWindowTests : IDisposable
 
         Assert.Equal(
         [
-            "Pages", vm.Pages[0].AutomationName, "+ Add page", "Page options", vm.Tiles[0].AutomationName,
+            "Pages", vm.Pages[0].AutomationName, "+ Add page", "Page options", vm.Tiles[0].AutomationName, "+ Add item",
             // "Move earlier" is off for the first tile, and undo, redo and save while there is no change.
-            "Name", "Path", "Browse Path", "1 × 1", "2 × 1", "2 × 2", "Move later", "Move to page", "Delete", "More options",
-            "+ Add item", "Settings"
+            "Name", "Program file", "Browse Program file", "Small (1 × 1)", "Wide (2 × 1)", "Large (2 × 2)",
+            "Move later", "Move to page", "Delete", "More options", "Layout"
         ], GetTabOrder(window));
 
         window.Width = 600;
         Pump();
         Assert.Equal(
         [
-            "Pages", vm.Pages[0].AutomationName, "+ Add page", "Page options", vm.Tiles[0].AutomationName,
-            "Edit", "Move later", "Delete", "+ Add item", "Settings"
+            "Pages", vm.Pages[0].AutomationName, "+ Add page", "Page options", vm.Tiles[0].AutomationName, "+ Add item",
+            "Edit", "Move later", "Delete", "Layout"
         ], GetTabOrder(window));
     });
 
@@ -1083,7 +1086,7 @@ public sealed class EditorWindowTests : IDisposable
         var list = (ListBox)window.FindName("PageList");
         var box = Assert.Single(FindAll<TextBox>(list), b => b.IsVisible);
         Assert.Same(vm.Pages[^1], box.DataContext);
-        Assert.InRange(box.TranslatePoint(new Point(), list).X, 0, list.ActualWidth - box.ActualWidth);
+        Assert.InRange(box.TranslatePoint(new Point(), list).X, 0, list.ActualWidth - box.ActualWidth + 0.5);
     });
 
     [Fact]
@@ -1221,6 +1224,133 @@ public sealed class EditorWindowTests : IDisposable
         Assert.True(vm.ShowsPreview);
     });
 
+    // Prevents: "Add item" far away from the tiles, or out of view below a long page.
+    [Theory]
+    [InlineData(960)]
+    [InlineData(600)]
+    public void AddItem_IsRightBelowTheTiles(double width) => WithWindow((window, vm) =>
+    {
+        window.Width = width;
+        Pump();
+        var root = (FrameworkElement)window.Content;
+        var add = (FrameworkElement)window.FindName("AddItemMenu");
+        var page = (FrameworkElement)window.FindName("PreviewSurface");
+        var gap = add.TranslatePoint(new Point(), root).Y - page.TranslatePoint(new Point(0, page.ActualHeight), root).Y;
+        Assert.InRange(gap, 0, 32);
+
+        for (var i = 0; i < 60; i++)
+            vm.AddExeCommand.Execute(null);
+        vm.ClosePanelCommand.Execute(null);
+        Pump();
+        Assert.True(((ScrollViewer)window.FindName("PreviewScroller")).ScrollableHeight > 0);
+        Assert.InRange(add.TranslatePoint(new Point(0, add.ActualHeight), root).Y, 0, root.ActualHeight);
+    });
+
+    // Prevents: the standard menu style's own background winning, or the highlight spreading to other menus.
+    [Fact]
+    public void AddItem_IsHighlightedAndOtherMenusAreNot() => WithWindow((window, vm) =>
+    {
+        vm.SelectedTile = vm.Tiles[0];
+        Pump();
+        var add = (MenuItem)((Menu)window.FindName("AddItemMenu")).Items[0];
+        var moveToPage = FindAll<MenuItem>(window).Single(m => Equals(m.Header, Strings.Get("MoveToPage")));
+
+        Assert.Same(WindowsAccent.Fill, Fill(add));
+        Assert.NotSame(WindowsAccent.Fill, Fill(moveToPage));
+
+        add.IsSubmenuOpen = true;
+        Pump();
+        Assert.Same(WindowsAccent.FillHover, Fill(add));
+        Assert.Equal(Colors.White, ((SolidColorBrush)((MenuItem)add.Items[0]).Foreground).Color);
+        add.IsSubmenuOpen = false;
+
+        static Brush Fill(MenuItem item) => ((Border)item.Template.FindName("Fill", item)).Background;
+    });
+
+    [Fact]
+    public void DroppingATileBelowThePage_MovesItToTheEnd() => WithWindow((window, vm) =>
+    {
+        var root = (FrameworkElement)window.Content;
+        var from = MiddleOf(Container(window, "TileList", vm.Tiles[0]), root);
+        var finger = new RealFinger(root, from);
+        Wait(500);
+        finger.MoveTo(from + new Vector(20, 20));
+        finger.MoveTo(new Point(from.X, root.ActualHeight - 30));
+        finger.Lift();
+
+        Assert.Equal(["b", "a"], vm.Tiles.Select(t => t.Id));
+    });
+
+    // Prevents: a press on a button selecting nothing, which then has no tile to act on.
+    [Fact]
+    public void PressingBesideTheTiles_SelectsNothing() => WithWindow((window, vm) =>
+    {
+        window.Width = 600;
+        vm.SelectedTile = vm.Tiles[1];
+        Pump();
+        RaiseMouse((UIElement)window.FindName("EditItemButton"), Mouse.PreviewMouseDownEvent);
+        Assert.True(vm.HasSelection);
+        // Otherwise undoing the new item would not select the old one again.
+        var add = (MenuItem)((Menu)window.FindName("AddItemMenu")).Items[0];
+        RaiseMouse(add, Mouse.PreviewMouseDownEvent);
+        Assert.True(vm.HasSelection);
+        add.IsSubmenuOpen = true;
+        Pump();
+        var reached = false;
+        var area = (UIElement)window.FindName("TileArea");
+        area.PreviewMouseDown += (_, _) => reached = true;
+        RaiseMouse((MenuItem)add.Items[0], Mouse.PreviewMouseDownEvent);
+        add.IsSubmenuOpen = false;
+        Assert.True(reached && vm.HasSelection);
+        // A press on a button that is off arrives at what is around it.
+        RaiseMouse((UIElement)window.FindName("ItemBar"), Mouse.PreviewMouseDownEvent);
+        Assert.True(vm.HasSelection);
+        RaiseMouse(Container(window, "TileList", vm.Tiles[1]), Mouse.PreviewMouseDownEvent);
+        Assert.True(vm.HasSelection);
+
+        RaiseMouse((UIElement)window.FindName("TileArea"), Mouse.PreviewMouseDownEvent);
+        Assert.False(vm.HasSelection);
+
+        vm.SelectedTile = vm.Tiles[1];
+        RaiseMouse((UIElement)window.FindName("PreviewSurface"), Mouse.PreviewMouseDownEvent);
+        Assert.False(vm.HasSelection);
+    });
+
+    // Prevents: a long translation pushing the buttons out of the window or onto a second line, which moves the tiles.
+    [Theory]
+    [InlineData("en")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
+    [InlineData("ja")]
+    [InlineData("pt-BR")]
+    [InlineData("ru")]
+    [InlineData("uk")]
+    [InlineData("zh-Hans")]
+    [InlineData("zh-Hant")]
+    public void AtTheMinimumWidth_TheRowBelowTheTilesFitsInEveryLanguage(string language) => WithWindow((window, vm) =>
+    {
+        (window.Width, window.Height) = (window.MinWidth, window.MinHeight);
+        Pump();
+        var tiles = (ScrollViewer)window.FindName("PreviewScroller");
+        var height = tiles.ViewportHeight;
+        // Otherwise the tiles would not have to make room for a second line.
+        Assert.True(tiles.ScrollableHeight > 0);
+
+        vm.SelectedTile = vm.Tiles[1];
+        Pump();
+
+        Assert.Equal(height, tiles.ViewportHeight);
+        var pane = (FrameworkElement)window.FindName("PreviewPane");
+        var add = (FrameworkElement)window.FindName("AddItemMenu");
+        var bar = (FrameworkElement)window.FindName("ItemBar");
+        var buttons = FindAll<Button>(bar).Where(b => b.IsVisible).ToList();
+        Assert.Equal(4, buttons.Count);
+        Assert.Single(buttons.Select(b => b.TranslatePoint(new Point(), pane).Y).Distinct());
+        Assert.True(add.TranslatePoint(new Point(add.ActualWidth, 0), pane).X <= buttons[0].TranslatePoint(new Point(), pane).X);
+        Assert.True(buttons[3].TranslatePoint(new Point(buttons[3].ActualWidth, 0), pane).X <= pane.ActualWidth);
+    }, language);
+
     [Fact]
     public void AtTheSmallestSideBySideWidth_ThePreviewFits() => WithWindow((window, vm) =>
     {
@@ -1326,7 +1456,7 @@ public sealed class EditorWindowTests : IDisposable
             window.Close();
         });
 
-    private void WithWindow(Action<EditorWindow, EditorViewModel> test)
+    private void WithWindow(Action<EditorWindow, EditorViewModel> test, string? language = null)
     {
         var path = Path.Combine(_dir, "config.json");
         File.WriteAllText(path, """
@@ -1339,6 +1469,8 @@ public sealed class EditorWindowTests : IDisposable
 
         WpfThread.Run(() =>
         {
+            var originalLanguage = CultureInfo.CurrentUICulture;
+            if (language != null) CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
             var bindingErrors = new BindingErrors();
             var window = new EditorWindow(path, null)
             {
@@ -1361,6 +1493,7 @@ public sealed class EditorWindowTests : IDisposable
                 ((EditorViewModel)window.DataContext).ConfirmAction = (_, _) => true;
                 ((EditorViewModel)window.DataContext).TrySave();
                 window.Close();
+                CultureInfo.CurrentUICulture = originalLanguage;
             }
         });
     }

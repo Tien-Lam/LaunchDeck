@@ -26,6 +26,19 @@ public sealed class EditorViewModelTests : IDisposable
         Assert.Equal(expected.ContentHeight, vm.PreviewHeight);
     }
 
+    // Prevents: a problem that names a field by another name than the panel does.
+    [Fact]
+    public void AnEmptyPath_IsNamedAfterWhatTheItemOpens()
+    {
+        var vm = Open();
+        vm.AddExeCommand.Execute(null);
+        Assert.Equal(("Program file", "“Program file” is empty."), (vm.SelectedTile!.PathLabel, vm.SelectedTile.Issues));
+        vm.AddUrlCommand.Execute(null);
+        Assert.Equal(("Web address", "“Web address” is empty."), (vm.SelectedTile!.PathLabel, vm.SelectedTile.Issues));
+        vm.AddStoreCommand.Execute(null);
+        Assert.Equal(("Store app", "“Store app” is empty."), (vm.SelectedTile!.PathLabel, vm.SelectedTile.Issues));
+    }
+
     [Fact]
     public void Moving_KeepsTheSameTileSelected()
     {

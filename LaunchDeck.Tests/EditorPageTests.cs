@@ -309,7 +309,6 @@ public sealed class EditorPageTests : IDisposable
     public void LayoutSettings_ChangeThePreviewAtOnceAsTheWidgetWould()
     {
         var vm = OpenEditor();
-        vm.WindowWidth = 600;
         Assert.False(vm.IsDirty);
 
         vm.MaxColumns = 4;
@@ -319,51 +318,21 @@ public sealed class EditorPageTests : IDisposable
 
         var expected = GridLayout.Arrange(
             [new() { Id = "a", ColumnSpan = 2, RowSpan = 2 }, new() { Id = "b" }],
-            new LayoutConfig { MaxColumns = 4, CellSize = 100, Gap = 20 }, 600);
+            new LayoutConfig { MaxColumns = 4, CellSize = 100, Gap = 20 }, 400);
         Assert.Equal(expected.Placements.Select(p => (p.X, p.Y, p.Width)), vm.Tiles.Select(t => (t.X, t.Y, t.Width)));
         Assert.Equal(expected.Grid.ContentWidth, vm.PreviewWidth);
         Assert.All(vm.Tiles, t => Assert.False(t.Metrics.ShowLabel));
         Assert.True(vm.IsDirty);
     }
 
-    [Theory]
-    [InlineData(300, 3)]
-    [InlineData(400, 4)]
-    [InlineData(600, 6)]
-    public void WindowWidth_ShowsTheColumnsThatFit(int width, int columns)
-    {
-        var vm = OpenEditor();
-
-        vm.WindowWidth = width;
-
-        Assert.EndsWith(columns.ToString(), vm.ColumnsShown);
-        Assert.Equal(width, vm.PreviewWidth);
-        Assert.False(vm.IsDirty);
-    }
-
     [Fact]
-    public void DraggingAtAnotherWidth_ShowsExactlyWhatDroppingGives()
-    {
-        var vm = OpenEditor();
-        vm.WindowWidth = 600;
-
-        vm.DragTo(vm.Tiles[0], 599, 1);
-        var preview = vm.Tiles.Select(t => (t.Id, t.X, t.Y)).Order().ToList();
-        vm.CommitGesture();
-
-        Assert.Equal(["b", "a"], vm.Tiles.Select(t => t.Id));
-        Assert.Equal(preview, vm.Tiles.Select(t => (t.Id, t.X, t.Y)).Order());
-    }
-
-    [Fact]
-    public void WindowWidths_AreThoseInTheManifest()
+    public void TheWidthShown_IsTheDefaultInTheManifest()
     {
         var size = XDocument.Load(RepositoryFile("LaunchDeck.Package/Package.appxmanifest"))
             .Descendants().Single(e => e.Name.LocalName == "Size").Elements()
             .ToDictionary(e => e.Name.LocalName, e => (int)e);
 
-        Assert.Equal([size["MinWidth"], size["Width"], size["MaxWidth"]], EditorViewModel.WindowWidths);
-        Assert.Equal(size["Width"], OpenEditor().WindowWidth);
+        Assert.Equal(size["Width"], OpenEditor().PreviewWidth);
     }
 
     [Fact]
@@ -435,7 +404,6 @@ public sealed class EditorPageTests : IDisposable
             () => vm.CellSize = 120,
             () => vm.Gap = 24,
             () => vm.ShowLabels = false,
-            () => vm.WindowWidth = 600,
             () => vm.FocusLaunchedApps = false,
             () => vm.AddUrlCommand.Execute(null),
             () => vm.DeletePageCommand.Execute(null),
@@ -456,7 +424,7 @@ public sealed class EditorPageTests : IDisposable
             changedAtAll.UnionWith(changed);
         }
         Assert.Superset(
-            new HashSet<string> { "CanSetDefaultPage", "ColumnsShown", "OtherPages", "IsPageEmpty", "PreviewHeight" }, changedAtAll);
+            new HashSet<string> { "CanSetDefaultPage", "OtherPages", "IsPageEmpty", "PreviewHeight" }, changedAtAll);
     }
 
     private string ConfigPath => Path.Combine(_dir, "config.json");

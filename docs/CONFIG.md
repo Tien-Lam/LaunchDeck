@@ -221,7 +221,7 @@ The `path` field is a full URL (including scheme). Launched via the system's def
 
 ### `store` -- Launch a Microsoft Store / UWP App
 
-The `path` field is a `shell:AppsFolder\` URI containing the app's AUMID (Application User Model ID). In the editor, add a Store App item and click Browse to open the Store App Picker, which fills in the AUMID and name.
+The `path` field is a `shell:AppsFolder\` URI containing the app's AUMID (Application User Model ID). In the editor, add a Microsoft Store app and click Browse to open the Store App Picker, which fills in the AUMID and name.
 
 ```json
 {

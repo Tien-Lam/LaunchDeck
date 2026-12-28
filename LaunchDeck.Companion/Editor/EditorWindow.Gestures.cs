@@ -20,6 +20,7 @@ public partial class EditorWindow
     private Point _pressedAt;
     private Vector _grabOffset;
     private bool _dragging;
+    private FrameworkElement? _dropArea;
 
     // The finger that holds or drags a tile. It is followed directly, because Windows only passes a touch on as
     // the mouse when it is over.
@@ -231,6 +232,9 @@ public partial class EditorWindow
     private void StartDrag(TileViewModel tile)
     {
         _dragging = true;
+        // When the whole page is in view, everything below it is the end of the page. Decided once, because the
+        // previewed move can make the page longer.
+        _dropArea = PreviewScroller.ScrollableHeight > 0 ? PreviewScroller : TileArea;
         // On a fast start, the list box may already have selected a tile the pointer passed over.
         ViewModel.SelectedTile = tile;
         DragGhost.DataContext = tile;
@@ -254,8 +258,7 @@ public partial class EditorWindow
         Canvas.SetLeft(DragGhost, ghost.X);
         Canvas.SetTop(DragGhost, ghost.Y);
 
-        var inView = GetPointer(PreviewScroller);
-        if (new Rect(PreviewScroller.RenderSize).Contains(inView))
+        if (new Rect(_dropArea!.RenderSize).Contains(GetPointer(_dropArea)))
         {
             var onPage = GetPointer(PreviewSurface);
             ViewModel.DragTo(_pressed!, onPage.X, onPage.Y);

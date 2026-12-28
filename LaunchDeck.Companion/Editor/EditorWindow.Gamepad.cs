@@ -252,9 +252,10 @@ public partial class EditorWindow
 
         var others = targets.Except(inPane).Where(t => !GetVisibleBounds(t).IsEmpty).ToList();
         var visible = GetVisibleBounds(from);
-        // Below the end of the panel, a tile beside it would change what the panel shows. Left leads there.
+        // Below the end of the panel, a tile beside it would change what the panel shows, and so would adding an item.
+        // Left leads there.
         if (pane == PanelScroller && direction is (GamepadButtons.Up or GamepadButtons.Down))
-            others.RemoveAll(t => TileList.IsAncestorOf(t));
+            others.RemoveAll(t => PreviewPane.IsAncestorOf(t));
         index = SpatialFocus.Find(visible.IsEmpty ? GetBounds(from) : visible, others.Select(GetVisibleBounds).ToList(), direction);
         return index < 0 ? null : others[index];
 

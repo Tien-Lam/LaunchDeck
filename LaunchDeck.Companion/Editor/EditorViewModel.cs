@@ -14,9 +14,6 @@ namespace LaunchDeck.Companion.Editor;
 /// </summary>
 public class EditorViewModel : ObservableObject
 {
-    /// <summary>The widget's smallest, default and largest window width, from the package manifest.</summary>
-    public static IReadOnlyList<int> WindowWidths { get; } = [300, 400, 600];
-
     public static IReadOnlyList<int> ColumnChoices { get; } = Enumerable
         .Range(ConfigLimits.MinColumns, ConfigLimits.MaxColumns - ConfigLimits.MinColumns + 1).ToList();
 
@@ -24,8 +21,8 @@ public class EditorViewModel : ObservableObject
     private static readonly string[] ModelProperties =
     [
         nameof(IsDirty), nameof(SelectedPage), nameof(OtherPages), nameof(IsDefaultPage),
-        nameof(CanSetDefaultPage), nameof(IsPageEmpty), nameof(PreviewWidth), nameof(PreviewHeight), nameof(WindowWidth),
-        nameof(ColumnsShown), nameof(MaxColumns), nameof(CellSize), nameof(Gap), nameof(ShowLabels), nameof(FocusLaunchedApps)
+        nameof(CanSetDefaultPage), nameof(IsPageEmpty), nameof(PreviewWidth), nameof(PreviewHeight),
+        nameof(MaxColumns), nameof(CellSize), nameof(Gap), nameof(ShowLabels), nameof(FocusLaunchedApps)
     ];
 
     /// <summary>What <see cref="ShowsPreview"/> and the rest of the arrangement depends on.</summary>
@@ -38,6 +35,9 @@ public class EditorViewModel : ObservableObject
     /// <summary>The panel and the preview of the default widget width don't fit side by side below this.</summary>
     internal const double SideBySideWidth = 800;
 
+    /// <summary>The widget's default window width, from the package manifest. The tiles are shown as in a widget this wide.</summary>
+    internal const int WidgetWidth = 400;
+
     private static readonly TimeSpan IconEditDelay = TimeSpan.FromMilliseconds(400);
 
     private readonly EditorModel _model = new();
@@ -45,7 +45,6 @@ public class EditorViewModel : ObservableObject
     private readonly Action? _onSaved;
     private readonly TileIconLoader _icons;
     private PageLayout _layout;
-    private int _windowWidth = 400;
     private bool _refreshing;
     private bool _isNarrow;
     private bool _isSettingsOpen;
@@ -70,7 +69,7 @@ public class EditorViewModel : ObservableObject
         _icons = new TileIconLoader(loadIcon, iconEditDelay);
 
         _model.Load(configPath);
-        _layout = _model.Arrange(_windowWidth);
+        _layout = _model.Arrange(WidgetWidth);
         Refresh();
 
         SaveCommand = new RelayCommand(() => TrySave(), () => CanSave);
@@ -235,21 +234,6 @@ public class EditorViewModel : ObservableObject
 
     public bool CanSetDefaultPage => !IsDefaultPage;
 
-    /// <summary>The window width to preview, one of <see cref="WindowWidths"/>. Not part of the config.</summary>
-    public int WindowWidth
-    {
-        get => _windowWidth;
-        set
-        {
-            if (_windowWidth == value) return;
-            _windowWidth = value;
-            Refresh();
-        }
-    }
-
-    /// <summary>How many columns fit at the previewed width, which can be fewer than the most allowed.</summary>
-    public string ColumnsShown => Strings.Format("ColumnsShown", _layout.Grid.Columns);
-
     public int MaxColumns
     {
         get => _model.Layout.MaxColumns;
@@ -400,7 +384,7 @@ public class EditorViewModel : ObservableObject
         // room under the pointer would change the result again and the preview would flicker.
         var index = _layout.GetInsertionIndex(x, y);
         ShowGesture(tile, $"move {index}", isDrag: true,
-            () => _model.PreviewMove(tile.Id, index, _windowWidth), () => _model.MoveTo(tile.Id, index));
+            () => _model.PreviewMove(tile.Id, index, WidgetWidth), () => _model.MoveTo(tile.Id, index));
     }
 
     /// <summary>The tile was dragged to where it can't be dropped. Shows the page unchanged.</summary>
@@ -423,7 +407,7 @@ public class EditorViewModel : ObservableObject
         if (index < 0) return;
         var size = TileSize.Snap(_layout.Grid, _layout.Placements[index], tile.Size, width, height);
         ShowGesture(tile, $"size {size.Text}", isDrag: false,
-            () => _model.PreviewResize(tile.Id, size.Columns, size.Rows, _windowWidth),
+            () => _model.PreviewResize(tile.Id, size.Columns, size.Rows, WidgetWidth),
             () => _model.Resize(tile.Id, size.Columns, size.Rows));
     }
 
@@ -658,7 +642,7 @@ public class EditorViewModel : ObservableObject
             if (!otherPages.SequenceEqual(OtherPages))
                 OtherPages = otherPages;
 
-            _layout = _model.Arrange(_windowWidth);
+            _layout = _model.Arrange(WidgetWidth);
             var showLabels = _model.Layout.ShowLabels;
             var removed = Sync(Tiles, _model.Items, t => t.Id, i => i.Id,
                 (item, index) => new TileViewModel(item, _layout.Placements[index], showLabels, EditItem, TypePath, ResizeItem),
