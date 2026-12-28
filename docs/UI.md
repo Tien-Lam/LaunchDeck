@@ -251,7 +251,7 @@ The window's code-behind only follows the mouse and keyboard and opens dialogs. 
 
 - **Header**: undo and redo on the left, "Layout" and "Save" on the right.
 - **Page tabs**: like the widget's. Selecting one shows the page in the preview. A long row of tabs scrolls sideways. "+ Add page" and the page options (⋯) are beside them.
-- **Preview**: the current page as the widget draws it. Click a tile to select it, or the background to select nothing. An empty page says so. The "+ Add item" menu (Program / Website / Microsoft Store app) is right below the tiles, and stays in view on a long page.
+- **Preview**: the current page as the widget draws it. Click a tile to select it, or the background to select nothing. An empty page says so. The "+ Add item" menu (Program / Website / Microsoft Store app) is right below the tiles, and stays in view on a long page. It and "Save" are the two buttons in the accent color.
 - **Panel** (right): the selected item's fields, or the [settings](#pages-and-settings) when they are open.
 
 The window opens at 960x640, or smaller if the screen has less room. It can shrink to 440x320, and to less on a smaller screen.

@@ -1248,6 +1248,27 @@ public sealed class EditorWindowTests : IDisposable
         Assert.InRange(add.TranslatePoint(new Point(0, add.ActualHeight), root).Y, 0, root.ActualHeight);
     });
 
+    // Prevents: the standard menu style's own background winning, or the highlight spreading to other menus.
+    [Fact]
+    public void AddItem_IsHighlightedAndOtherMenusAreNot() => WithWindow((window, vm) =>
+    {
+        vm.SelectedTile = vm.Tiles[0];
+        Pump();
+        var add = (MenuItem)((Menu)window.FindName("AddItemMenu")).Items[0];
+        var moveToPage = FindAll<MenuItem>(window).Single(m => Equals(m.Header, Strings.Get("MoveToPage")));
+
+        Assert.Same(WindowsAccent.Fill, Fill(add));
+        Assert.NotSame(WindowsAccent.Fill, Fill(moveToPage));
+
+        add.IsSubmenuOpen = true;
+        Pump();
+        Assert.Same(WindowsAccent.FillHover, Fill(add));
+        Assert.Equal(Colors.White, ((SolidColorBrush)((MenuItem)add.Items[0]).Foreground).Color);
+        add.IsSubmenuOpen = false;
+
+        static Brush Fill(MenuItem item) => ((Border)item.Template.FindName("Fill", item)).Background;
+    });
+
     [Fact]
     public void DroppingATileBelowThePage_MovesItToTheEnd() => WithWindow((window, vm) =>
     {

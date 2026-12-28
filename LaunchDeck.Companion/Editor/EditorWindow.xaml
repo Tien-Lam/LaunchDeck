@@ -215,7 +215,7 @@
                                             </Style.Triggers>
                                         </Style>
                                     </Menu.Style>
-                                    <MenuItem Header="{localization:Loc AddItem}" MinHeight="40">
+                                    <MenuItem Header="{localization:Loc AddItem}" MinHeight="40" Style="{StaticResource AccentMenuItem}">
                                         <MenuItem Header="{localization:Loc ExeApplication}" Command="{Binding AddExeCommand}"/>
                                         <MenuItem Header="{localization:Loc Url}" Command="{Binding AddUrlCommand}"/>
                                         <MenuItem Header="{localization:Loc StoreApp}" Command="{Binding AddStoreCommand}"/>

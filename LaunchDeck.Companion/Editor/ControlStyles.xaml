@@ -209,7 +209,7 @@
 
     <!-- A "MenuItem" in the bar of a Menu: a button that opens a list below it. -->
     <ControlTemplate x:Key="MenuBarItem" TargetType="MenuItem">
-        <Border x:Name="Fill" Background="{StaticResource ControlFill}" BorderBrush="{StaticResource ControlStroke}" BorderThickness="1"
+        <Border x:Name="Fill" Background="{TemplateBinding Background}" BorderBrush="{StaticResource ControlStroke}" BorderThickness="1"
                 CornerRadius="4" Padding="{TemplateBinding Padding}">
             <Grid>
                 <StackPanel Orientation="Horizontal">
@@ -228,14 +228,6 @@
                 </Popup>
             </Grid>
         </Border>
-        <ControlTemplate.Triggers>
-            <Trigger Property="IsHighlighted" Value="True">
-                <Setter TargetName="Fill" Property="Background" Value="{StaticResource ControlFillHover}"/>
-            </Trigger>
-            <Trigger Property="IsSubmenuOpen" Value="True">
-                <Setter TargetName="Fill" Property="Background" Value="{StaticResource ControlFillHover}"/>
-            </Trigger>
-        </ControlTemplate.Triggers>
     </ControlTemplate>
 
     <!-- A line in an open menu, with a check mark, shortcut and arrow where it has them. -->
@@ -301,12 +293,39 @@
         <Style.Triggers>
             <Trigger Property="Role" Value="TopLevelHeader">
                 <Setter Property="Template" Value="{StaticResource MenuBarItem}"/>
+                <Setter Property="Background" Value="{StaticResource ControlFill}"/>
             </Trigger>
             <Trigger Property="Role" Value="TopLevelItem">
                 <Setter Property="Template" Value="{StaticResource MenuBarItem}"/>
+                <Setter Property="Background" Value="{StaticResource ControlFill}"/>
+            </Trigger>
+            <!-- Only the template of the menu bar shows the background. -->
+            <Trigger Property="IsHighlighted" Value="True">
+                <Setter Property="Background" Value="{StaticResource ControlFillHover}"/>
+            </Trigger>
+            <Trigger Property="IsSubmenuOpen" Value="True">
+                <Setter Property="Background" Value="{StaticResource ControlFillHover}"/>
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
                 <Setter Property="Foreground" Value="{StaticResource ControlTextDisabled}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- For a "MenuItem" in the bar of a Menu, highlighted like AccentButtonStyle. In triggers, because those of the
+         style it is based on win over plain setters. -->
+    <Style x:Key="AccentMenuItem" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+        <Setter Property="Foreground" Value="{StaticResource AccentText}"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource ControlFocus}"/>
+        <Style.Triggers>
+            <Trigger Property="Role" Value="TopLevelHeader">
+                <Setter Property="Background" Value="{x:Static editor:WindowsAccent.Fill}"/>
+            </Trigger>
+            <Trigger Property="IsHighlighted" Value="True">
+                <Setter Property="Background" Value="{x:Static editor:WindowsAccent.FillHover}"/>
+            </Trigger>
+            <Trigger Property="IsSubmenuOpen" Value="True">
+                <Setter Property="Background" Value="{x:Static editor:WindowsAccent.FillHover}"/>
             </Trigger>
         </Style.Triggers>
     </Style>
