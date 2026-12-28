@@ -106,13 +106,13 @@
   <data name="PathLabelExe" xml:space="preserve"><value>プログラム ファイル</value></data>
   <data name="PathLabelUrl" xml:space="preserve"><value>Web アドレス</value></data>
   <data name="PathLabelStore" xml:space="preserve"><value>Store アプリ</value></data>
-  <data name="WindowWidthHelp" xml:space="preserve"><value>幅の狭いウィジェットや広いウィジェットでのタイルの並び方を確認できます。この選択は保存されません。ウィジェット自体のサイズは、Game Bar で端をドラッグして変更します。</value></data>
+  <data name="WindowWidthHelp" xml:space="preserve"><value>幅の狭いウィジェットや広いウィジェットでのタイルの並び方を確認できます。ウィジェット自体のサイズは、Game Bar で端をドラッグして変更します。</value></data>
   <data name="WidthNarrowest" xml:space="preserve"><value>最小 ({0} px)</value></data>
   <data name="WidthDefault" xml:space="preserve"><value>標準 ({0} px)</value></data>
   <data name="WidthWidest" xml:space="preserve"><value>最大 ({0} px)</value></data>
   <data name="MaxColumnsHelp" xml:space="preserve"><value>1 行に並べられる小さいタイルの数です。幅の狭いウィジェットで収まらない場合は少なくなります。これより幅の広いタイルはこの列数に縮小されます。</value></data>
   <data name="CellSizeHelp" xml:space="preserve"><value>小さいタイルの幅です。横長や大きいタイルも合わせて変わります。小さくすると、横に多く並びます。</value></data>
-  <data name="LayoutHelp" xml:space="preserve"><value>すべてのページに適用されます。「保存」で変更がウィジェットに反映されます。</value></data>
+  <data name="LayoutHelp" xml:space="preserve"><value>すべてのページに適用されます。</value></data>
   <data name="PanelHint" xml:space="preserve"><value>タイルを選択すると、名前、サイズ、開くものを変更できます。タイルはドラッグで移動できます。</value></data>
   <data name="SizeSmall" xml:space="preserve"><value>小</value></data>
   <data name="SizeWide" xml:space="preserve"><value>横長</value></data>

@@ -106,13 +106,13 @@
   <data name="PathLabelExe" xml:space="preserve"><value>程序文件</value></data>
   <data name="PathLabelUrl" xml:space="preserve"><value>网址</value></data>
   <data name="PathLabelStore" xml:space="preserve"><value>Store 应用</value></data>
-  <data name="WindowWidthHelp" xml:space="preserve"><value>查看磁贴在更窄或更宽的小组件中如何排列。此选择不会保存。要调整小组件本身的大小，请在 Game Bar 中拖动其边缘。</value></data>
+  <data name="WindowWidthHelp" xml:space="preserve"><value>查看磁贴在更窄或更宽的小组件中如何排列。要调整小组件本身的大小，请在 Game Bar 中拖动其边缘。</value></data>
   <data name="WidthNarrowest" xml:space="preserve"><value>最窄 ({0} px)</value></data>
   <data name="WidthDefault" xml:space="preserve"><value>标准 ({0} px)</value></data>
   <data name="WidthWidest" xml:space="preserve"><value>最宽 ({0} px)</value></data>
   <data name="MaxColumnsHelp" xml:space="preserve"><value>一行中可以并排多少个小磁贴。较窄的小组件放不下时会显示得更少。更宽的磁贴会缩小到此列数。</value></data>
   <data name="CellSizeHelp" xml:space="preserve"><value>小磁贴的宽度。宽磁贴和大磁贴会随之变化。磁贴越小，并排放得下的越多。</value></data>
-  <data name="LayoutHelp" xml:space="preserve"><value>适用于所有页面。点击“保存”将更改应用到小组件。</value></data>
+  <data name="LayoutHelp" xml:space="preserve"><value>适用于所有页面。</value></data>
   <data name="PanelHint" xml:space="preserve"><value>选择一个磁贴，可更改其名称、大小或打开的内容。拖动磁贴可移动它。</value></data>
   <data name="SizeSmall" xml:space="preserve"><value>小</value></data>
   <data name="SizeWide" xml:space="preserve"><value>宽</value></data>

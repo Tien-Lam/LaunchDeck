@@ -106,13 +106,13 @@
   <data name="PathLabelExe" xml:space="preserve"><value>Programmdatei</value></data>
   <data name="PathLabelUrl" xml:space="preserve"><value>Webadresse</value></data>
   <data name="PathLabelStore" xml:space="preserve"><value>Store-App</value></data>
-  <data name="WindowWidthHelp" xml:space="preserve"><value>Zeigt, wie die Kacheln in ein schmaleres oder breiteres Widget passen. Dies wird nicht gespeichert. Die Größe des Widgets selbst ändern Sie, indem Sie in der Game Bar an seinem Rand ziehen.</value></data>
+  <data name="WindowWidthHelp" xml:space="preserve"><value>Zeigt, wie die Kacheln in ein schmaleres oder breiteres Widget passen. Die Größe des Widgets selbst ändern Sie, indem Sie in der Game Bar an seinem Rand ziehen.</value></data>
   <data name="WidthNarrowest" xml:space="preserve"><value>Am schmalsten ({0} px)</value></data>
   <data name="WidthDefault" xml:space="preserve"><value>Normal ({0} px)</value></data>
   <data name="WidthWidest" xml:space="preserve"><value>Am breitesten ({0} px)</value></data>
   <data name="MaxColumnsHelp" xml:space="preserve"><value>So viele kleine Kacheln können nebeneinander stehen. Ein schmales Widget zeigt weniger, wenn sie nicht hineinpassen. Breitere Kacheln werden auf diese Spaltenzahl verkleinert.</value></data>
   <data name="CellSizeHelp" xml:space="preserve"><value>Die Breite einer kleinen Kachel. Breite und große Kacheln wachsen mit. Von kleineren Kacheln passen mehr nebeneinander.</value></data>
-  <data name="LayoutHelp" xml:space="preserve"><value>Für alle Seiten. „Speichern“ übernimmt die Änderungen ins Widget.</value></data>
+  <data name="LayoutHelp" xml:space="preserve"><value>Gilt für alle Seiten.</value></data>
   <data name="PanelHint" xml:space="preserve"><value>Wählen Sie eine Kachel aus, um ihren Namen, ihre Größe oder das, was sie öffnet, zu ändern. Ziehen Sie eine Kachel, um sie zu verschieben.</value></data>
   <data name="SizeSmall" xml:space="preserve"><value>Klein</value></data>
   <data name="SizeWide" xml:space="preserve"><value>Breit</value></data>

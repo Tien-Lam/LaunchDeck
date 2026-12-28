@@ -403,7 +403,7 @@
                             <TextBlock Text="{localization:Loc ShowLabels}" TextWrapping="Wrap"/>
                         </CheckBox>
 
-                        <!-- Not a setting: it only changes what the editor shows, so it is apart from the ones that are saved. -->
+                        <!-- Not a setting: it only changes what the editor shows, and is never saved, so it is apart from the others. -->
                         <Border Height="1" Margin="0,12,0,16" Background="{StaticResource CardBorder}"/>
                         <TextBlock Text="{localization:Loc WindowWidth}" Style="{StaticResource FieldLabel}"/>
                         <ComboBox x:Name="WidthBox" MinHeight="40" VerticalContentAlignment="Center" ItemsSource="{Binding WidthChoices}"

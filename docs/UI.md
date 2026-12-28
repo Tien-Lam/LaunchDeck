@@ -297,7 +297,7 @@ The "Layout" button opens the settings in the panel. It is not called "Settings"
 - **Maximum columns** sets `maxColumns`. Choosing fewer narrows wider tiles on every page to that many columns, because the config does not allow wider ones. Undo restores them, but choosing more columns again does not.
 - **Size of all tiles**, **Space between tiles** and **Show names on tiles** set `cellSize`, `gap` and `showLabels`. One drag of a slider is one undo step.
 
-**Widget width shown here**, below a line, is not a setting. It shows the tiles as in a widget of the smallest, default or largest width (300, 400 or 600 pixels), and how many columns fit. The choice is not saved.
+**Widget width shown here**, below a line, is not a setting. It shows the tiles as in a widget of the smallest, default or largest width (300, 400 or 600 pixels), and how many columns fit. The choice is not saved. The panel doesn't talk about saving: the line above it and the text below it set it apart.
 
 **Bring launched apps to the front**, under "Opening apps", sets the top-level `focusLaunchedApps` option, which is on by default.
 

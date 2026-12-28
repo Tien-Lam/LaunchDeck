@@ -106,13 +106,13 @@
   <data name="PathLabelExe" xml:space="preserve"><value>Archivo del programa</value></data>
   <data name="PathLabelUrl" xml:space="preserve"><value>Dirección web</value></data>
   <data name="PathLabelStore" xml:space="preserve"><value>App de Store</value></data>
-  <data name="WindowWidthHelp" xml:space="preserve"><value>Muestra cómo caben los mosaicos en un widget más estrecho o más ancho. No se guarda. Para cambiar el tamaño del widget, arrastra su borde en Game Bar.</value></data>
+  <data name="WindowWidthHelp" xml:space="preserve"><value>Muestra cómo caben los mosaicos en un widget más estrecho o más ancho. Para cambiar el tamaño del widget, arrastra su borde en Game Bar.</value></data>
   <data name="WidthNarrowest" xml:space="preserve"><value>El más estrecho ({0} px)</value></data>
   <data name="WidthDefault" xml:space="preserve"><value>Normal ({0} px)</value></data>
   <data name="WidthWidest" xml:space="preserve"><value>El más ancho ({0} px)</value></data>
   <data name="MaxColumnsHelp" xml:space="preserve"><value>Cuántos mosaicos pequeños puede haber en una fila. Un widget estrecho muestra menos si no caben. Los mosaicos más anchos se reducen a este número de columnas.</value></data>
   <data name="CellSizeHelp" xml:space="preserve"><value>El ancho de un mosaico pequeño. Los anchos y grandes crecen con él. Si son más pequeños, caben más en una fila.</value></data>
-  <data name="LayoutHelp" xml:space="preserve"><value>Para todas las páginas. «Guardar» aplica los cambios al widget.</value></data>
+  <data name="LayoutHelp" xml:space="preserve"><value>Se aplica a todas las páginas.</value></data>
   <data name="PanelHint" xml:space="preserve"><value>Selecciona un mosaico para cambiar su nombre, su tamaño o lo que abre. Arrastra un mosaico para moverlo.</value></data>
   <data name="SizeSmall" xml:space="preserve"><value>Pequeño</value></data>
   <data name="SizeWide" xml:space="preserve"><value>Ancho</value></data>

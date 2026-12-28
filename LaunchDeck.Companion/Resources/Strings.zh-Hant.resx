@@ -106,13 +106,13 @@
   <data name="PathLabelExe" xml:space="preserve"><value>程式檔案</value></data>
   <data name="PathLabelUrl" xml:space="preserve"><value>網址</value></data>
   <data name="PathLabelStore" xml:space="preserve"><value>Store 應用程式</value></data>
-  <data name="WindowWidthHelp" xml:space="preserve"><value>查看磚在較窄或較寬的小工具中如何排列。此選擇不會儲存。若要調整小工具本身的大小，請在 Game Bar 中拖曳其邊緣。</value></data>
+  <data name="WindowWidthHelp" xml:space="preserve"><value>查看磚在較窄或較寬的小工具中如何排列。若要調整小工具本身的大小，請在 Game Bar 中拖曳其邊緣。</value></data>
   <data name="WidthNarrowest" xml:space="preserve"><value>最窄 ({0} px)</value></data>
   <data name="WidthDefault" xml:space="preserve"><value>標準 ({0} px)</value></data>
   <data name="WidthWidest" xml:space="preserve"><value>最寬 ({0} px)</value></data>
   <data name="MaxColumnsHelp" xml:space="preserve"><value>一列中可以並排多少個小磚。較窄的小工具放不下時會顯示得較少。更寬的磚會縮小至此欄數。</value></data>
   <data name="CellSizeHelp" xml:space="preserve"><value>小磚的寬度。寬磚和大磚會隨之變化。磚越小，並排放得下的越多。</value></data>
-  <data name="LayoutHelp" xml:space="preserve"><value>適用於所有頁面。按「儲存」將變更套用到小工具。</value></data>
+  <data name="LayoutHelp" xml:space="preserve"><value>適用於所有頁面。</value></data>
   <data name="PanelHint" xml:space="preserve"><value>選取一個磚，即可變更其名稱、大小或開啟的內容。拖曳磚即可移動。</value></data>
   <data name="SizeSmall" xml:space="preserve"><value>小</value></data>
   <data name="SizeWide" xml:space="preserve"><value>寬</value></data>

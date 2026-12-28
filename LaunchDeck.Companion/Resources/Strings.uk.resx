@@ -106,13 +106,13 @@
   <data name="PathLabelExe" xml:space="preserve"><value>Файл програми</value></data>
   <data name="PathLabelUrl" xml:space="preserve"><value>Адреса сайту</value></data>
   <data name="PathLabelStore" xml:space="preserve"><value>Програма Store</value></data>
-  <data name="WindowWidthHelp" xml:space="preserve"><value>Показує, як плитки вміщуються у вужчому або ширшому віджеті. Цей вибір не зберігається. Щоб змінити розмір самого віджета, потягніть за його край у Game Bar.</value></data>
+  <data name="WindowWidthHelp" xml:space="preserve"><value>Показує, як плитки вміщуються у вужчому або ширшому віджеті. Щоб змінити розмір самого віджета, потягніть за його край у Game Bar.</value></data>
   <data name="WidthNarrowest" xml:space="preserve"><value>Найвужчий ({0} px)</value></data>
   <data name="WidthDefault" xml:space="preserve"><value>Звичайний ({0} px)</value></data>
   <data name="WidthWidest" xml:space="preserve"><value>Найширший ({0} px)</value></data>
   <data name="MaxColumnsHelp" xml:space="preserve"><value>Скільки маленьких плиток може стояти поруч. У вузькому віджеті їх менше, якщо вони не вміщуються. Ширші плитки звужуються до цієї кількості стовпців.</value></data>
   <data name="CellSizeHelp" xml:space="preserve"><value>Ширина маленької плитки. Широкі та великі плитки змінюються разом із нею. Що менші плитки, то більше їх уміщується поруч.</value></data>
-  <data name="LayoutHelp" xml:space="preserve"><value>Для всіх сторінок. «Зберегти» застосовує зміни до віджета.</value></data>
+  <data name="LayoutHelp" xml:space="preserve"><value>Діє для всіх сторінок.</value></data>
   <data name="PanelHint" xml:space="preserve"><value>Виберіть плитку, щоб змінити її назву, розмір або те, що вона відкриває. Перетягніть плитку, щоб перемістити її.</value></data>
   <data name="SizeSmall" xml:space="preserve"><value>Маленька</value></data>
   <data name="SizeWide" xml:space="preserve"><value>Широка</value></data>

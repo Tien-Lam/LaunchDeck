@@ -106,13 +106,13 @@
   <data name="PathLabelExe" xml:space="preserve"><value>Файл программы</value></data>
   <data name="PathLabelUrl" xml:space="preserve"><value>Адрес сайта</value></data>
   <data name="PathLabelStore" xml:space="preserve"><value>Приложение Store</value></data>
-  <data name="WindowWidthHelp" xml:space="preserve"><value>Показывает, как плитки помещаются в более узком или широком виджете. Этот выбор не сохраняется. Чтобы изменить размер самого виджета, потяните за его край в Game Bar.</value></data>
+  <data name="WindowWidthHelp" xml:space="preserve"><value>Показывает, как плитки помещаются в более узком или широком виджете. Чтобы изменить размер самого виджета, потяните за его край в Game Bar.</value></data>
   <data name="WidthNarrowest" xml:space="preserve"><value>Самый узкий ({0} px)</value></data>
   <data name="WidthDefault" xml:space="preserve"><value>Обычный ({0} px)</value></data>
   <data name="WidthWidest" xml:space="preserve"><value>Самый широкий ({0} px)</value></data>
   <data name="MaxColumnsHelp" xml:space="preserve"><value>Сколько маленьких плиток может стоять рядом. В узком виджете их меньше, если они не помещаются. Более широкие плитки сужаются до этого числа столбцов.</value></data>
   <data name="CellSizeHelp" xml:space="preserve"><value>Ширина маленькой плитки. Широкие и большие плитки меняются вместе с ней. Чем меньше плитки, тем больше их помещается рядом.</value></data>
-  <data name="LayoutHelp" xml:space="preserve"><value>Для всех страниц. «Сохранить» применяет изменения к виджету.</value></data>
+  <data name="LayoutHelp" xml:space="preserve"><value>Действует для всех страниц.</value></data>
   <data name="PanelHint" xml:space="preserve"><value>Выберите плитку, чтобы изменить её название, размер или то, что она открывает. Перетащите плитку, чтобы переместить её.</value></data>
   <data name="SizeSmall" xml:space="preserve"><value>Маленькая</value></data>
   <data name="SizeWide" xml:space="preserve"><value>Широкая</value></data>

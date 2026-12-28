@@ -106,13 +106,13 @@
   <data name="PathLabelExe" xml:space="preserve"><value>Fichier du programme</value></data>
   <data name="PathLabelUrl" xml:space="preserve"><value>Adresse web</value></data>
   <data name="PathLabelStore" xml:space="preserve"><value>Application du Store</value></data>
-  <data name="WindowWidthHelp" xml:space="preserve"><value>Montre comment les vignettes tiennent dans un widget plus étroit ou plus large. Ce choix n'est pas enregistré. Pour redimensionner le widget lui-même, faites glisser son bord dans la Game Bar.</value></data>
+  <data name="WindowWidthHelp" xml:space="preserve"><value>Montre comment les vignettes tiennent dans un widget plus étroit ou plus large. Pour redimensionner le widget lui-même, faites glisser son bord dans la Game Bar.</value></data>
   <data name="WidthNarrowest" xml:space="preserve"><value>Le plus étroit ({0} px)</value></data>
   <data name="WidthDefault" xml:space="preserve"><value>Normal ({0} px)</value></data>
   <data name="WidthWidest" xml:space="preserve"><value>Le plus large ({0} px)</value></data>
   <data name="MaxColumnsHelp" xml:space="preserve"><value>Combien de petites vignettes peuvent être côte à côte. Un widget étroit en affiche moins si elles ne tiennent pas. Les vignettes plus larges sont réduites à ce nombre de colonnes.</value></data>
   <data name="CellSizeHelp" xml:space="preserve"><value>La largeur d'une petite vignette. Les vignettes larges et grandes suivent. Plus elles sont petites, plus il en tient côte à côte.</value></data>
-  <data name="LayoutHelp" xml:space="preserve"><value>Pour toutes les pages. « Enregistrer » applique les changements au widget.</value></data>
+  <data name="LayoutHelp" xml:space="preserve"><value>S'applique à toutes les pages.</value></data>
   <data name="PanelHint" xml:space="preserve"><value>Sélectionnez une vignette pour changer son nom, sa taille ou ce qu'elle ouvre. Faites glisser une vignette pour la déplacer.</value></data>
   <data name="SizeSmall" xml:space="preserve"><value>Petite</value></data>
   <data name="SizeWide" xml:space="preserve"><value>Large</value></data>
