@@ -249,7 +249,7 @@ Source under test: `LaunchDeck.Companion/Editor/EditorViewModel.cs`, `TileSize.c
 
 ### EditorPageTests
 
-Tests adding, renaming, duplicating, reordering and deleting pages, the page that opens first, moving items between pages, and the layout settings. After every kind of move, each item must be on exactly one page. The previewed widths must match the package manifest.
+Tests adding, renaming, duplicating, reordering and deleting pages, the page that opens first, moving items between pages, and the layout settings. After every kind of move, each item must be on exactly one page. The width shown must match the package manifest.
 
 Source under test: `LaunchDeck.Companion/Editor/EditorModel.cs`, `EditorViewModel.cs`, `PageViewModel.cs`
 
@@ -412,7 +412,7 @@ environment, checklist results, and linked defects on that GitHub issue.
 - **Add Store App via editor:** Click "+ Add item" > "Microsoft Store app". Verify a new tile is added and selected. Click Browse in the panel to open the Store App Picker. Select an app and verify Name and "Store app" are populated. Save and verify the item appears.
 - **Drag and resize:** Drag a tile to another place and drag its corner handle. Verify the preview shows the result before you release, Escape cancels, and the preview scrolls near its edges.
 - **Manage pages:** Add, rename, reorder, duplicate and delete pages in the editor. Drag a tile onto another page. Choose which page opens first, save, and verify the widget follows.
-- **Layout settings:** Change the columns, tile size, spacing and names on tiles, and look at them at all three choices of "Widget width shown here". Save and verify the widget looks like the preview at the same width.
+- **Layout settings:** Change the columns, tile size, spacing and names on tiles, and save. Verify the widget looks like the editor at its default width, and that its columns follow when you resize it.
 - **Editor with a keyboard and Narrator:** Add, name, move, resize and delete a tile without the mouse. Verify that Narrator reads the tile, its size, its problems and the dialogs.
 - **Editor with touch:** Select tiles, scroll the preview, and move and resize with the buttons. Drag the resize handle and the sliders. Hold a tile, then drag it, also onto another page's tab, and hold one without moving to open its menu. Tap the Name and "Program file" fields and "Custom icon", and verify that the on-screen keyboard doesn't cover the field, also on a small screen.
 - **Editor with a controller:** With only a controller, open the editor from Game Bar, add, name, move, resize and delete a tile, choose an EXE in the file dialog, change the layout settings and save. Verify that the focus is always visible, and that the buttons do nothing in the editor while a game or Game Bar is in front.

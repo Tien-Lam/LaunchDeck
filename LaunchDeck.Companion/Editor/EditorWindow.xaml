@@ -369,7 +369,7 @@
                         </Expander>
                     </StackPanel>
 
-                    <!-- Settings for the whole config, and the widget width to show the tiles at -->
+                    <!-- Settings for the whole config -->
                     <StackPanel PreviewMouseLeftButtonDown="OnSettingsPressed"
                                 Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="{localization:Loc LayoutHelp}" Style="{StaticResource FieldHelp}" Margin="0,0,0,16"/>
@@ -403,17 +403,8 @@
                             <TextBlock Text="{localization:Loc ShowLabels}" TextWrapping="Wrap"/>
                         </CheckBox>
 
-                        <!-- Not a setting: it only changes what the editor shows, and is never saved, so it is apart from the others. -->
-                        <Border Height="1" Margin="0,12,0,16" Background="{StaticResource CardBorder}"/>
-                        <TextBlock Text="{localization:Loc WindowWidth}" Style="{StaticResource FieldLabel}"/>
-                        <ComboBox x:Name="WidthBox" MinHeight="40" VerticalContentAlignment="Center" ItemsSource="{Binding WidthChoices}"
-                                  SelectedValuePath="Pixels" SelectedValue="{Binding WindowWidth}"
-                                  AutomationProperties.Name="{localization:Loc WindowWidth}" AutomationProperties.HelpText="{localization:Loc WindowWidthHelp}"/>
-                        <TextBlock editor:LiveRegion.Text="{Binding ColumnsShown}" Style="{StaticResource FieldHelp}" Margin="0,4,0,0"/>
-                        <TextBlock Text="{localization:Loc WindowWidthHelp}" Style="{StaticResource FieldHelp}"/>
-
                         <!-- Not about the layout, so it has a heading of its own. -->
-                        <Border Height="1" Margin="0,0,0,16" Background="{StaticResource CardBorder}"/>
+                        <Border Height="1" Margin="0,12,0,16" Background="{StaticResource CardBorder}"/>
                         <TextBlock Text="{localization:Loc LaunchHeading}" Style="{StaticResource PanelTitle}" Margin="0,0,0,4"/>
                         <CheckBox MinHeight="40" IsChecked="{Binding FocusLaunchedApps}"
                                   AutomationProperties.Name="{localization:Loc FocusLaunchedApps}" AutomationProperties.HelpText="{localization:Loc FocusLaunchedAppsHelp}">

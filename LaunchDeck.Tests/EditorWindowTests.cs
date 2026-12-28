@@ -680,8 +680,6 @@ public sealed class EditorWindowTests : IDisposable
         vm.CellSize = 120;
         Pump();
         Assert.Contains(FindAll<TextBlock>(window), t => t.IsVisible && t.Text == "120 px");
-        Assert.Contains(FindAll<TextBlock>(window), t => t.IsVisible && t.Text == vm.ColumnsShown);
-        Assert.EndsWith("3", vm.ColumnsShown);
     });
 
     [Fact]
@@ -1352,23 +1350,6 @@ public sealed class EditorWindowTests : IDisposable
         Assert.True(add.TranslatePoint(new Point(add.ActualWidth, 0), pane).X <= buttons[0].TranslatePoint(new Point(), pane).X);
         Assert.True(buttons[3].TranslatePoint(new Point(buttons[3].ActualWidth, 0), pane).X <= pane.ActualWidth);
     }, language);
-
-    // Prevents: the names of the widths and the widths themselves getting out of step.
-    [Fact]
-    public void TheWidgetWidth_IsChosenByNameAndNotSaved() => WithWindow((window, vm) =>
-    {
-        vm.IsSettingsOpen = true;
-        Pump();
-        var box = (ComboBox)window.FindName("WidthBox");
-        Assert.Equal("Normal (400 px)", box.SelectedItem.ToString());
-
-        box.SelectedIndex = 0;
-        Pump();
-
-        Assert.Equal(300, vm.WindowWidth);
-        Assert.Equal("Narrowest (300 px)", box.SelectedItem.ToString());
-        Assert.False(vm.IsDirty);
-    });
 
     [Fact]
     public void AtTheSmallestSideBySideWidth_ThePreviewFits() => WithWindow((window, vm) =>

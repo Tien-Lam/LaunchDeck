@@ -297,7 +297,7 @@ The "Layout" button opens the settings in the panel. It is not called "Settings"
 - **Maximum columns** sets `maxColumns`. Choosing fewer narrows wider tiles on every page to that many columns, because the config does not allow wider ones. Undo restores them, but choosing more columns again does not.
 - **Size of all tiles**, **Space between tiles** and **Show names on tiles** set `cellSize`, `gap` and `showLabels`. One drag of a slider is one undo step.
 
-**Widget width shown here**, below a line, is not a setting. It shows the tiles as in a widget of the smallest, default or largest width (300, 400 or 600 pixels), and how many columns fit. The choice is not saved. The panel doesn't talk about saving: the line above it and the text below it set it apart.
+The preview always shows the widget at its default width (`EditorViewModel.WidgetWidth`). To see the tiles at another width, resize the widget in Game Bar. More columns than fit at the default width don't show in the editor.
 
 **Bring launched apps to the front**, under "Opening apps", sets the top-level `focusLaunchedApps` option, which is on by default.
 
@@ -361,7 +361,7 @@ Only icons on the current page are loaded, at most four local icons and four fav
 - Every control has a name for screen readers. A tile's includes its type and size, and a page's its item count and whether it opens first.
 - Tab goes through the header, the page tabs, the preview, the row under it, and the panel, in that order. Arrow keys move within the tabs and the tiles.
 - The focus follows a tile or page that moves, and goes to an item that was just added. When a button turns itself off, such as "Move earlier" on the first tile, the focus goes to the selected tile or page.
-- An item's problems and the column count are live regions, so changes to them are announced.
+- An item's problems are a live region, so changes to them are announced.
 - In the dialogs, Enter chooses the highlighted button and Escape the one that changes nothing. In a long list of problems, the arrow and page keys scroll, and the question stays in view.
 
 ### Speed
@@ -377,7 +377,7 @@ Undo steps and icon loading never hold on to a tile that has left the screen.
 
 ### Unsaved Changes
 
-Closing the editor with unsaved changes shows a themed confirmation dialog (Save / Don't Save / Cancel). Every change to an item, page or setting counts. Selecting items, switching pages and changing the previewed width do not. Saving clears the dirty flag. If a save fails, or the user declines "Save anyway?", the editor stays open with the changes.
+Closing the editor with unsaved changes shows a themed confirmation dialog (Save / Don't Save / Cancel). Every change to an item, page or setting counts. Selecting items and switching pages do not. Saving clears the dirty flag. If a save fails, or the user declines "Save anyway?", the editor stays open with the changes.
 
 If the existing config cannot be read, the editor starts empty and an error dialog shows why. Saving then keeps the unreadable file as `config.json.invalid`. If the file can't even be opened, for example because another program is using it, it can be fine. The editor then shows the reason and closes, so that the file can't be replaced with an empty config.
 

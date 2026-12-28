@@ -84,8 +84,6 @@
   <data name="MoveToPage" xml:space="preserve"><value>移动到页面</value></data>
   <data name="MoveToPageToolTip" xml:space="preserve"><value>将项目添加到该页面末尾</value></data>
   <data name="ShowLabels" xml:space="preserve"><value>在磁贴上显示名称</value></data>
-  <data name="WindowWidth" xml:space="preserve"><value>此处显示的小组件宽度</value></data>
-  <data name="ColumnsShown" xml:space="preserve"><value>此宽度下的列数：{0}</value></data>
   <data name="MaxColumnsLabel" xml:space="preserve"><value>最大列数</value></data>
   <data name="CellSizeLabel" xml:space="preserve"><value>所有磁贴的大小</value></data>
   <data name="GapLabel" xml:space="preserve"><value>磁贴间距</value></data>
@@ -106,11 +104,7 @@
   <data name="PathLabelExe" xml:space="preserve"><value>程序文件</value></data>
   <data name="PathLabelUrl" xml:space="preserve"><value>网址</value></data>
   <data name="PathLabelStore" xml:space="preserve"><value>Store 应用</value></data>
-  <data name="WindowWidthHelp" xml:space="preserve"><value>查看磁贴在更窄或更宽的小组件中如何排列。要调整小组件本身的大小，请在 Game Bar 中拖动其边缘。</value></data>
-  <data name="WidthNarrowest" xml:space="preserve"><value>最窄 ({0} px)</value></data>
-  <data name="WidthDefault" xml:space="preserve"><value>标准 ({0} px)</value></data>
-  <data name="WidthWidest" xml:space="preserve"><value>最宽 ({0} px)</value></data>
-  <data name="MaxColumnsHelp" xml:space="preserve"><value>一行中可以并排多少个小磁贴。较窄的小组件放不下时会显示得更少。更宽的磁贴会缩小到此列数。</value></data>
+  <data name="MaxColumnsHelp" xml:space="preserve"><value>一行中可以并排多少个小磁贴。要放下比此处更多的磁贴，请在 Game Bar 中加宽小组件。更宽的磁贴会缩小到此列数。</value></data>
   <data name="CellSizeHelp" xml:space="preserve"><value>小磁贴的宽度。宽磁贴和大磁贴会随之变化。磁贴越小，并排放得下的越多。</value></data>
   <data name="LayoutHelp" xml:space="preserve"><value>适用于所有页面。</value></data>
   <data name="PanelHint" xml:space="preserve"><value>选择一个磁贴，可更改其名称、大小或打开的内容。拖动磁贴可移动它。</value></data>
